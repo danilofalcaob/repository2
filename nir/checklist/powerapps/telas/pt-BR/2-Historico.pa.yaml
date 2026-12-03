@@ -1,0 +1,902 @@
+Screens:
+  scrHistorico:
+    Properties:
+      Fill: =corFundo
+      OnVisible: |-
+        =Set(varPlantaoVerHC; Blank());;
+        Select(btnAtualizarHC)
+    Children:
+      - recLateralHC:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =200
+            Height: =Parent.Height
+            Fill: =corPrimariaEscura
+            BorderColor: =corBorda
+            BorderThickness: =0
+      - lblMarcaHC:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="NIR · Checklist"
+            X: =16
+            Y: =14
+            Width: =176
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =14
+            Color: =Color.White
+            FontWeight: =FontWeight.Semibold
+      - lblHospitalHC:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gNomeHospital
+            X: =16
+            Y: =42
+            Width: =176
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =RGBA(255; 255; 255; 0,75)
+      - galMenuHC:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =tblMenuCK
+            X: =8
+            Y: =80
+            Width: =184
+            Height: =150
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =false
+          Children:
+            - btnMenuItemHC:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =ThisItem.Rotulo
+                  OnSelect: |-
+                    =Switch(
+                        ThisItem.Codigo;
+                        "CHECKLIST"; Set(varSeguirAtualCK; true);; Navigate(scrChecklist; ScreenTransition.None);
+                        "HISTORICO"; Navigate(scrHistorico; ScreenTransition.None);
+                        "TAREFAS"; Navigate(scrTarefas; ScreenTransition.None)
+                    )
+                  X: =0
+                  Y: =2
+                  Width: =Parent.TemplateWidth
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(ThisItem.Codigo = "HISTORICO"; corPrimaria; Color.Transparent)
+                  Color: =Color.White
+                  HoverFill: |-
+                    =RGBA(255; 255; 255; 0,12)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Align: =Align.Left
+                  PaddingLeft: =12
+                  HoverColor: =Color.White
+      - btnCommandCenterHC:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Abrir o Command Center ↗"
+            OnSelect: =Launch(gUrlCommandCenter)
+            X: =16
+            Y: =240
+            Width: =168
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            FontWeight: =FontWeight.Semibold
+            Fill: =Color.Transparent
+            Color: =Color.White
+            HoverFill: |-
+              =RGBA(255; 255; 255; 0,12)
+            PressedFill: =corPrimariaEscura
+            BorderThickness: =1
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            DisabledFill: =corBorda
+            DisabledColor: =corTextoSuave
+            Visible: |-
+              =gUrlCommandCenter <> ""
+            BorderColor: |-
+              =RGBA(255; 255; 255; 0,5)
+            HoverColor: =Color.White
+      - lblUsuarioHC:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gUsuarioNome & Char(10) & "Perfil: " & gPerfil & If(gGestorCK; " · gestor do checklist"; "")
+            X: =16
+            Y: =Parent.Height - 72
+            Width: =176
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =RGBA(255; 255; 255; 0,85)
+            VerticalAlign: =VerticalAlign.Bottom
+      - conRolHC:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            X: =200
+            Y: =0
+            Width: =Parent.Width - Self.X
+            Height: =Parent.Height
+            Fill: =corFundo
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =14
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingTop: =16
+            PaddingBottom: =24
+            PaddingLeft: =20
+            PaddingRight: =20
+          Children:
+            - conCabHC:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =52
+                  FillPortions: =0
+                  LayoutMinHeight: =52
+                  Fill: =Color.Transparent
+                Children:
+                  - lblTituloHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Histórico e Indicadores · últimos " & gDiasHistoricoCK & " dias"
+                        X: =0
+                        Y: =0
+                        Width: =520
+                        Height: =30
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =18
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblRelogioHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =Text(varRelogio; "dddd, dd/mm/yyyy · hh:mm:ss") & "   ·   atualizado às " & Text(varUltimaAtualizacao; "hh:mm")
+                        X: =0
+                        Y: =30
+                        Width: =620
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                  - btnAtualizarHC:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Atualizar"
+                        OnSelect: |-
+                          =Set(varPlantaoAtualHC; With(
+                                  {pc: Text(If(Hour(Now()) < gHoraInicioDia; DateAdd(Today(); -1; TimeUnit.Days); Today()); "yyyy-mm-dd"); pt: If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno; "DIURNO"; "NOTURNO")};
+                                  With(
+                                      {pb: Date(Value(Left(pc; 4)); Value(Mid(pc; 6; 2)); Value(Mid(pc; 9; 2)))};
+                                      {
+                                          ChaveData: pc;
+                                          Turno: pt;
+                                          Chave: pc & "|" & pt;
+                                          Base: pb;
+                                          Inicio: DateAdd(pb; If(pt = "DIURNO"; gHoraInicioDia; gHoraInicioNoturno) * 60; TimeUnit.Minutes);
+                                          Fim: DateAdd(pb; If(pt = "DIURNO"; gHoraInicioDia; gHoraInicioNoturno) * 60 + 720; TimeUnit.Minutes);
+                                          Competencia: Left(pc; 7);
+                                          DiasNoMes: Day(DateAdd(Date(Year(pb); Month(pb) + 1; 1); -1; TimeUnit.Days))
+                                      }
+                                  )
+                              ));;
+                          Set(varFimHC; varPlantaoAtualHC.Inicio);;
+                          Set(varMeioHC; DateAdd(varPlantaoAtualHC.Inicio; -12 * gDiasHistoricoCK; TimeUnit.Hours));;
+                          Set(varIniHC; DateAdd(varPlantaoAtualHC.Inicio; -24 * gDiasHistoricoCK; TimeUnit.Hours));;
+                          Refresh(ChecklistPlantoes);;
+                          Refresh(ChecklistRegistros);;
+                          ClearCollect(colPlantoesHC; Filter(ChecklistPlantoes; InicioPlantao >= varIniHC && InicioPlantao < varFimHC));;
+                          ClearCollect(colRegHC; Filter(ChecklistRegistros; InicioPlantao >= varIniHC && InicioPlantao < varMeioHC && Turno = "DIURNO" && (Status = "FEITA" || Status = "NAO_REALIZADA")));;
+                          Collect(colRegHC; Filter(ChecklistRegistros; InicioPlantao >= varMeioHC && InicioPlantao < varFimHC && Turno = "DIURNO" && (Status = "FEITA" || Status = "NAO_REALIZADA")));;
+                          Collect(colRegHC; Filter(ChecklistRegistros; InicioPlantao >= varIniHC && InicioPlantao < varMeioHC && Turno = "NOTURNO" && (Status = "FEITA" || Status = "NAO_REALIZADA")));;
+                          Collect(colRegHC; Filter(ChecklistRegistros; InicioPlantao >= varMeioHC && InicioPlantao < varFimHC && Turno = "NOTURNO" && (Status = "FEITA" || Status = "NAO_REALIZADA")));;
+                          // um item por plantão esperado (K = 1 é o anterior ao atual)
+                          ClearCollect(
+                              colEsperadosHC;
+                              ForAll(
+                                  Sequence(2 * gDiasHistoricoCK) As k;
+                                  With(
+                                      {n: If(varPlantaoAtualHC.Turno = "NOTURNO"; 1; 0) - k.Value};
+                                      With(
+                                          {
+                                              dc: Text(DateAdd(varPlantaoAtualHC.Base; Int(n / 2); TimeUnit.Days); "yyyy-mm-dd");
+                                              tn: If(Mod(n; 2) = 0; "DIURNO"; "NOTURNO")
+                                          };
+                                          With(
+                                              {r: LookUp(colPlantoesHC; Title = dc & "|" & tn)};
+                                              {
+                                                  K: k.Value;
+                                                  Dia: Int(n / 2);
+                                                  Chave: dc & "|" & tn;
+                                                  ChaveData: dc;
+                                                  Turno: tn;
+                                                  RegId: r.ID;
+                                                  Situacao: If(IsBlank(r); "SEM_REGISTRO"; r.Status = "ENCERRADO"; "ENCERRADO"; "NAO_ENCERRADO");
+                                                  Pct: If(r.Status = "ENCERRADO"; r.PctAdesao);
+                                                  Responsavel: r.ResponsavelNome;
+                                                  EncerradoPor: r.EncerradoPorNome;
+                                                  NaoRealizadas: r.NaoRealizadas
+                                              }
+                                          )
+                                      )
+                                  )
+                              )
+                          );;
+                          ClearCollect(
+                              colCatHC;
+                              Filter(
+                                  ForAll(
+                                      tblCategoriasCK As cat;
+                                      With(
+                                          {rs: Filter(colRegHC; Categoria = cat.Codigo)};
+                                          {Codigo: cat.Codigo; Rotulo: cat.Value; Total: CountRows(rs); Feitas: CountIf(rs; Status = "FEITA")}
+                                      )
+                                  );
+                                  Total > 0
+                              )
+                          );;
+                          Set(varUltimaAtualizacao; Now())
+                        X: =Parent.Width - 120
+                        Y: =8
+                        Width: =120
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+            - conKpiHC:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =104
+                  FillPortions: =0
+                  LayoutMinHeight: =104
+                  Fill: =Color.Transparent
+                Children:
+                  - htmKpiHC:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: |-
+                          =With(
+                              {
+                                  enc: Filter(colEsperadosHC; Situacao = "ENCERRADO");
+                                  nFeitas: CountIf(colRegHC; Status = "FEITA");
+                                  nPrazo: CountIf(colRegHC; Status = "FEITA" && NoPrazo = "SIM")
+                              };
+                              With(
+                                  {
+                                      media: If(CountRows(enc) > 0; Average(enc; Pct));
+                                      mDia: If(CountIf(enc; Turno = "DIURNO") > 0; Average(Filter(enc; Turno = "DIURNO"); Pct));
+                                      mNoite: If(CountIf(enc; Turno = "NOTURNO") > 0; Average(Filter(enc; Turno = "NOTURNO"); Pct));
+                                      noPrazo: If(nFeitas > 0; nPrazo / nFeitas)
+                                  };
+                                  "<div style='display:flex;gap:10px;flex-wrap:wrap;font-family:Segoe UI,Arial,sans-serif'>" &
+                                  "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                  "<div style='font-size:12px;color:#5A6573'>Adesão média</div>" &
+                                  "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(IsBlank(media); hexTextoSuave; media >= gMetaAdesaoCK; hexVerde; media >= gAlertaAdesaoCK; hexAmarelo; hexVermelho) & "'>" & If(IsBlank(media); "–"; Text(media * 100; "0") & "%") & "</div>" &
+                                  "<div style='font-size:11px;color:#5A6573'>" & "Diurno " & If(IsBlank(mDia); "–"; Text(mDia * 100; "0") & "%") & " · Noturno " & If(IsBlank(mNoite); "–"; Text(mNoite * 100; "0") & "%") & " · meta " & Text(gMetaAdesaoCK * 100; "0") & "%" & "</div>" &
+                                  "</div>" &
+                                  "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                  "<div style='font-size:12px;color:#5A6573'>Plantões encerrados</div>" &
+                                  "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexPrimaria & "'>" & CountRows(enc) & " de " & CountRows(colEsperadosHC) & "</div>" &
+                                  "<div style='font-size:11px;color:#5A6573'>" & CountIf(colEsperadosHC; Situacao = "NAO_ENCERRADO") & " não encerrados · " & CountIf(colEsperadosHC; Situacao = "SEM_REGISTRO") & " sem checklist" & "</div>" &
+                                  "</div>" &
+                                  "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                  "<div style='font-size:12px;color:#5A6573'>Feitas no prazo</div>" &
+                                  "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexPrimaria & "'>" & If(IsBlank(noPrazo); "–"; Text(noPrazo * 100; "0") & "%") & "</div>" &
+                                  "<div style='font-size:11px;color:#5A6573'>" & nPrazo & " de " & nFeitas & " tarefas feitas" & "</div>" &
+                                  "</div>" &
+                                  "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                  "<div style='font-size:12px;color:#5A6573'>Obrigatórias não realizadas</div>" &
+                                  "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(CountIf(colRegHC; Status = "NAO_REALIZADA" && Obrigatoria) > 0; hexVermelho; hexVerde) & "'>" & CountIf(colRegHC; Status = "NAO_REALIZADA" && Obrigatoria) & "</div>" &
+                                  "<div style='font-size:11px;color:#5A6573'>" & "com justificativa no encerramento" & "</div>" &
+                                  "</div>" &
+                                  "</div>"
+                              )
+                          )
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =104
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+            - conGrafHC:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =380
+                  FillPortions: =0
+                  LayoutMinHeight: =380
+                  Fill: =Color.Transparent
+                Children:
+                  - recGrafHC:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =380
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblGrafHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Adesão de cada plantão"
+                        X: =16
+                        Y: =10
+                        Width: =600
+                        Height: =28
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblGrafSubHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Feitas ÷ (previstas − não se aplica), no encerramento. Traço cinza na base: plantão não encerrado. Linha: meta de " & Text(gMetaAdesaoCK * 100; "0") & "%. Os números de cada plantão estão na lista abaixo."
+                        X: =16
+                        Y: =38
+                        Width: =Parent.Width - 32
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - imgGrafHC:
+                      Control: Image@2.2.3
+                      Properties:
+                        Image: |-
+                          =With(
+                              {d0: Min(colEsperadosHC; Dia); nd: Max(colEsperadosHC; Dia) - Min(colEsperadosHC; Dia) + 1};
+                              "data:image/svg+xml;utf8," & EncodeUrl(
+                                  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 " & (100 + nd * 33) & " 290' font-family='Segoe UI, Arial, sans-serif'>" &
+                                  Concat(
+                                      Table({T: "DIURNO"; Y0: 16; Nome: "Diurno"}; {T: "NOTURNO"; Y0: 150; Nome: "Noturno"}) As pn;
+                                      "<text x='0' y='" & (pn.Y0 + 14) & "' font-size='13' font-weight='600' fill='" & hexTexto & "'>" & pn.Nome & "</text>" &
+                                      Concat(
+                                          Table({V: 0}; {V: 50}; {V: 100}) As g;
+                                          "<line x1='90' x2='" & (90 + nd * 33) & "' y1='" & (pn.Y0 + 100 - g.V) & "' y2='" & (pn.Y0 + 100 - g.V) & "' stroke='" & hexTrilho & "' stroke-width='1'/>" &
+                                          "<text x='84' y='" & (pn.Y0 + 104 - g.V) & "' font-size='11' text-anchor='end' fill='" & hexTextoSuave & "'>" & g.V & "%</text>"
+                                      ) &
+                                      "<line x1='90' x2='" & (90 + nd * 33) & "' y1='" & (pn.Y0 + 100 - Round(gMetaAdesaoCK * 100; 0)) & "' y2='" & (pn.Y0 + 100 - Round(gMetaAdesaoCK * 100; 0)) & "' stroke='" & hexTextoSuave & "' stroke-width='1'/>" &
+                                      "<text x='" & (94 + nd * 33) & "' y='" & (pn.Y0 + 104 - Round(gMetaAdesaoCK * 100; 0)) & "' font-size='11' fill='" & hexTextoSuave & "'>meta</text>" &
+                                      Concat(
+                                          Filter(colEsperadosHC; Turno = pn.T) As e;
+                                          With(
+                                              {x: 90 + (e.Dia - d0) * 33 + 5; h: Round(100 * Coalesce(e.Pct; 0); 0)};
+                                              If(
+                                                  e.Situacao <> "ENCERRADO";
+                                                  "<rect x='" & x & "' y='" & (pn.Y0 + 98) & "' width='22' height='2' fill='" & hexCinza & "'/>";
+                                                  h <= 4;
+                                                  "<rect x='" & x & "' y='" & (pn.Y0 + 100 - h) & "' width='22' height='" & h & "' fill='" & hexPrimaria & "'/>";
+                                                  "<rect x='" & x & "' y='" & (pn.Y0 + 100 - h) & "' width='22' height='" & h & "' rx='4' fill='" & hexPrimaria & "'/>" &
+                                                  "<rect x='" & x & "' y='" & (pn.Y0 + 104 - h) & "' width='22' height='" & (h - 4) & "' fill='" & hexPrimaria & "'/>"
+                                              )
+                                          )
+                                      )
+                                  ) &
+                                  Concat(
+                                      Filter(colEsperadosHC; Turno = "DIURNO" && Mod(Dia - d0; 5) = 0) As e;
+                                      "<text x='" & (90 + (e.Dia - d0) * 33 + 16) & "' y='282' font-size='11' text-anchor='middle' fill='" & hexTextoSuave & "'>" & Mid(e.ChaveData; 9; 2) & "/" & Mid(e.ChaveData; 6; 2) & "</text>"
+                                  ) &
+                                  "</svg>"
+                              )
+                          )
+                        X: =16
+                        Y: =64
+                        Width: =Parent.Width - 32
+                        Height: =300
+                        ImagePosition: =ImagePosition.Fit
+            - conAnaliseHC:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =470
+                  FillPortions: =0
+                  LayoutMinHeight: =470
+                  Fill: =Color.Transparent
+                Children:
+                  - recRankHC:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width * 0,58 - 7
+                        Height: =470
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblRankHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Tarefas mais esquecidas"
+                        X: =16
+                        Y: =10
+                        Width: =500
+                        Height: =28
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblRankSubHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Não feitas ou feitas fora do prazo ÷ vezes em que a tarefa foi registrada (10 piores)"
+                        X: =16
+                        Y: =38
+                        Width: =Parent.Width * 0,58 - 40
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - htmRankHC:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: |-
+                          =With(
+                              {
+                                  rk: FirstN(
+                                      Sort(
+                                          Filter(
+                                              AddColumns(
+                                                  GroupBy(colRegHC; TarefaCodigo; Regs);
+                                                  Titulo; First(Regs).TarefaTitulo;
+                                                  Categoria; First(Regs).Categoria;
+                                                  Total; CountRows(Regs);
+                                                  NaoRealizadas; CountIf(Regs; Status = "NAO_REALIZADA");
+                                                  ForaPrazo; CountIf(Regs; Status = "FEITA" && NoPrazo = "NAO")
+                                              );
+                                              NaoRealizadas + ForaPrazo > 0
+                                          );
+                                          (NaoRealizadas + ForaPrazo) / Total;
+                                          SortOrder.Descending
+                                      );
+                                      10
+                                  )
+                              };
+                              "<div style='font-family:Segoe UI,Arial,sans-serif;font-size:13px;color:#1A2330'>" &
+                              If(
+                                  CountRows(rk) = 0;
+                                  "<div style='color:#5A6573;padding:8px 0'>Nenhuma tarefa esquecida ou feita fora do prazo no período.</div>";
+                                  "<table style='width:100%;border-collapse:collapse'>" &
+                                  "<tr style='color:#5A6573;font-size:12px;text-align:left'><th style='padding:4px 6px'>Tarefa</th><th style='padding:4px 6px;text-align:right'>Não feita</th><th style='padding:4px 6px;text-align:right'>Fora do prazo</th><th style='padding:4px 6px;width:34%'>Com problema</th></tr>" &
+                                  Concat(
+                                      rk As r;
+                                      With(
+                                          {p: (r.NaoRealizadas + r.ForaPrazo) / r.Total};
+                                          "<tr style='border-top:1px solid #E9EDF2'>" &
+                                          "<td style='padding:6px'>" & r.Titulo & "<div style='font-size:11px;color:#5A6573'>" & LookUp(tblCategoriasCK; Codigo = r.Categoria; Value) & "</div></td>" &
+                                          "<td style='padding:6px;text-align:right'>" & r.NaoRealizadas & "</td>" &
+                                          "<td style='padding:6px;text-align:right'>" & r.ForaPrazo & "</td>" &
+                                          "<td style='padding:6px'><div style='display:flex;align-items:center;gap:8px'>" &
+                                          "<div style='flex:1;height:10px;background:#E9EDF2;border-radius:5px'><div style='height:10px;border-radius:5px;background:#0B4F8A;width:" & Text(p * 100; "0") & "%'></div></div>" &
+                                          "<span style='width:72px;text-align:right'>" & Text(p * 100; "0") & "% de " & r.Total & "</span>" &
+                                          "</div></td></tr>"
+                                      )
+                                  ) &
+                                  "</table>"
+                              ) &
+                              "</div>"
+                          )
+                        X: =16
+                        Y: =62
+                        Width: =Parent.Width * 0,58 - 39
+                        Height: =400
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                  - recCatHC:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =Parent.Width * 0,58 + 7
+                        Y: =0
+                        Width: =Parent.Width * 0,42 - 7
+                        Height: =470
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblCatHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Adesão por categoria"
+                        X: =Parent.Width * 0,58 + 23
+                        Y: =10
+                        Width: =400
+                        Height: =28
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblCatSubHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Feitas ÷ (feitas + não realizadas), da pior para a melhor"
+                        X: =Parent.Width * 0,58 + 23
+                        Y: =38
+                        Width: =Parent.Width * 0,42 - 39
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - htmCatHC:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,Arial,sans-serif;font-size:13px;color:#1A2330'>" &
+                          If(
+                              CountRows(colCatHC) = 0;
+                              "<div style='color:#5A6573;padding:8px 0'>Sem tarefas registradas no período.</div>";
+                              Concat(
+                                  Sort(colCatHC; Feitas / Total; SortOrder.Ascending) As ct;
+                                  With(
+                                      {p: ct.Feitas / ct.Total};
+                                      "<div style='display:flex;align-items:center;gap:10px;margin:7px 0'>" &
+                                      "<div style='width:210px'>" & ct.Rotulo & "</div>" &
+                                      "<div style='flex:1;height:12px;background:#E9EDF2;border-radius:6px'><div style='height:12px;border-radius:6px;background:#0B4F8A;width:" & Text(p * 100; "0") & "%'></div></div>" &
+                                      "<div style='width:110px;text-align:right'>" & Text(p * 100; "0") & "% <span style='color:#5A6573;font-size:11px'>(" & ct.Feitas & "/" & ct.Total & ")</span></div>" &
+                                      "</div>"
+                                  )
+                              )
+                          ) &
+                          "</div>"
+                        X: =Parent.Width * 0,58 + 23
+                        Y: =62
+                        Width: =Parent.Width * 0,42 - 39
+                        Height: =400
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+            - conListaHC:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =60 + CountRows(colEsperadosHC) * 44 + 8
+                  FillPortions: =0
+                  LayoutMinHeight: =60 + CountRows(colEsperadosHC) * 44 + 8
+                  Fill: =Color.Transparent
+                Children:
+                  - recListaHC:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =Parent.Height
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblListaHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Plantões do período"
+                        X: =16
+                        Y: =10
+                        Width: =500
+                        Height: =28
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblListaSubHC:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Do mais recente para o mais antigo. “Abrir” mostra o checklist daquele plantão; “Cópia” mostra o texto guardado no encerramento."
+                        X: =16
+                        Y: =36
+                        Width: =Parent.Width - 32
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - galPlantoesHC:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Sort(colEsperadosHC; K)
+                        X: =16
+                        Y: =60
+                        Width: =Parent.Width - 32
+                        Height: =CountRows(colEsperadosHC) * 44
+                        TemplateSize: =44
+                        TemplatePadding: =0
+                        ShowScrollbar: =false
+                      Children:
+                        - lblPlDataHC:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =Text(DateValue(ThisItem.ChaveData); "ddd dd/mm") & " · " & If(ThisItem.Turno = "DIURNO"; "Diurno"; "Noturno")
+                              X: =0
+                              Y: =8
+                              Width: =190
+                              Height: =28
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: =corTexto
+                              FontWeight: =FontWeight.Semibold
+                        - lblPlSitHC:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =Switch(ThisItem.Situacao; "ENCERRADO"; "Encerrado"; "NAO_ENCERRADO"; "Não encerrado"; "Sem checklist")
+                              X: =196
+                              Y: =8
+                              Width: =130
+                              Height: =28
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: |-
+                                =Switch(ThisItem.Situacao; "ENCERRADO"; corVerde; "NAO_ENCERRADO"; corAmarelo; corTextoSuave)
+                        - lblPlPctHC:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(ThisItem.Pct); "–"; Text(ThisItem.Pct * 100; "0") & "%")
+                              X: =330
+                              Y: =8
+                              Width: =70
+                              Height: =28
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =11
+                              Color: =corTexto
+                              FontWeight: =FontWeight.Semibold
+                              Align: =Align.Right
+                        - lblPlRespHC:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(ThisItem.Responsavel); ""; "Responsável: " & ThisItem.Responsavel) & If(IsBlank(ThisItem.EncerradoPor); ""; " · encerrado por " & ThisItem.EncerradoPor) & If(Coalesce(ThisItem.NaoRealizadas; 0) > 0; " · " & ThisItem.NaoRealizadas & " não realizada(s)"; "")
+                              X: =420
+                              Y: =8
+                              Width: =Parent.TemplateWidth - 650
+                              Height: =28
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              Color: =corTextoSuave
+                        - btnPlAbrirHC:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: |-
+                                ="Abrir"
+                              OnSelect: |-
+                                =Set(varSeguirAtualCK; false);;
+                                Set(varPlantaoCK; With(
+                                        {pc: ThisItem.ChaveData; pt: ThisItem.Turno};
+                                        With(
+                                            {pb: Date(Value(Left(pc; 4)); Value(Mid(pc; 6; 2)); Value(Mid(pc; 9; 2)))};
+                                            {
+                                                ChaveData: pc;
+                                                Turno: pt;
+                                                Chave: pc & "|" & pt;
+                                                Base: pb;
+                                                Inicio: DateAdd(pb; If(pt = "DIURNO"; gHoraInicioDia; gHoraInicioNoturno) * 60; TimeUnit.Minutes);
+                                                Fim: DateAdd(pb; If(pt = "DIURNO"; gHoraInicioDia; gHoraInicioNoturno) * 60 + 720; TimeUnit.Minutes);
+                                                Competencia: Left(pc; 7);
+                                                DiasNoMes: Day(DateAdd(Date(Year(pb); Month(pb) + 1; 1); -1; TimeUnit.Days))
+                                            }
+                                        )
+                                    ));;
+                                Navigate(scrChecklist; ScreenTransition.None)
+                              X: =Parent.TemplateWidth - 220
+                              Y: =6
+                              Width: =100
+                              Height: =32
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Fill: =Color.White
+                              Color: =corPrimaria
+                              HoverFill: =corPrimariaClara
+                              PressedFill: =corPrimariaClara
+                              BorderThickness: =1
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              DisabledFill: =corBorda
+                              DisabledColor: =corTextoSuave
+                              HoverColor: =corPrimaria
+                              BorderColor: =corPrimaria
+                        - btnPlCopiaHC:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: |-
+                                ="Cópia"
+                              OnSelect: |-
+                                =Set(varPlantaoVerHC; LookUp(colPlantoesHC; ID = ThisItem.RegId))
+                              X: =Parent.TemplateWidth - 110
+                              Y: =6
+                              Width: =100
+                              Height: =32
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Fill: =Color.White
+                              Color: =corPrimaria
+                              HoverFill: =corPrimariaClara
+                              PressedFill: =corPrimariaClara
+                              BorderThickness: =1
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              DisabledFill: =corBorda
+                              DisabledColor: =corTextoSuave
+                              HoverColor: =corPrimaria
+                              BorderColor: =corPrimaria
+                              Visible: |-
+                                =ThisItem.Situacao = "ENCERRADO"
+                        - recSepHC:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              X: =0
+                              Y: =Parent.TemplateHeight - 1
+                              Width: =Parent.TemplateWidth
+                              Height: =1
+                              Fill: =corBorda
+      - tmrRelogioHC:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =1000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: |-
+              =Set(varRelogio; Now())
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - tmrAtualizaHC:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: =Select(btnAtualizarHC)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - conVerHC:
+          Control: GroupContainer@1.3.0
+          Variant: ManualLayout
+          Properties:
+            X: =(Parent.Width - 840) / 2
+            Y: =70
+            Width: =840
+            Height: =600
+            Visible: =!IsBlank(varPlantaoVerHC)
+            Fill: =corCard
+            BorderColor: =corPrimaria
+            BorderThickness: =2
+            DropShadow: =DropShadow.Bold
+          Children:
+            - lblVerTitHC:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Cópia do encerramento · " & varPlantaoVerHC.Title
+                  X: =16
+                  Y: =10
+                  Width: =700
+                  Height: =26
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =13
+                  Color: =corTexto
+                  FontWeight: =FontWeight.Semibold
+            - btnVerFecharHC:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Fechar"
+                  OnSelect: |-
+                    =Set(varPlantaoVerHC; Blank())
+                  X: =736
+                  Y: =10
+                  Width: =88
+                  Height: =32
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+            - txtVerHC:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varPlantaoVerHC.Snapshot
+                  X: =16
+                  Y: =50
+                  Width: =808
+                  Height: =534
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  BorderColor: =corBorda
+                  Mode: =TextMode.MultiLine
+                  DisplayMode: =DisplayMode.View

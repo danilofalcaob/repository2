@@ -1,0 +1,1582 @@
+Screens:
+  scrTarefas:
+    Properties:
+      Fill: =corFundo
+      OnVisible: |-
+        =Set(varFormTF; false);;
+        Select(btnAtualizarTF)
+    Children:
+      - recLateralTF:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =200
+            Height: =Parent.Height
+            Fill: =corPrimariaEscura
+            BorderColor: =corBorda
+            BorderThickness: =0
+      - lblMarcaTF:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="NIR · Checklist"
+            X: =16
+            Y: =14
+            Width: =176
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =14
+            Color: =Color.White
+            FontWeight: =FontWeight.Semibold
+      - lblHospitalTF:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gNomeHospital
+            X: =16
+            Y: =42
+            Width: =176
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =RGBA(255; 255; 255; 0,75)
+      - galMenuTF:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =tblMenuCK
+            X: =8
+            Y: =80
+            Width: =184
+            Height: =150
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =false
+          Children:
+            - btnMenuItemTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =ThisItem.Rotulo
+                  OnSelect: |-
+                    =Switch(
+                        ThisItem.Codigo;
+                        "CHECKLIST"; Set(varSeguirAtualCK; true);; Navigate(scrChecklist; ScreenTransition.None);
+                        "HISTORICO"; Navigate(scrHistorico; ScreenTransition.None);
+                        "TAREFAS"; Navigate(scrTarefas; ScreenTransition.None)
+                    )
+                  X: =0
+                  Y: =2
+                  Width: =Parent.TemplateWidth
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(ThisItem.Codigo = "TAREFAS"; corPrimaria; Color.Transparent)
+                  Color: =Color.White
+                  HoverFill: |-
+                    =RGBA(255; 255; 255; 0,12)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Align: =Align.Left
+                  PaddingLeft: =12
+                  HoverColor: =Color.White
+      - btnCommandCenterTF:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Abrir o Command Center ↗"
+            OnSelect: =Launch(gUrlCommandCenter)
+            X: =16
+            Y: =240
+            Width: =168
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            FontWeight: =FontWeight.Semibold
+            Fill: =Color.Transparent
+            Color: =Color.White
+            HoverFill: |-
+              =RGBA(255; 255; 255; 0,12)
+            PressedFill: =corPrimariaEscura
+            BorderThickness: =1
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            DisabledFill: =corBorda
+            DisabledColor: =corTextoSuave
+            Visible: |-
+              =gUrlCommandCenter <> ""
+            BorderColor: |-
+              =RGBA(255; 255; 255; 0,5)
+            HoverColor: =Color.White
+      - lblUsuarioTF:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gUsuarioNome & Char(10) & "Perfil: " & gPerfil & If(gGestorCK; " · gestor do checklist"; "")
+            X: =16
+            Y: =Parent.Height - 72
+            Width: =176
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =RGBA(255; 255; 255; 0,85)
+            VerticalAlign: =VerticalAlign.Bottom
+      - conRolTF:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            X: =200
+            Y: =0
+            Width: =Parent.Width - Self.X
+            Height: =Parent.Height
+            Fill: =corFundo
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =14
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingTop: =16
+            PaddingBottom: =24
+            PaddingLeft: =20
+            PaddingRight: =20
+          Children:
+            - conCabTF:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =52
+                  FillPortions: =0
+                  LayoutMinHeight: =52
+                  Fill: =Color.Transparent
+                Children:
+                  - lblTituloTF:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Tarefas da rotina"
+                        X: =0
+                        Y: =0
+                        Width: =520
+                        Height: =30
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =18
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblRelogioTF:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =Text(varRelogio; "dddd, dd/mm/yyyy · hh:mm:ss") & "   ·   atualizado às " & Text(varUltimaAtualizacao; "hh:mm")
+                        X: =0
+                        Y: =30
+                        Width: =620
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                  - btnAtualizarTF:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Atualizar"
+                        OnSelect: |-
+                          =Refresh(ChecklistTarefas);;
+                          ClearCollect(colTodasTF; ChecklistTarefas);;
+                          Set(varUltimaAtualizacao; Now())
+                        X: =Parent.Width - 120
+                        Y: =8
+                        Width: =120
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+            - conFiltrosTF:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =96
+                  FillPortions: =0
+                  LayoutMinHeight: =96
+                  Fill: =Color.Transparent
+                Children:
+                  - recFiltrosTF:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =96
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - btnAbaDiaTF:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Diurno"
+                        OnSelect: |-
+                          =Set(varAbaTF; "DIURNO")
+                        X: =16
+                        Y: =12
+                        Width: =120
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varAbaTF = "DIURNO"; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varAbaTF = "DIURNO"; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varAbaTF = "DIURNO"; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varAbaTF = "DIURNO"; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnAbaNoiteTF:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Noturno"
+                        OnSelect: |-
+                          =Set(varAbaTF; "NOTURNO")
+                        X: =144
+                        Y: =12
+                        Width: =120
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varAbaTF = "NOTURNO"; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varAbaTF = "NOTURNO"; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varAbaTF = "NOTURNO"; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varAbaTF = "NOTURNO"; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnAbaTodasTF:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Todas"
+                        OnSelect: |-
+                          =Set(varAbaTF; "TODAS")
+                        X: =272
+                        Y: =12
+                        Width: =120
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varAbaTF = "TODAS"; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varAbaTF = "TODAS"; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varAbaTF = "TODAS"; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varAbaTF = "TODAS"; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnInativasTF:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(varMostrarInativasTF; "Mostrando inativas"; "Mostrar inativas")
+                        OnSelect: |-
+                          =Set(varMostrarInativasTF; !varMostrarInativasTF)
+                        X: =416
+                        Y: =12
+                        Width: =170
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varMostrarInativasTF; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varMostrarInativasTF; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varMostrarInativasTF; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varMostrarInativasTF; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnNovaTF:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="+ Nova tarefa"
+                        OnSelect: |-
+                          =Set(varEditTF; Defaults(ChecklistTarefas));;
+                          Set(varObrigTF; Coalesce(varEditTF.Obrigatoria; true));;
+                          Set(varAtivaTF; Coalesce(varEditTF.Ativo; true));;
+                          Set(varDiasTF; If(IsBlank(varEditTF.DiasSemana); ";"; ";" & varEditTF.DiasSemana & ";"));;
+                          Set(varFormTF; true);;
+                          Reset(txtNomeTF);;
+                          Reset(txtCodigoTF);;
+                          Reset(ddCategoriaTF);;
+                          Reset(ddTurnoTF);;
+                          Reset(txtHorarioTF);;
+                          Reset(txtTolTF);;
+                          Reset(ddFreqTF);;
+                          Reset(txtDiaMesTF);;
+                          Reset(ddVerifTF);;
+                          Reset(txtGuiaTF);;
+                          Reset(txtOrdemTF);;
+                          Reset(txtInstrTF)
+                        X: =Parent.Width - 176
+                        Y: =12
+                        Width: =160
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: =gGestorCK
+                  - btnListaSPTF:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Abrir a lista no SharePoint"
+                        OnSelect: |-
+                          =Launch(gUrlSite & "/Lists/ChecklistTarefas/AllItems.aspx")
+                        X: =Parent.Width - 404
+                        Y: =12
+                        Width: =220
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: =gGestorCK
+                  - lblFiltrosDicaTF:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =CountRows(galTarefasTF.AllItems) & " tarefa(s). As tarefas “dos dois plantões” aparecem nas duas abas. " & If(gGestorCK; "Alterações valem a partir da próxima atualização do checklist; o que já foi registrado não muda."; "Só o gestor do checklist altera o catálogo.")
+                        X: =16
+                        Y: =54
+                        Width: =Parent.Width - 32
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+            - conListaTF:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: |-
+                    =Max(1; CountRows(Sort(
+                                AddColumns(
+                                    Filter(colTodasTF; (varMostrarInativasTF || Ativo) && (varAbaTF = "TODAS" || Turno = varAbaTF || Turno = "AMBOS"));
+                                    Classif;
+                                    With(
+                                        {temHora: IsMatch(Trim(Coalesce(Horario; "")); "\d{1,2}:\d{2}")};
+                                        Switch(Turno; "DIURNO"; "1"; "NOTURNO"; "2"; "3") &
+                                        If(
+                                            temHora;
+                                            Text(Mod(Value(First(Split(Trim(Horario); ":")).Value) - gHoraInicioDia + 24; 24) * 60 + Value(Last(Split(Trim(Horario); ":")).Value); "0000");
+                                            "9999"
+                                        ) &
+                                        Text(Coalesce(Ordem; 0); "000000")
+                                    )
+                                );
+                                Classif
+                            ))) * 60 + 16
+                  FillPortions: =0
+                  LayoutMinHeight: |-
+                    =Max(1; CountRows(Sort(
+                                AddColumns(
+                                    Filter(colTodasTF; (varMostrarInativasTF || Ativo) && (varAbaTF = "TODAS" || Turno = varAbaTF || Turno = "AMBOS"));
+                                    Classif;
+                                    With(
+                                        {temHora: IsMatch(Trim(Coalesce(Horario; "")); "\d{1,2}:\d{2}")};
+                                        Switch(Turno; "DIURNO"; "1"; "NOTURNO"; "2"; "3") &
+                                        If(
+                                            temHora;
+                                            Text(Mod(Value(First(Split(Trim(Horario); ":")).Value) - gHoraInicioDia + 24; 24) * 60 + Value(Last(Split(Trim(Horario); ":")).Value); "0000");
+                                            "9999"
+                                        ) &
+                                        Text(Coalesce(Ordem; 0); "000000")
+                                    )
+                                );
+                                Classif
+                            ))) * 60 + 16
+                  Fill: =Color.Transparent
+                Children:
+                  - recListaTF:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =Parent.Height
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - galTarefasTF:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Sort(
+                              AddColumns(
+                                  Filter(colTodasTF; (varMostrarInativasTF || Ativo) && (varAbaTF = "TODAS" || Turno = varAbaTF || Turno = "AMBOS"));
+                                  Classif;
+                                  With(
+                                      {temHora: IsMatch(Trim(Coalesce(Horario; "")); "\d{1,2}:\d{2}")};
+                                      Switch(Turno; "DIURNO"; "1"; "NOTURNO"; "2"; "3") &
+                                      If(
+                                          temHora;
+                                          Text(Mod(Value(First(Split(Trim(Horario); ":")).Value) - gHoraInicioDia + 24; 24) * 60 + Value(Last(Split(Trim(Horario); ":")).Value); "0000");
+                                          "9999"
+                                      ) &
+                                      Text(Coalesce(Ordem; 0); "000000")
+                                  )
+                              );
+                              Classif
+                          )
+                        X: =8
+                        Y: =8
+                        Width: =Parent.Width - 16
+                        Height: |-
+                          =CountRows(Sort(
+                                  AddColumns(
+                                      Filter(colTodasTF; (varMostrarInativasTF || Ativo) && (varAbaTF = "TODAS" || Turno = varAbaTF || Turno = "AMBOS"));
+                                      Classif;
+                                      With(
+                                          {temHora: IsMatch(Trim(Coalesce(Horario; "")); "\d{1,2}:\d{2}")};
+                                          Switch(Turno; "DIURNO"; "1"; "NOTURNO"; "2"; "3") &
+                                          If(
+                                              temHora;
+                                              Text(Mod(Value(First(Split(Trim(Horario); ":")).Value) - gHoraInicioDia + 24; 24) * 60 + Value(Last(Split(Trim(Horario); ":")).Value); "0000");
+                                              "9999"
+                                          ) &
+                                          Text(Coalesce(Ordem; 0); "000000")
+                                      )
+                                  );
+                                  Classif
+                              )) * 60
+                        TemplateSize: =60
+                        TemplatePadding: =0
+                        ShowScrollbar: =false
+                      Children:
+                        - recCatTF:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              X: =0
+                              Y: =10
+                              Width: =5
+                              Height: =40
+                              Fill: |-
+                                =ColorValue(Coalesce(LookUp(tblCategoriasCK; Codigo = ThisItem.Categoria; Hex); "#8A94A1"))
+                              BorderColor: =corBorda
+                              BorderThickness: =0
+                        - lblHoraTF:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(ThisItem.Horario); "—"; ThisItem.Horario)
+                              X: =16
+                              Y: =8
+                              Width: =70
+                              Height: =26
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =13
+                              Color: =corTexto
+                              FontWeight: =FontWeight.Semibold
+                        - lblTurnoTF:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =Switch(ThisItem.Turno; "DIURNO"; "diurno"; "NOTURNO"; "noturno"; "os dois")
+                              X: =16
+                              Y: =32
+                              Width: =70
+                              Height: =20
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =8
+                              Color: =corTextoSuave
+                        - lblNomeTarefaTF:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =ThisItem.Title & If(ThisItem.Obrigatoria; ""; "  (opcional)") & If(ThisItem.Ativo; ""; "  ·  INATIVA")
+                              X: =96
+                              Y: =6
+                              Width: =Parent.TemplateWidth - 220
+                              Height: =26
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =11
+                              Color: |-
+                                =If(ThisItem.Ativo; corTexto; corCinza)
+                              FontWeight: =FontWeight.Semibold
+                        - lblSubTF:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =LookUp(tblCategoriasCK; Codigo = ThisItem.Categoria; Value) & " · " & Switch(
+                                    ThisItem.Frequencia;
+                                    "SEMANAL"; "às " & Concat(Filter(tblDiasSemanaCK; (";" & Codigo & ";") in (";" & Coalesce(ThisItem.DiasSemana; "") & ";")); Value; ", ");
+                                    "MENSAL"; "mensal, do dia 1 até o dia " & ThisItem.DiaMes;
+                                    "todo plantão"
+                                ) &
+                                If(IsBlank(ThisItem.Horario); ""; " · tolerância " & Coalesce(ThisItem.ToleranciaMin; gToleranciaPadraoCK) & " min") &
+                                If(IsBlank(ThisItem.VerificacaoAuto); ""; " · verificação automática") &
+                                " · código " & ThisItem.Codigo
+                              X: =96
+                              Y: =32
+                              Width: =Parent.TemplateWidth - 220
+                              Height: =20
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              Color: =corTextoSuave
+                        - btnEditarTF:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: |-
+                                =If(gGestorCK; "Editar"; "Ver")
+                              OnSelect: |-
+                                =Set(varEditTF; LookUp(ChecklistTarefas; ID = ThisItem.ID));;
+                                Set(varObrigTF; Coalesce(varEditTF.Obrigatoria; true));;
+                                Set(varAtivaTF; Coalesce(varEditTF.Ativo; true));;
+                                Set(varDiasTF; If(IsBlank(varEditTF.DiasSemana); ";"; ";" & varEditTF.DiasSemana & ";"));;
+                                Set(varFormTF; true);;
+                                Reset(txtNomeTF);;
+                                Reset(txtCodigoTF);;
+                                Reset(ddCategoriaTF);;
+                                Reset(ddTurnoTF);;
+                                Reset(txtHorarioTF);;
+                                Reset(txtTolTF);;
+                                Reset(ddFreqTF);;
+                                Reset(txtDiaMesTF);;
+                                Reset(ddVerifTF);;
+                                Reset(txtGuiaTF);;
+                                Reset(txtOrdemTF);;
+                                Reset(txtInstrTF)
+                              X: =Parent.TemplateWidth - 110
+                              Y: =12
+                              Width: =100
+                              Height: =36
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              FontWeight: =FontWeight.Semibold
+                              Fill: =Color.White
+                              Color: =corPrimaria
+                              HoverFill: =corPrimariaClara
+                              PressedFill: =corPrimariaClara
+                              BorderThickness: =1
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              DisabledFill: =corBorda
+                              DisabledColor: =corTextoSuave
+                              HoverColor: =corPrimaria
+                              BorderColor: =corPrimaria
+                        - recSepTF:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              X: =0
+                              Y: =Parent.TemplateHeight - 1
+                              Width: =Parent.TemplateWidth
+                              Height: =1
+                              Fill: =corBorda
+      - tmrRelogioTF:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =1000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: |-
+              =Set(varRelogio; Now())
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - tmrAtualizaTF:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: =Select(btnAtualizarTF)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - conFormTF:
+          Control: GroupContainer@1.3.0
+          Variant: ManualLayout
+          Properties:
+            X: =(Parent.Width - 940) / 2
+            Y: =70
+            Width: =940
+            Height: =660
+            Visible: =varFormTF
+            Fill: =corCard
+            BorderColor: =corPrimaria
+            BorderThickness: =2
+            DropShadow: =DropShadow.Bold
+          Children:
+            - lblFormTitTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(IsBlank(varEditTF.ID); "Nova tarefa"; If(gGestorCK; "Editar tarefa"; "Tarefa"))
+                  X: =20
+                  Y: =12
+                  Width: =600
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =15
+                  Color: =corTexto
+                  FontWeight: =FontWeight.Semibold
+            - btnFormFecharTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    =If(gGestorCK; "Cancelar"; "Fechar")
+                  OnSelect: |-
+                    =Set(varFormTF; false)
+                  X: =812
+                  Y: =12
+                  Width: =108
+                  Height: =32
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+            - lblNomeTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Nome da tarefa"
+                  X: =20
+                  Y: =54
+                  Width: =560
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtNomeTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.Title
+                  X: =20
+                  Y: =74
+                  Width: =560
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblCodigoTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Código (não muda depois de criado)"
+                  X: =600
+                  Y: =54
+                  Width: =320
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtCodigoTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.Codigo
+                  X: =600
+                  Y: =74
+                  Width: =320
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  HintText: |-
+                    ="em branco: gerado sozinho"
+                  DisplayMode: |-
+                    =If(gGestorCK && IsBlank(varEditTF.ID); DisplayMode.Edit; DisplayMode.View)
+            - lblCategoriaTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Categoria"
+                  X: =20
+                  Y: =120
+                  Width: =290
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - ddCategoriaTF:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  Items: =tblCategoriasCK
+                  X: =20
+                  Y: =140
+                  Width: =290
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  ChevronBackground: =corPrimaria
+                  Default: |-
+                    =Coalesce(LookUp(tblCategoriasCK; Codigo = varEditTF.Categoria; Value); "Censo e rotina de atualização")
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblTurnoFormTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Plantão"
+                  X: =324
+                  Y: =120
+                  Width: =290
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - ddTurnoTF:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  Items: =tblTurnosTarefaCK
+                  X: =324
+                  Y: =140
+                  Width: =290
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  ChevronBackground: =corPrimaria
+                  Default: |-
+                    =LookUp(tblTurnosTarefaCK; Codigo = Coalesce(varEditTF.Turno; If(varAbaTF = "NOTURNO"; "NOTURNO"; "DIURNO")); Value)
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblHorarioTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Horário (hh:mm)"
+                  X: =628
+                  Y: =120
+                  Width: =140
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtHorarioTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.Horario
+                  X: =628
+                  Y: =140
+                  Width: =140
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  HintText: |-
+                    ="sem horário"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblTolTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Tolerância (min)"
+                  X: =782
+                  Y: =120
+                  Width: =138
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtTolTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.ToleranciaMin
+                  X: =782
+                  Y: =140
+                  Width: =138
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  HintText: |-
+                    ="padrão " & gToleranciaPadraoCK
+                  Format: =TextFormat.Number
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblFreqTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Frequência"
+                  X: =20
+                  Y: =186
+                  Width: =290
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - ddFreqTF:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  Items: =tblFrequenciasCK
+                  X: =20
+                  Y: =206
+                  Width: =290
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  ChevronBackground: =corPrimaria
+                  Default: |-
+                    =Coalesce(LookUp(tblFrequenciasCK; Codigo = varEditTF.Frequencia; Value); "Todo plantão")
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblDiasTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Dias da semana (pelo dia em que o plantão começa)"
+                  X: =324
+                  Y: =186
+                  Width: =440
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+            - btnDiaDOMTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Dom"
+                  OnSelect: |-
+                    =Set(varDiasTF; If(";DOM;" in varDiasTF; Substitute(varDiasTF; ";DOM;"; ";"); varDiasTF & "DOM;"))
+                  X: =324
+                  Y: =206
+                  Width: =56
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(";DOM;" in varDiasTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(";DOM;" in varDiasTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(";DOM;" in varDiasTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(";DOM;" in varDiasTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnDiaSEGTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Seg"
+                  OnSelect: |-
+                    =Set(varDiasTF; If(";SEG;" in varDiasTF; Substitute(varDiasTF; ";SEG;"; ";"); varDiasTF & "SEG;"))
+                  X: =386
+                  Y: =206
+                  Width: =56
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(";SEG;" in varDiasTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(";SEG;" in varDiasTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(";SEG;" in varDiasTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(";SEG;" in varDiasTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnDiaTERTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Ter"
+                  OnSelect: |-
+                    =Set(varDiasTF; If(";TER;" in varDiasTF; Substitute(varDiasTF; ";TER;"; ";"); varDiasTF & "TER;"))
+                  X: =448
+                  Y: =206
+                  Width: =56
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(";TER;" in varDiasTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(";TER;" in varDiasTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(";TER;" in varDiasTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(";TER;" in varDiasTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnDiaQUATF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Qua"
+                  OnSelect: |-
+                    =Set(varDiasTF; If(";QUA;" in varDiasTF; Substitute(varDiasTF; ";QUA;"; ";"); varDiasTF & "QUA;"))
+                  X: =510
+                  Y: =206
+                  Width: =56
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(";QUA;" in varDiasTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(";QUA;" in varDiasTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(";QUA;" in varDiasTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(";QUA;" in varDiasTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnDiaQUITF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Qui"
+                  OnSelect: |-
+                    =Set(varDiasTF; If(";QUI;" in varDiasTF; Substitute(varDiasTF; ";QUI;"; ";"); varDiasTF & "QUI;"))
+                  X: =572
+                  Y: =206
+                  Width: =56
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(";QUI;" in varDiasTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(";QUI;" in varDiasTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(";QUI;" in varDiasTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(";QUI;" in varDiasTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnDiaSEXTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Sex"
+                  OnSelect: |-
+                    =Set(varDiasTF; If(";SEX;" in varDiasTF; Substitute(varDiasTF; ";SEX;"; ";"); varDiasTF & "SEX;"))
+                  X: =634
+                  Y: =206
+                  Width: =56
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(";SEX;" in varDiasTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(";SEX;" in varDiasTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(";SEX;" in varDiasTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(";SEX;" in varDiasTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnDiaSABTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Sáb"
+                  OnSelect: |-
+                    =Set(varDiasTF; If(";SAB;" in varDiasTF; Substitute(varDiasTF; ";SAB;"; ";"); varDiasTF & "SAB;"))
+                  X: =696
+                  Y: =206
+                  Width: =56
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(";SAB;" in varDiasTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(";SAB;" in varDiasTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(";SAB;" in varDiasTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(";SAB;" in varDiasTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "SEMANAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblDiaMesTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Fazer até o dia do mês"
+                  X: =324
+                  Y: =186
+                  Width: =200
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "MENSAL"
+            - txtDiaMesTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.DiaMes
+                  X: =324
+                  Y: =206
+                  Width: =120
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  Format: =TextFormat.Number
+                  Visible: |-
+                    =ddFreqTF.Selected.Codigo = "MENSAL"
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblOrdemTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Ordem"
+                  X: =800
+                  Y: =186
+                  Width: =120
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtOrdemTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.Ordem
+                  X: =800
+                  Y: =206
+                  Width: =120
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  Format: =TextFormat.Number
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblVerifTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Verificação automática (só na versão integrada ao Command Center)"
+                  X: =20
+                  Y: =252
+                  Width: =440
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - ddVerifTF:
+                Control: Classic/DropDown@2.3.1
+                Properties:
+                  Items: =tblVerificacoesCK
+                  X: =20
+                  Y: =272
+                  Width: =440
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  ChevronBackground: =corPrimaria
+                  Default: |-
+                    =LookUp(tblVerificacoesCK; Codigo = Coalesce(varEditTF.VerificacaoAuto; ""); Value)
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblGuiaTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Onde fazer (guia ou sistema)"
+                  X: =480
+                  Y: =252
+                  Width: =440
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtGuiaTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.GuiaRelacionada
+                  X: =480
+                  Y: =272
+                  Width: =440
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblInstrTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Como fazer (instruções que aparecem em Detalhes)"
+                  X: =20
+                  Y: =318
+                  Width: =900
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtInstrTF:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varEditTF.Instrucoes
+                  X: =20
+                  Y: =338
+                  Width: =900
+                  Height: =110
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  Mode: =TextMode.MultiLine
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnObrigTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    =If(varObrigTF; "Obrigatória"; "Opcional")
+                  OnSelect: |-
+                    =Set(varObrigTF; !varObrigTF)
+                  X: =20
+                  Y: =462
+                  Width: =160
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varObrigTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varObrigTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varObrigTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varObrigTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - btnAtivaTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    =If(varAtivaTF; "Ativa"; "Inativa (fora do checklist)")
+                  OnSelect: |-
+                    =Set(varAtivaTF; !varAtivaTF)
+                  X: =192
+                  Y: =462
+                  Width: =240
+                  Height: =34
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAtivaTF; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varAtivaTF; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varAtivaTF; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAtivaTF; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+                  DisplayMode: |-
+                    =If(gGestorCK; DisplayMode.Edit; DisplayMode.View)
+            - lblObrigDicaTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Obrigatória: se não for feita, o encerramento pede justificativa, e “não se aplica” pede o motivo."
+                  X: =446
+                  Y: =458
+                  Width: =474
+                  Height: =42
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - lblErrosTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =With(
+                        {
+                            h: Trim(txtHorarioTF.Text);
+                            tn: ddTurnoTF.Selected.Codigo;
+                            fq: ddFreqTF.Selected.Codigo;
+                            cod: Upper(Trim(txtCodigoTF.Text));
+                            tol: Trim(txtTolTF.Text);
+                            dm: IfError(Value(txtDiaMesTF.Text); 0)
+                        };
+                        With(
+                            {
+                                okH: IsMatch(h; "([01]?\d|2[0-3]):[0-5]\d");
+                                hh: IfError(Value(First(Split(h; ":")).Value); -1)
+                            };
+                            Concat(
+                                Filter(
+                                    Table(
+                                        {Ok: !IsBlank(Trim(txtNomeTF.Text)); Msg: "informe o nome da tarefa"};
+                                        {Ok: IsBlank(cod) || IsMatch(cod; "[A-Z0-9_]{3,40}"); Msg: "código com 3 a 40 letras maiúsculas, números ou _"};
+                                        {Ok: IsBlank(cod) || IsBlank(LookUp(colTodasTF; Codigo = cod && ID <> Coalesce(varEditTF.ID; -1))); Msg: "já existe uma tarefa com este código"};
+                                        {Ok: IsBlank(h) || okH; Msg: "horário no formato hh:mm"};
+                                        {Ok: IsBlank(h) || !okH || tn <> "AMBOS"; Msg: "tarefa dos dois plantões fica sem horário"};
+                                        {Ok: IsBlank(h) || !okH || tn = "AMBOS" || ((hh >= gHoraInicioDia && hh < gHoraInicioNoturno) = (tn = "DIURNO")); Msg: "horário fora do plantão escolhido"};
+                                        {Ok: fq <> "SEMANAL" || Len(varDiasTF) > 1; Msg: "escolha pelo menos um dia da semana"};
+                                        {Ok: fq <> "MENSAL" || (dm >= 1 && dm <= 31); Msg: "dia limite do mês entre 1 e 31"};
+                                        {Ok: IsBlank(tol) || (IsMatch(tol; "\d{1,3}") && Value(tol) <= 720); Msg: "tolerância entre 0 e 720 minutos"}
+                                    );
+                                    !Ok
+                                );
+                                "• " & Msg;
+                                Char(10)
+                            )
+                        )
+                    )
+                  X: =20
+                  Y: =508
+                  Width: =900
+                  Height: =70
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =corVermelho
+                  VerticalAlign: =VerticalAlign.Top
+                  Visible: =gGestorCK
+            - btnSalvarTF:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Salvar"
+                  OnSelect: |-
+                    =If(
+                        !IsBlank(lblErrosTF.Text);
+                        Notify("Corrija os campos marcados antes de salvar."; NotificationType.Error);
+                        With(
+                            {
+                                h: Trim(txtHorarioTF.Text);
+                                fq: ddFreqTF.Selected.Codigo;
+                                tn: ddTurnoTF.Selected.Codigo
+                            };
+                            Patch(
+                                ChecklistTarefas;
+                                If(IsBlank(varEditTF.ID); Defaults(ChecklistTarefas); LookUp(ChecklistTarefas; ID = varEditTF.ID));
+                                {
+                                    Title: Trim(txtNomeTF.Text);
+                                    Codigo: If(IsBlank(Trim(txtCodigoTF.Text)); Left(tn; 1) & "_" & Text(Now(); "yyyymmddhhmmss"); Upper(Trim(txtCodigoTF.Text)));
+                                    Categoria: ddCategoriaTF.Selected.Codigo;
+                                    Turno: tn;
+                                    Horario: If(IsBlank(h); ""; Text(Value(First(Split(h; ":")).Value); "00") & ":" & Last(Split(h; ":")).Value);
+                                    ToleranciaMin: If(IsBlank(Trim(txtTolTF.Text)); Blank(); Value(Trim(txtTolTF.Text)));
+                                    Frequencia: fq;
+                                    DiasSemana: If(fq = "SEMANAL"; Concat(Filter(tblDiasSemanaCK; (";" & Codigo & ";") in varDiasTF); Codigo; ";"); "");
+                                    DiaMes: If(fq = "MENSAL"; Value(txtDiaMesTF.Text); Blank());
+                                    Obrigatoria: varObrigTF;
+                                    VerificacaoAuto: ddVerifTF.Selected.Codigo;
+                                    GuiaRelacionada: Trim(txtGuiaTF.Text);
+                                    Instrucoes: txtInstrTF.Text;
+                                    Ordem: IfError(Value(txtOrdemTF.Text); 999);
+                                    Ativo: varAtivaTF;
+                                    AtualizadoEm: Now();
+                                    AtualizadoPorNome: gUsuarioNome
+                                }
+                            )
+                        );;
+                        Set(varFormTF; false);;
+                        ClearCollect(colTodasTF; ChecklistTarefas);;
+                        Notify("Tarefa salva. Ela entra no checklist na próxima atualização (até 1 minuto)."; NotificationType.Success)
+                    )
+                  X: =20
+                  Y: =596
+                  Width: =180
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =corPrimaria
+                  Color: =Color.White
+                  HoverFill: =corPrimariaEscura
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Visible: =gGestorCK
+            - lblSalvarDicaTF:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =If(IsBlank(varEditTF.ID); ""; "Última alteração: " & varEditTF.AtualizadoPorNome & " em " & Text(varEditTF.AtualizadoEm; "dd/mm/yyyy hh:mm") & ". ") & "Tarefas não são apagadas: desative para tirar do checklist."
+                  X: =216
+                  Y: =596
+                  Width: =704
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave

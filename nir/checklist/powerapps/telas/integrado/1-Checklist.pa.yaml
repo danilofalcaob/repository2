@@ -1,0 +1,2602 @@
+Screens:
+  scrChecklist:
+    Properties:
+      Fill: =corFundo
+      OnVisible: |-
+        =Set(varItemCK, Blank());
+        Set(varVerSnapCK, false);
+        Select(btnAtualizarCK)
+    Children:
+      - recLateralCK:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =200
+            Height: =Parent.Height
+            Fill: =corPrimariaEscura
+            BorderColor: =corBorda
+            BorderThickness: =0
+      - lblMarcaCK:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="NIR · Checklist"
+            X: =16
+            Y: =14
+            Width: =176
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =14
+            Color: =Color.White
+            FontWeight: =FontWeight.Semibold
+      - lblHospitalCK:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gNomeHospital
+            X: =16
+            Y: =42
+            Width: =176
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =RGBA(255, 255, 255, 0.75)
+      - galMenuCK:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =tblMenuCK
+            X: =8
+            Y: =80
+            Width: =184
+            Height: =150
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =false
+          Children:
+            - btnMenuItemCK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: =ThisItem.Rotulo
+                  OnSelect: |-
+                    =Switch(
+                        ThisItem.Codigo,
+                        "CHECKLIST", Set(varSeguirAtualCK, true); Navigate(scrChecklist, ScreenTransition.None),
+                        "HISTORICO", Navigate(scrHistorico, ScreenTransition.None),
+                        "TAREFAS", Navigate(scrTarefas, ScreenTransition.None)
+                    )
+                  X: =0
+                  Y: =2
+                  Width: =Parent.TemplateWidth
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(ThisItem.Codigo = "CHECKLIST", corPrimaria, Color.Transparent)
+                  Color: =Color.White
+                  HoverFill: =RGBA(255, 255, 255, 0.12)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Align: =Align.Left
+                  PaddingLeft: =12
+                  HoverColor: =Color.White
+      - btnCommandCenterCK:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Abrir o Command Center ↗"
+            OnSelect: =Launch(gUrlCommandCenter)
+            X: =16
+            Y: =240
+            Width: =168
+            Height: =34
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            FontWeight: =FontWeight.Semibold
+            Fill: =Color.Transparent
+            Color: =Color.White
+            HoverFill: =RGBA(255, 255, 255, 0.12)
+            PressedFill: =corPrimariaEscura
+            BorderThickness: =1
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            DisabledFill: =corBorda
+            DisabledColor: =corTextoSuave
+            Visible: |-
+              =gUrlCommandCenter <> ""
+            BorderColor: =RGBA(255, 255, 255, 0.5)
+            HoverColor: =Color.White
+      - lblUsuarioCK:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gUsuarioNome & Char(10) & "Perfil: " & gPerfil & If(gGestorCK, " · gestor do checklist", "")
+            X: =16
+            Y: =Parent.Height - 72
+            Width: =176
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =RGBA(255, 255, 255, 0.85)
+            VerticalAlign: =VerticalAlign.Bottom
+      - conRolCK:
+          Control: GroupContainer@1.3.0
+          Variant: AutoLayout
+          Properties:
+            X: =200
+            Y: =0
+            Width: =Parent.Width - Self.X
+            Height: =Parent.Height
+            Fill: =corFundo
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutGap: =14
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            PaddingTop: =16
+            PaddingBottom: =24
+            PaddingLeft: =20
+            PaddingRight: =20
+          Children:
+            - conCabCK:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =52
+                  FillPortions: =0
+                  LayoutMinHeight: =52
+                  Fill: =Color.Transparent
+                Children:
+                  - lblTituloCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Checklist do Plantão" & "  ·  integrado ao Command Center"
+                        X: =0
+                        Y: =0
+                        Width: =520
+                        Height: =30
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =18
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblRelogioCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =Text(varRelogio, "dddd, dd/mm/yyyy · hh:mm:ss") & "   ·   atualizado às " & Text(varUltimaAtualizacao, "hh:mm")
+                        X: =0
+                        Y: =30
+                        Width: =620
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                  - btnAtualizarCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Atualizar"
+                        OnSelect: |-
+                          =// segue o relógio: na virada do plantão (07h e 19h) passa para o novo e fecha o que estava aberto
+                          If(
+                              IsBlank(varPlantaoCK) || (varSeguirAtualCK && varPlantaoCK.Chave <> (Text(If(Hour(Now()) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd") & "|" & If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno, "DIURNO", "NOTURNO"))),
+                              Set(varPlantaoCK, With(
+                                      {pc: Text(If(Hour(Now()) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd"), pt: If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno, "DIURNO", "NOTURNO")},
+                                      With(
+                                          {pb: Date(Value(Left(pc, 4)), Value(Mid(pc, 6, 2)), Value(Mid(pc, 9, 2)))},
+                                          {
+                                              ChaveData: pc,
+                                              Turno: pt,
+                                              Chave: pc & "|" & pt,
+                                              Base: pb,
+                                              Inicio: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60, TimeUnit.Minutes),
+                                              Fim: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60 + 720, TimeUnit.Minutes),
+                                              Competencia: Left(pc, 7),
+                                              DiasNoMes: Day(DateAdd(Date(Year(pb), Month(pb) + 1, 1), -1, TimeUnit.Days))
+                                          }
+                                      )
+                                  ));
+                              Set(varItemCK, Blank());
+                              Clear(colJustCK)
+                          );
+                          Set(varPlantaoAntCK, With(
+                                  {pc: If(varPlantaoCK.Turno = "NOTURNO", varPlantaoCK.ChaveData, Text(DateAdd(varPlantaoCK.Base, -1, TimeUnit.Days), "yyyy-mm-dd")), pt: If(varPlantaoCK.Turno = "NOTURNO", "DIURNO", "NOTURNO")},
+                                  With(
+                                      {pb: Date(Value(Left(pc, 4)), Value(Mid(pc, 6, 2)), Value(Mid(pc, 9, 2)))},
+                                      {
+                                          ChaveData: pc,
+                                          Turno: pt,
+                                          Chave: pc & "|" & pt,
+                                          Base: pb,
+                                          Inicio: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60, TimeUnit.Minutes),
+                                          Fim: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60 + 720, TimeUnit.Minutes),
+                                          Competencia: Left(pc, 7),
+                                          DiasNoMes: Day(DateAdd(Date(Year(pb), Month(pb) + 1, 1), -1, TimeUnit.Days))
+                                      }
+                                  )
+                              ));
+                          Set(varPlantaoSegCK, With(
+                                  {pc: If(varPlantaoCK.Turno = "DIURNO", varPlantaoCK.ChaveData, Text(DateAdd(varPlantaoCK.Base, 1, TimeUnit.Days), "yyyy-mm-dd")), pt: If(varPlantaoCK.Turno = "DIURNO", "NOTURNO", "DIURNO")},
+                                  With(
+                                      {pb: Date(Value(Left(pc, 4)), Value(Mid(pc, 6, 2)), Value(Mid(pc, 9, 2)))},
+                                      {
+                                          ChaveData: pc,
+                                          Turno: pt,
+                                          Chave: pc & "|" & pt,
+                                          Base: pb,
+                                          Inicio: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60, TimeUnit.Minutes),
+                                          Fim: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60 + 720, TimeUnit.Minutes),
+                                          Competencia: Left(pc, 7),
+                                          DiasNoMes: Day(DateAdd(Date(Year(pb), Month(pb) + 1, 1), -1, TimeUnit.Days))
+                                      }
+                                  )
+                              ));
+                          Refresh(ChecklistRegistros);
+                          Refresh(ChecklistPlantoes);
+                          ClearCollect(colTarefasCK, Filter(ChecklistTarefas, Ativo = true));
+                          Set(varRegPlantaoCK, LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave));
+                          Set(varRegAntCK, LookUp(ChecklistPlantoes, Title = varPlantaoAntCK.Chave));
+                          ClearCollect(
+                              colRegCK,
+                              Filter(ChecklistRegistros, ChavePlantao = varPlantaoCK.Chave || (Competencia = varPlantaoCK.Competencia && Frequencia = "MENSAL"))
+                          );
+                          ClearCollect(
+                              colItensCK,
+                              ForAll(
+                                  Filter(
+                                      colTarefasCK,
+                                      (Turno = varPlantaoCK.Turno || Turno = "AMBOS") &&
+                                      Switch(
+                                          Frequencia,
+                                          "SEMANAL", (";" & LookUp(tblDiasSemanaCK, Num = Weekday(varPlantaoCK.Base), Codigo) & ";") in (";" & Substitute(Coalesce(DiasSemana, ""), " ", "") & ";"),
+                                          "MENSAL", Day(varPlantaoCK.Base) <= Min(If(Coalesce(DiaMes, 0) < 1, 31, DiaMes), varPlantaoCK.DiasNoMes),
+                                          true
+                                      )
+                                  ) As t,
+                                  With(
+                                      {
+                                          temHora: IsMatch(Trim(Coalesce(t.Horario, "")), "\d{1,2}:\d{2}"),
+                                          lim: Min(If(Coalesce(t.DiaMes, 0) < 1, 31, t.DiaMes), varPlantaoCK.DiasNoMes),
+                                          chave: If(t.Frequencia = "MENSAL", varPlantaoCK.Competencia, varPlantaoCK.Chave) & "|" & t.Codigo
+                                      },
+                                      With(
+                                          {
+                                              hh: If(temHora, Value(First(Split(Trim(t.Horario), ":")).Value), 0),
+                                              mm: If(temHora, Value(Last(Split(Trim(t.Horario), ":")).Value), 0),
+                                              uc: t.Frequencia <> "MENSAL" || (Day(varPlantaoCK.Base) >= lim && (t.Turno <> "AMBOS" || varPlantaoCK.Turno = "NOTURNO")),
+                                              r: LookUp(colRegCK, Title = chave)
+                                          },
+                                          With(
+                                              {
+                                                  prev: If(temHora, DateAdd(varPlantaoCK.Base, (hh + If(hh < gHoraInicioDia, 24, 0)) * 60 + mm, TimeUnit.Minutes)),
+                                                  pend: IsBlank(r) || r.Status = "PENDENTE"
+                                              },
+                                              With(
+                                                  {
+                                                      lim2: If(temHora, DateAdd(prev, Coalesce(t.ToleranciaMin, gToleranciaPadraoCK), TimeUnit.Minutes), varPlantaoCK.Fim)
+                                                  },
+                                                  With(
+                                                      {prz: If(lim2 < varPlantaoCK.Fim, lim2, varPlantaoCK.Fim)},
+                                                      {
+                                                          Codigo: t.Codigo,
+                                                          Titulo: t.Title,
+                                                          Categoria: t.Categoria,
+                                                          Horario: If(temHora, Text(hh, "00") & ":" & Text(mm, "00"), ""),
+                                                          Obrigatoria: t.Obrigatoria,
+                                                          Instrucoes: t.Instrucoes,
+                                                          Guia: t.GuiaRelacionada,
+                                                          Auto: Coalesce(t.VerificacaoAuto, ""),
+                                                          Frequencia: t.Frequencia,
+                                                          DiaMes: lim,
+                                                          Ordem: Coalesce(t.Ordem, 0),
+                                                          Chave: chave,
+                                                          Previsto: prev,
+                                                          Prazo: prz,
+                                                          UltimaChance: uc,
+                                                          Status: If(pend, "PENDENTE", r.Status),
+                                                          FeitaEm: r.FeitaEm,
+                                                          PorNome: r.PorNome,
+                                                          Automatico: Coalesce(r.Automatico, false),
+                                                          Obs: r.Observacao,
+                                                          NoPrazo: r.NoPrazo,
+                                                          Conta: t.Frequencia <> "MENSAL" || If(pend, uc, r.ChavePlantao = varPlantaoCK.Chave),
+                                                          Situacao: If(
+                                                              !pend, r.Status,
+                                                              Now() > prz && uc, "ATRASADA",
+                                                              !temHora || Now() >= DateAdd(prev, -gJanelaAgoraCK, TimeUnit.Minutes), "AGORA",
+                                                              "PROGRAMADA"
+                                                          ),
+                                                          Classif: Text(If(temHora, prev, varPlantaoCK.Fim), "yyyymmddhhmm") & Text(Coalesce(t.Ordem, 0), "000000")
+                                                      }
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          );
+                          ClearCollect(colSetoresRotinaCK, Filter(Setores, Ativo = true && ExigeNaRotina = true));
+                          ClearCollect(colImpCK, Filter(Importacoes, ChaveData = varPlantaoCK.ChaveData && TipoGuia = "CENSO"));
+                          ClearCollect(
+                              colMetasImpCK,
+                              Filter(
+                                  Importacoes,
+                                  TipoGuia = "METAS" &&
+                                  ImportadoEm >= Date(Year(varPlantaoCK.Base), Month(varPlantaoCK.Base), 1) &&
+                                  ImportadoEm < Date(Year(varPlantaoCK.Base), Month(varPlantaoCK.Base) + 1, 1)
+                              )
+                          );
+                          Set(varPassAntCK, LookUp(PassagensPlantao, Title = varPlantaoAntCK.Chave && Status = "CONCLUIDA"));
+                          Set(varPassAtualCK, LookUp(PassagensPlantao, Title = varPlantaoCK.Chave));
+                          ClearCollect(
+                              colEvidCK,
+                              ForAll(
+                                  Table(
+                                      {Codigo: "ROTINA_MANHA", Janela: "MANHA"},
+                                      {Codigo: "ROTINA_TARDE", Janela: "TARDE"},
+                                      {Codigo: "ROTINA_NOITE", Janela: "NOITE"},
+                                      {Codigo: "ROTINA_MADRUGADA", Janela: "MADRUGADA"}
+                                  ) As j,
+                                  With(
+                                      {imp: Filter(colImpCK, Janela = j.Janela), esp: CountRows(colSetoresRotinaCK)},
+                                      {
+                                          Codigo: j.Codigo,
+                                          Ok: esp > 0 && CountRows(Filter(colSetoresRotinaCK, !(Codigo in imp.SetorCodigo))) = 0,
+                                          Detalhe: esp & " de " & esp & " setores · última às " & Text(First(Sort(imp, ImportadoEm, SortOrder.Descending)).ImportadoEm, "hh:mm")
+                                      }
+                                  )
+                              )
+                          );
+                          Collect(
+                              colEvidCK,
+                              {
+                                  Codigo: "PASSAGEM_RECEBIDA",
+                                  Ok: !IsBlank(varPassAntCK),
+                                  Detalhe: "recebida por " & varPassAntCK.RecebidoPorNome & " às " & Text(varPassAntCK.RecebidaEm, "hh:mm")
+                              },
+                              {
+                                  Codigo: "PASSAGEM_REGISTRADA",
+                                  Ok: !IsBlank(varPassAtualCK),
+                                  Detalhe: "registrada por " & varPassAtualCK.PassadoPorNome & " às " & Text(varPassAtualCK.IniciadaEm, "hh:mm")
+                              },
+                              {
+                                  Codigo: "METAS_MES",
+                                  Ok: CountRows(colMetasImpCK) > 0,
+                                  Detalhe: "importadas em " & Text(First(colMetasImpCK).ImportadoEm, "dd/mm") & " por " & First(colMetasImpCK).EnviadoPorNome
+                              }
+                          );
+                          If(
+                              (gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")),
+                              With(
+                                  {auto: Filter(colItensCK As i, i.Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"] && i.Auto <> "" && LookUp(colEvidCK, Codigo = i.Auto, Ok))},
+                                  If(
+                                      CountRows(auto) > 0,
+                                      ForAll(auto As a, With(
+                                              {ex: LookUp(ChecklistRegistros, Title = a.Chave), st: "FEITA"},
+                                              With(
+                                                  {mesmo: !IsBlank(ex) && ex.Status = st},
+                                                  Patch(
+                                                      ChecklistRegistros,
+                                                      If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                                      {
+                                                          Title: a.Chave,
+                                                          ChavePlantao: varPlantaoCK.Chave,
+                                                          ChaveData: varPlantaoCK.ChaveData,
+                                                          Turno: varPlantaoCK.Turno,
+                                                          Competencia: varPlantaoCK.Competencia,
+                                                          InicioPlantao: varPlantaoCK.Inicio,
+                                                          TarefaCodigo: a.Codigo,
+                                                          TarefaTitulo: a.Titulo,
+                                                          Categoria: a.Categoria,
+                                                          Frequencia: a.Frequencia,
+                                                          HorarioPrevisto: a.Horario,
+                                                          Obrigatoria: a.Obrigatoria,
+                                                          Status: st,
+                                                          FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                                          NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= a.Prazo, "SIM", "NAO")),
+                                                          PorEmail: If(mesmo, ex.PorEmail, ""),
+                                                          PorNome: If(mesmo, ex.PorNome, "Verificado pelo app"),
+                                                          Automatico: If(mesmo, ex.Automatico, true),
+                                                          Observacao: LookUp(colEvidCK, Codigo = a.Auto, Detalhe),
+                                                          RegistradoEm: Now()
+                                                      }
+                                                  )
+                                              )
+                                          ));
+                                      ClearCollect(
+                                          colRegCK,
+                                          Filter(ChecklistRegistros, ChavePlantao = varPlantaoCK.Chave || (Competencia = varPlantaoCK.Competencia && Frequencia = "MENSAL"))
+                                      );
+                                      ClearCollect(
+                                          colItensCK,
+                                          ForAll(
+                                              Filter(
+                                                  colTarefasCK,
+                                                  (Turno = varPlantaoCK.Turno || Turno = "AMBOS") &&
+                                                  Switch(
+                                                      Frequencia,
+                                                      "SEMANAL", (";" & LookUp(tblDiasSemanaCK, Num = Weekday(varPlantaoCK.Base), Codigo) & ";") in (";" & Substitute(Coalesce(DiasSemana, ""), " ", "") & ";"),
+                                                      "MENSAL", Day(varPlantaoCK.Base) <= Min(If(Coalesce(DiaMes, 0) < 1, 31, DiaMes), varPlantaoCK.DiasNoMes),
+                                                      true
+                                                  )
+                                              ) As t,
+                                              With(
+                                                  {
+                                                      temHora: IsMatch(Trim(Coalesce(t.Horario, "")), "\d{1,2}:\d{2}"),
+                                                      lim: Min(If(Coalesce(t.DiaMes, 0) < 1, 31, t.DiaMes), varPlantaoCK.DiasNoMes),
+                                                      chave: If(t.Frequencia = "MENSAL", varPlantaoCK.Competencia, varPlantaoCK.Chave) & "|" & t.Codigo
+                                                  },
+                                                  With(
+                                                      {
+                                                          hh: If(temHora, Value(First(Split(Trim(t.Horario), ":")).Value), 0),
+                                                          mm: If(temHora, Value(Last(Split(Trim(t.Horario), ":")).Value), 0),
+                                                          uc: t.Frequencia <> "MENSAL" || (Day(varPlantaoCK.Base) >= lim && (t.Turno <> "AMBOS" || varPlantaoCK.Turno = "NOTURNO")),
+                                                          r: LookUp(colRegCK, Title = chave)
+                                                      },
+                                                      With(
+                                                          {
+                                                              prev: If(temHora, DateAdd(varPlantaoCK.Base, (hh + If(hh < gHoraInicioDia, 24, 0)) * 60 + mm, TimeUnit.Minutes)),
+                                                              pend: IsBlank(r) || r.Status = "PENDENTE"
+                                                          },
+                                                          With(
+                                                              {
+                                                                  lim2: If(temHora, DateAdd(prev, Coalesce(t.ToleranciaMin, gToleranciaPadraoCK), TimeUnit.Minutes), varPlantaoCK.Fim)
+                                                              },
+                                                              With(
+                                                                  {prz: If(lim2 < varPlantaoCK.Fim, lim2, varPlantaoCK.Fim)},
+                                                                  {
+                                                                      Codigo: t.Codigo,
+                                                                      Titulo: t.Title,
+                                                                      Categoria: t.Categoria,
+                                                                      Horario: If(temHora, Text(hh, "00") & ":" & Text(mm, "00"), ""),
+                                                                      Obrigatoria: t.Obrigatoria,
+                                                                      Instrucoes: t.Instrucoes,
+                                                                      Guia: t.GuiaRelacionada,
+                                                                      Auto: Coalesce(t.VerificacaoAuto, ""),
+                                                                      Frequencia: t.Frequencia,
+                                                                      DiaMes: lim,
+                                                                      Ordem: Coalesce(t.Ordem, 0),
+                                                                      Chave: chave,
+                                                                      Previsto: prev,
+                                                                      Prazo: prz,
+                                                                      UltimaChance: uc,
+                                                                      Status: If(pend, "PENDENTE", r.Status),
+                                                                      FeitaEm: r.FeitaEm,
+                                                                      PorNome: r.PorNome,
+                                                                      Automatico: Coalesce(r.Automatico, false),
+                                                                      Obs: r.Observacao,
+                                                                      NoPrazo: r.NoPrazo,
+                                                                      Conta: t.Frequencia <> "MENSAL" || If(pend, uc, r.ChavePlantao = varPlantaoCK.Chave),
+                                                                      Situacao: If(
+                                                                          !pend, r.Status,
+                                                                          Now() > prz && uc, "ATRASADA",
+                                                                          !temHora || Now() >= DateAdd(prev, -gJanelaAgoraCK, TimeUnit.Minutes), "AGORA",
+                                                                          "PROGRAMADA"
+                                                                      ),
+                                                                      Classif: Text(If(temHora, prev, varPlantaoCK.Fim), "yyyymmddhhmm") & Text(Coalesce(t.Ordem, 0), "000000")
+                                                                  }
+                                                              )
+                                                          )
+                                                      )
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          );
+                          Set(varUltimaAtualizacao, Now())
+                        X: =Parent.Width - 120
+                        Y: =8
+                        Width: =120
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+            - conPlantaoCK:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =96
+                  FillPortions: =0
+                  LayoutMinHeight: =96
+                  Fill: =Color.Transparent
+                Children:
+                  - recPlantaoCK:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =96
+                        Fill: =corPrimariaClara
+                        BorderColor: =corPrimaria
+                        BorderThickness: =1
+                  - lblPlantaoCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Plantão " & LookUp(tblTurnosCK, Codigo = varPlantaoCK.Turno, Value) & " · " & Text(varPlantaoCK.Base, "dddd, dd/mm/yyyy") & If(varSeguirAtualCK, "  ·  plantão atual", "")
+                        X: =16
+                        Y: =8
+                        Width: =Parent.Width - 560
+                        Height: =30
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =15
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblRespCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(
+                              IsBlank(varRegPlantaoCK), "Ninguém assumiu este plantão no checklist ainda.",
+                              "Responsável: " & varRegPlantaoCK.ResponsavelNome & " · assumiu às " & Text(varRegPlantaoCK.AssumidoEm, "hh:mm")
+                          ) & If((!IsBlank(varRegPlantaoCK) && varRegPlantaoCK.Status = "ENCERRADO"), "  ·  encerrado por " & varRegPlantaoCK.EncerradoPorNome & " em " & Text(varRegPlantaoCK.EncerradoEm, "dd/mm hh:mm"), "")
+                        X: =16
+                        Y: =40
+                        Width: =Parent.Width - 560
+                        Height: =22
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                  - lblDicaCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(!gEhNIR, "Você está no modo consulta (perfil " & gPerfil & ").", (!IsBlank(varRegPlantaoCK) && varRegPlantaoCK.Status = "ENCERRADO"), "Plantão encerrado: só consulta.", "Clique no círculo para marcar a tarefa como feita. Em Detalhes: instruções, observação e “não se aplica”.")
+                        X: =16
+                        Y: =64
+                        Width: =Parent.Width - 560
+                        Height: =22
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - btnAntCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="◀ Anterior"
+                        OnSelect: |-
+                          =Set(varPlantaoCK, With(
+                                  {pc: If(varPlantaoCK.Turno = "NOTURNO", varPlantaoCK.ChaveData, Text(DateAdd(varPlantaoCK.Base, -1, TimeUnit.Days), "yyyy-mm-dd")), pt: If(varPlantaoCK.Turno = "NOTURNO", "DIURNO", "NOTURNO")},
+                                  With(
+                                      {pb: Date(Value(Left(pc, 4)), Value(Mid(pc, 6, 2)), Value(Mid(pc, 9, 2)))},
+                                      {
+                                          ChaveData: pc,
+                                          Turno: pt,
+                                          Chave: pc & "|" & pt,
+                                          Base: pb,
+                                          Inicio: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60, TimeUnit.Minutes),
+                                          Fim: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60 + 720, TimeUnit.Minutes),
+                                          Competencia: Left(pc, 7),
+                                          DiasNoMes: Day(DateAdd(Date(Year(pb), Month(pb) + 1, 1), -1, TimeUnit.Days))
+                                      }
+                                  )
+                              ));
+                          Set(varSeguirAtualCK, varPlantaoCK.Chave = (Text(If(Hour(Now()) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd") & "|" & If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno, "DIURNO", "NOTURNO")));
+                          Set(varItemCK, Blank());
+                          Clear(colJustCK);
+                          Select(btnAtualizarCK)
+                        X: =Parent.Width - 536
+                        Y: =12
+                        Width: =120
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                  - btnAtualCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Plantão atual"
+                        OnSelect: |-
+                          =Set(varPlantaoCK, With(
+                                  {pc: Text(If(Hour(Now()) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd"), pt: If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno, "DIURNO", "NOTURNO")},
+                                  With(
+                                      {pb: Date(Value(Left(pc, 4)), Value(Mid(pc, 6, 2)), Value(Mid(pc, 9, 2)))},
+                                      {
+                                          ChaveData: pc,
+                                          Turno: pt,
+                                          Chave: pc & "|" & pt,
+                                          Base: pb,
+                                          Inicio: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60, TimeUnit.Minutes),
+                                          Fim: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60 + 720, TimeUnit.Minutes),
+                                          Competencia: Left(pc, 7),
+                                          DiasNoMes: Day(DateAdd(Date(Year(pb), Month(pb) + 1, 1), -1, TimeUnit.Days))
+                                      }
+                                  )
+                              ));
+                          Set(varSeguirAtualCK, varPlantaoCK.Chave = (Text(If(Hour(Now()) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd") & "|" & If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno, "DIURNO", "NOTURNO")));
+                          Set(varItemCK, Blank());
+                          Clear(colJustCK);
+                          Select(btnAtualizarCK)
+                        X: =Parent.Width - 408
+                        Y: =12
+                        Width: =130
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        DisplayMode: =If(varSeguirAtualCK, DisplayMode.Disabled, DisplayMode.Edit)
+                  - btnSegCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Próximo ▶"
+                        OnSelect: |-
+                          =Set(varPlantaoCK, With(
+                                  {pc: If(varPlantaoCK.Turno = "DIURNO", varPlantaoCK.ChaveData, Text(DateAdd(varPlantaoCK.Base, 1, TimeUnit.Days), "yyyy-mm-dd")), pt: If(varPlantaoCK.Turno = "DIURNO", "NOTURNO", "DIURNO")},
+                                  With(
+                                      {pb: Date(Value(Left(pc, 4)), Value(Mid(pc, 6, 2)), Value(Mid(pc, 9, 2)))},
+                                      {
+                                          ChaveData: pc,
+                                          Turno: pt,
+                                          Chave: pc & "|" & pt,
+                                          Base: pb,
+                                          Inicio: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60, TimeUnit.Minutes),
+                                          Fim: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60 + 720, TimeUnit.Minutes),
+                                          Competencia: Left(pc, 7),
+                                          DiasNoMes: Day(DateAdd(Date(Year(pb), Month(pb) + 1, 1), -1, TimeUnit.Days))
+                                      }
+                                  )
+                              ));
+                          Set(varSeguirAtualCK, varPlantaoCK.Chave = (Text(If(Hour(Now()) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd") & "|" & If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno, "DIURNO", "NOTURNO")));
+                          Set(varItemCK, Blank());
+                          Clear(colJustCK);
+                          Select(btnAtualizarCK)
+                        X: =Parent.Width - 270
+                        Y: =12
+                        Width: =120
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        DisplayMode: =If(varPlantaoSegCK.Inicio > Now(), DisplayMode.Disabled, DisplayMode.Edit)
+                  - btnAssumirCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(IsBlank(varRegPlantaoCK), "Assumir o plantão", "Assumir no lugar")
+                        OnSelect: |-
+                          =Set(
+                              varRegPlantaoCK,
+                              With(
+                                  {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                  Patch(
+                                      ChecklistPlantoes,
+                                      If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                      {
+                                          Title: varPlantaoCK.Chave,
+                                          ChaveData: varPlantaoCK.ChaveData,
+                                          Turno: varPlantaoCK.Turno,
+                                          InicioPlantao: varPlantaoCK.Inicio,
+                                          Status: "ABERTO",
+                                          ResponsavelEmail: gUsuarioEmail,
+                                          ResponsavelNome: gUsuarioNome,
+                                          AssumidoEm: Now()
+                                      }
+                                  )
+                              )
+                          );
+                          Notify("Você é o responsável pelo checklist deste plantão.", NotificationType.Success)
+                        X: =Parent.Width - 536
+                        Y: =54
+                        Width: =250
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: |-
+                          =(gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")) && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.ResponsavelEmail <> gUsuarioEmail)
+                  - btnVerSnapCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Ver a cópia do encerramento"
+                        OnSelect: =Set(varVerSnapCK, true)
+                        X: =Parent.Width - 270
+                        Y: =54
+                        Width: =250
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =(!IsBlank(varRegPlantaoCK) && varRegPlantaoCK.Status = "ENCERRADO")
+            - conAvisoCK:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =58
+                  FillPortions: =0
+                  LayoutMinHeight: =58
+                  Fill: =Color.Transparent
+                  Visible: |-
+                    =IsBlank(varRegAntCK) || varRegAntCK.Status <> "ENCERRADO" || !IsBlank(Trim(varRegAntCK.PendenciasProximo))
+                Children:
+                  - recAvisoCK:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =58
+                        Fill: |-
+                          =If(IsBlank(varRegAntCK) || varRegAntCK.Status <> "ENCERRADO", RGBA(198, 40, 40, 0.07), RGBA(183, 121, 31, 0.09))
+                        BorderColor: |-
+                          =If(IsBlank(varRegAntCK) || varRegAntCK.Status <> "ENCERRADO", corVermelho, corAmarelo)
+                        BorderThickness: =1
+                  - lblAvisoCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(
+                              IsBlank(varRegAntCK) || varRegAntCK.Status <> "ENCERRADO",
+                              "O plantão anterior (" & LookUp(tblTurnosCK, Codigo = varPlantaoAntCK.Turno, Value) & " · " & Text(varPlantaoAntCK.Base, "dddd, dd/mm/yyyy") & ") não foi encerrado no checklist.",
+                              "Pendências deixadas pelo plantão anterior (" & varRegAntCK.EncerradoPorNome & "): " & varRegAntCK.PendenciasProximo
+                          )
+                        X: =16
+                        Y: =4
+                        Width: =Parent.Width - 300
+                        Height: =50
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTexto
+                  - btnAvisoCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Abrir o plantão anterior"
+                        OnSelect: |-
+                          =Set(varPlantaoCK, With(
+                                  {pc: If(varPlantaoCK.Turno = "NOTURNO", varPlantaoCK.ChaveData, Text(DateAdd(varPlantaoCK.Base, -1, TimeUnit.Days), "yyyy-mm-dd")), pt: If(varPlantaoCK.Turno = "NOTURNO", "DIURNO", "NOTURNO")},
+                                  With(
+                                      {pb: Date(Value(Left(pc, 4)), Value(Mid(pc, 6, 2)), Value(Mid(pc, 9, 2)))},
+                                      {
+                                          ChaveData: pc,
+                                          Turno: pt,
+                                          Chave: pc & "|" & pt,
+                                          Base: pb,
+                                          Inicio: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60, TimeUnit.Minutes),
+                                          Fim: DateAdd(pb, If(pt = "DIURNO", gHoraInicioDia, gHoraInicioNoturno) * 60 + 720, TimeUnit.Minutes),
+                                          Competencia: Left(pc, 7),
+                                          DiasNoMes: Day(DateAdd(Date(Year(pb), Month(pb) + 1, 1), -1, TimeUnit.Days))
+                                      }
+                                  )
+                              ));
+                          Set(varSeguirAtualCK, varPlantaoCK.Chave = (Text(If(Hour(Now()) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd") & "|" & If(Hour(Now()) >= gHoraInicioDia && Hour(Now()) < gHoraInicioNoturno, "DIURNO", "NOTURNO")));
+                          Set(varItemCK, Blank());
+                          Clear(colJustCK);
+                          Select(btnAtualizarCK)
+                        X: =Parent.Width - 266
+                        Y: =12
+                        Width: =250
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =gEhNIR && (IsBlank(varRegAntCK) || varRegAntCK.Status <> "ENCERRADO")
+            - conResumoCK:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =126
+                  FillPortions: =0
+                  LayoutMinHeight: =126
+                  Fill: =Color.Transparent
+                Children:
+                  - htmResumoCK:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: |-
+                          =With(
+                              {c: Filter(colItensCK, Conta)},
+                              With(
+                                  {
+                                      nPrev: CountRows(c),
+                                      nFeitas: CountIf(c, Situacao = "FEITA"),
+                                      nPrazo: CountIf(c, Situacao = "FEITA" && NoPrazo = "SIM"),
+                                      nNsa: CountIf(c, Situacao = "NAO_SE_APLICA"),
+                                      nNr: CountIf(c, Situacao = "NAO_REALIZADA"),
+                                      nAtr: CountIf(c, Situacao = "ATRASADA"),
+                                      nAgora: CountIf(c, Situacao = "AGORA"),
+                                      nProg: CountIf(c, Situacao = "PROGRAMADA")
+                                  },
+                                  With(
+                                      {pct: If(nPrev - nNsa > 0, nFeitas / (nPrev - nNsa), 0)},
+                                      "<div style='font-family:Segoe UI,Arial,sans-serif'>" &
+                                      "<div style='display:flex;align-items:center;gap:14px;margin:2px 0 10px'>" &
+                                      "<div style='flex:1;height:14px;border-radius:7px;background:#E9EDF2;overflow:hidden'>" &
+                                      "<div style='height:14px;width:" & Text(pct * 100, "0") & "%;background:" & If(nAtr > 0 || nNr > 0, hexAmarelo, hexVerde) & "'></div>" &
+                                      "</div>" &
+                                      "<div style='font-size:14px;font-weight:600;color:#1A2330;white-space:nowrap'>" & nFeitas & " de " & (nPrev - nNsa) & " feitas · " & Text(pct * 100, "0") & "%</div>" &
+                                      "</div>" &
+                                      "<div style='display:flex;gap:10px;flex-wrap:wrap'>" &
+                                      "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                      "<div style='font-size:12px;color:#5A6573'>Atrasadas</div>" &
+                                      "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(nAtr > 0, hexVermelho, hexTextoSuave) & "'>" & nAtr & "</div>" &
+                                      "<div style='font-size:11px;color:#5A6573'>" & "prazo passou e não foi feita" & "</div>" &
+                                      "</div>" &
+                                      "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                      "<div style='font-size:12px;color:#5A6573'>Fazer agora</div>" &
+                                      "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(nAgora > 0, hexAmarelo, hexTextoSuave) & "'>" & nAgora & "</div>" &
+                                      "<div style='font-size:11px;color:#5A6573'>" & "no horário ou sem horário fixo" & "</div>" &
+                                      "</div>" &
+                                      "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                      "<div style='font-size:12px;color:#5A6573'>Programadas</div>" &
+                                      "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexPrimaria & "'>" & nProg & "</div>" &
+                                      "<div style='font-size:11px;color:#5A6573'>" & "ainda não chegou a hora" & "</div>" &
+                                      "</div>" &
+                                      "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                      "<div style='font-size:12px;color:#5A6573'>Feitas</div>" &
+                                      "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexVerde & "'>" & nFeitas & "</div>" &
+                                      "<div style='font-size:11px;color:#5A6573'>" & nPrazo & " no prazo" & "</div>" &
+                                      "</div>" &
+                                      "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                      "<div style='font-size:12px;color:#5A6573'>Não se aplica</div>" &
+                                      "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexCinza & "'>" & nNsa & "</div>" &
+                                      "<div style='font-size:11px;color:#5A6573'>" & "fora da conta da adesão" & "</div>" &
+                                      "</div>" &
+                                      "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                      "<div style='font-size:12px;color:#5A6573'>Não realizadas</div>" &
+                                      "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(nNr > 0, hexVermelho, hexTextoSuave) & "'>" & nNr & "</div>" &
+                                      "<div style='font-size:11px;color:#5A6573'>" & "registradas no encerramento" & "</div>" &
+                                      "</div>" &
+                                      "</div>" &
+                                      "</div>"
+                                  )
+                              )
+                          )
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =126
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+            - conListaCK:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: |-
+                    =56 + Max(1, CountRows(Sort(
+                                Filter(
+                                    colItensCK,
+                                    Switch(
+                                        varFiltroCK,
+                                        "AFAZER", Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"],
+                                        "ATRASADAS", Situacao = "ATRASADA",
+                                        "CONCLUIDAS", !(Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"]),
+                                        true
+                                    )
+                                ),
+                                Classif
+                            ))) * 64 + 12
+                  FillPortions: =0
+                  LayoutMinHeight: |-
+                    =56 + Max(1, CountRows(Sort(
+                                Filter(
+                                    colItensCK,
+                                    Switch(
+                                        varFiltroCK,
+                                        "AFAZER", Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"],
+                                        "ATRASADAS", Situacao = "ATRASADA",
+                                        "CONCLUIDAS", !(Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"]),
+                                        true
+                                    )
+                                ),
+                                Classif
+                            ))) * 64 + 12
+                  Fill: =Color.Transparent
+                Children:
+                  - recListaCK:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =Parent.Height
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblListaCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Tarefas do plantão"
+                        X: =16
+                        Y: =12
+                        Width: =260
+                        Height: =28
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - btnFTodasCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Todas (" & CountRows(colItensCK) & ")"
+                        OnSelect: |-
+                          =Set(varFiltroCK, "TODAS")
+                        X: =Parent.Width - 616
+                        Y: =12
+                        Width: =140
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varFiltroCK = "TODAS", corPrimaria, Color.White)
+                        Color: |-
+                          =If(varFiltroCK = "TODAS", Color.White, corPrimaria)
+                        HoverFill: |-
+                          =If(varFiltroCK = "TODAS", corPrimariaEscura, corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varFiltroCK = "TODAS", Color.White, corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnFAFazerCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="A fazer (" & CountIf(colItensCK, Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"]) & ")"
+                        OnSelect: |-
+                          =Set(varFiltroCK, "AFAZER")
+                        X: =Parent.Width - 468
+                        Y: =12
+                        Width: =140
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varFiltroCK = "AFAZER", corPrimaria, Color.White)
+                        Color: |-
+                          =If(varFiltroCK = "AFAZER", Color.White, corPrimaria)
+                        HoverFill: |-
+                          =If(varFiltroCK = "AFAZER", corPrimariaEscura, corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varFiltroCK = "AFAZER", Color.White, corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnFAtrasCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Atrasadas (" & CountIf(colItensCK, Situacao = "ATRASADA") & ")"
+                        OnSelect: |-
+                          =Set(varFiltroCK, "ATRASADAS")
+                        X: =Parent.Width - 320
+                        Y: =12
+                        Width: =140
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varFiltroCK = "ATRASADAS", corPrimaria, Color.White)
+                        Color: |-
+                          =If(varFiltroCK = "ATRASADAS", Color.White, corPrimaria)
+                        HoverFill: |-
+                          =If(varFiltroCK = "ATRASADAS", corPrimariaEscura, corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varFiltroCK = "ATRASADAS", Color.White, corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnFConclCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Concluídas (" & CountIf(colItensCK, !(Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"])) & ")"
+                        OnSelect: |-
+                          =Set(varFiltroCK, "CONCLUIDAS")
+                        X: =Parent.Width - 172
+                        Y: =12
+                        Width: =156
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varFiltroCK = "CONCLUIDAS", corPrimaria, Color.White)
+                        Color: |-
+                          =If(varFiltroCK = "CONCLUIDAS", Color.White, corPrimaria)
+                        HoverFill: |-
+                          =If(varFiltroCK = "CONCLUIDAS", corPrimariaEscura, corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varFiltroCK = "CONCLUIDAS", Color.White, corPrimaria)
+                        BorderColor: =corPrimaria
+                  - lblVazioCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(CountRows(colItensCK) = 0, "Nenhuma tarefa cadastrada para este plantão. Veja a tela Tarefas da rotina.", "Nenhuma tarefa neste filtro.")
+                        X: =16
+                        Y: =60
+                        Width: =600
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                        Visible: =CountRows(galItensCK.AllItems) = 0
+                  - galItensCK:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Sort(
+                              Filter(
+                                  colItensCK,
+                                  Switch(
+                                      varFiltroCK,
+                                      "AFAZER", Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"],
+                                      "ATRASADAS", Situacao = "ATRASADA",
+                                      "CONCLUIDAS", !(Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"]),
+                                      true
+                                  )
+                              ),
+                              Classif
+                          )
+                        X: =8
+                        Y: =52
+                        Width: =Parent.Width - 16
+                        Height: |-
+                          =CountRows(Sort(
+                                  Filter(
+                                      colItensCK,
+                                      Switch(
+                                          varFiltroCK,
+                                          "AFAZER", Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"],
+                                          "ATRASADAS", Situacao = "ATRASADA",
+                                          "CONCLUIDAS", !(Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"]),
+                                          true
+                                      )
+                                  ),
+                                  Classif
+                              )) * 64
+                        TemplateSize: =64
+                        TemplatePadding: =0
+                        ShowScrollbar: =false
+                      Children:
+                        - recCatCK:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              X: =0
+                              Y: =10
+                              Width: =5
+                              Height: =44
+                              Fill: |-
+                                =ColorValue(Coalesce(LookUp(tblCategoriasCK, Codigo = ThisItem.Categoria, Hex), "#8A94A1"))
+                              BorderColor: =corBorda
+                              BorderThickness: =0
+                        - btnCheckCK:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: |-
+                                =Switch(ThisItem.Situacao, "FEITA", "✓", "NAO_SE_APLICA", "–", "NAO_REALIZADA", "✕", "")
+                              OnSelect: |-
+                                =If(
+                                    !(gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")), Notify(
+                                        If(
+                                            !gEhNIR, "Só o perfil NIR marca as tarefas. Seu perfil: " & gPerfil & ".",
+                                            varPlantaoCK.Inicio > Now(), "Este plantão ainda não começou.",
+                                            "Este plantão já foi encerrado. O gestor do checklist pode reabrir."
+                                        ),
+                                        NotificationType.Warning
+                                    ),
+                                    ThisItem.Situacao = "FEITA" || ThisItem.Situacao = "NAO_SE_APLICA",
+                                    With(
+                                        {ex: LookUp(ChecklistRegistros, Title = ThisItem.Chave), st: "PENDENTE"},
+                                        With(
+                                            {mesmo: !IsBlank(ex) && ex.Status = st},
+                                            Patch(
+                                                ChecklistRegistros,
+                                                If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                                {
+                                                    Title: ThisItem.Chave,
+                                                    ChavePlantao: varPlantaoCK.Chave,
+                                                    ChaveData: varPlantaoCK.ChaveData,
+                                                    Turno: varPlantaoCK.Turno,
+                                                    Competencia: varPlantaoCK.Competencia,
+                                                    InicioPlantao: varPlantaoCK.Inicio,
+                                                    TarefaCodigo: ThisItem.Codigo,
+                                                    TarefaTitulo: ThisItem.Titulo,
+                                                    Categoria: ThisItem.Categoria,
+                                                    Frequencia: ThisItem.Frequencia,
+                                                    HorarioPrevisto: ThisItem.Horario,
+                                                    Obrigatoria: ThisItem.Obrigatoria,
+                                                    Status: st,
+                                                    FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                                    NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= ThisItem.Prazo, "SIM", "NAO")),
+                                                    PorEmail: If(mesmo, ex.PorEmail, gUsuarioEmail),
+                                                    PorNome: If(mesmo, ex.PorNome, gUsuarioNome),
+                                                    Automatico: If(mesmo, ex.Automatico, false),
+                                                    Observacao: "",
+                                                    RegistradoEm: Now()
+                                                }
+                                            )
+                                        )
+                                    );
+                                    Select(btnRecalcCK),
+                                    If(IsBlank(varRegPlantaoCK), Set(
+                                            varRegPlantaoCK,
+                                            With(
+                                                {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                                Patch(
+                                                    ChecklistPlantoes,
+                                                    If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                                    {
+                                                        Title: varPlantaoCK.Chave,
+                                                        ChaveData: varPlantaoCK.ChaveData,
+                                                        Turno: varPlantaoCK.Turno,
+                                                        InicioPlantao: varPlantaoCK.Inicio,
+                                                        Status: "ABERTO",
+                                                        ResponsavelEmail: gUsuarioEmail,
+                                                        ResponsavelNome: gUsuarioNome,
+                                                        AssumidoEm: Now()
+                                                    }
+                                                )
+                                            )
+                                        ));
+                                    With(
+                                        {ex: LookUp(ChecklistRegistros, Title = ThisItem.Chave), st: "FEITA"},
+                                        With(
+                                            {mesmo: !IsBlank(ex) && ex.Status = st},
+                                            Patch(
+                                                ChecklistRegistros,
+                                                If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                                {
+                                                    Title: ThisItem.Chave,
+                                                    ChavePlantao: varPlantaoCK.Chave,
+                                                    ChaveData: varPlantaoCK.ChaveData,
+                                                    Turno: varPlantaoCK.Turno,
+                                                    Competencia: varPlantaoCK.Competencia,
+                                                    InicioPlantao: varPlantaoCK.Inicio,
+                                                    TarefaCodigo: ThisItem.Codigo,
+                                                    TarefaTitulo: ThisItem.Titulo,
+                                                    Categoria: ThisItem.Categoria,
+                                                    Frequencia: ThisItem.Frequencia,
+                                                    HorarioPrevisto: ThisItem.Horario,
+                                                    Obrigatoria: ThisItem.Obrigatoria,
+                                                    Status: st,
+                                                    FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                                    NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= ThisItem.Prazo, "SIM", "NAO")),
+                                                    PorEmail: If(mesmo, ex.PorEmail, gUsuarioEmail),
+                                                    PorNome: If(mesmo, ex.PorNome, gUsuarioNome),
+                                                    Automatico: If(mesmo, ex.Automatico, false),
+                                                    Observacao: ThisItem.Obs,
+                                                    RegistradoEm: Now()
+                                                }
+                                            )
+                                        )
+                                    );
+                                    Select(btnRecalcCK)
+                                )
+                              X: =16
+                              Y: =12
+                              Width: =40
+                              Height: =40
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =16
+                              FontWeight: =FontWeight.Semibold
+                              Fill: |-
+                                =Switch(ThisItem.Situacao, "FEITA", corVerde, "NAO_SE_APLICA", corCinza, "NAO_REALIZADA", corVermelho, Color.White)
+                              Color: =Color.White
+                              HoverFill: |-
+                                =Switch(ThisItem.Situacao, "FEITA", corVerde, "NAO_SE_APLICA", corCinza, "NAO_REALIZADA", corVermelho, corPrimariaClara)
+                              PressedFill: =corPrimariaClara
+                              BorderThickness: =2
+                              RadiusTopLeft: =20
+                              RadiusTopRight: =20
+                              RadiusBottomLeft: =20
+                              RadiusBottomRight: =20
+                              DisabledFill: =corBorda
+                              DisabledColor: =corTextoSuave
+                              HoverColor: =Color.White
+                              BorderColor: =ColorValue(LookUp(tblSituacoesCK, Codigo = ThisItem.Situacao, Hex))
+                              Tooltip: |-
+                                =If(ThisItem.Situacao = "FEITA" || ThisItem.Situacao = "NAO_SE_APLICA", "Desfazer", "Marcar como feita")
+                        - lblHoraCK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(ThisItem.Horario = "", "—", ThisItem.Horario)
+                              X: =68
+                              Y: =10
+                              Width: =64
+                              Height: =26
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =13
+                              Color: =corTexto
+                              FontWeight: =FontWeight.Semibold
+                        - lblPrazoCK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(ThisItem.Horario = "", "", "até " & Text(ThisItem.Prazo, "hh:mm"))
+                              X: =68
+                              Y: =34
+                              Width: =64
+                              Height: =20
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =8
+                              Color: =corTextoSuave
+                        - lblTituloItemCK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =ThisItem.Titulo & If(ThisItem.Obrigatoria, "", "  (opcional)")
+                              X: =136
+                              Y: =8
+                              Width: =Parent.TemplateWidth - 560
+                              Height: =26
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =11
+                              Color: =corTexto
+                              FontWeight: =FontWeight.Semibold
+                        - lblSubCK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =LookUp(tblCategoriasCK, Codigo = ThisItem.Categoria, Value) & Switch(ThisItem.Frequencia, "SEMANAL", " · semanal", "MENSAL", " · mensal, até o dia " & ThisItem.DiaMes, "") & If(ThisItem.Auto <> "", " · verificação automática", "")
+                              X: =136
+                              Y: =34
+                              Width: =Parent.TemplateWidth - 560
+                              Height: =20
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              Color: =corTextoSuave
+                        - lblSitCK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =Switch(
+                                    ThisItem.Situacao,
+                                    "FEITA", If(ThisItem.Automatico, "Verificada pelo app às ", "Feita às ") & Text(ThisItem.FeitaEm, "hh:mm") & If(ThisItem.Automatico, "", " por " & ThisItem.PorNome) & If(ThisItem.NoPrazo = "NAO", " · fora do prazo", " · no prazo") & If(ThisItem.Conta, "", " · em " & Text(ThisItem.FeitaEm, "dd/mm")),
+                                    "NAO_SE_APLICA", "Não se aplica" & If(IsBlank(ThisItem.Obs), "", " · " & ThisItem.Obs),
+                                    "NAO_REALIZADA", "Não realizada" & If(IsBlank(ThisItem.Obs), "", " · " & ThisItem.Obs),
+                                    "ATRASADA", "Atrasada · prazo era " & Text(ThisItem.Prazo, "hh:mm"),
+                                    "AGORA", If(IsBlank(ThisItem.Previsto), If(ThisItem.Frequencia = "MENSAL", "Fazer até o dia " & ThisItem.DiaMes, "Durante o plantão"), "Fazer agora · até " & Text(ThisItem.Prazo, "hh:mm")),
+                                    "Programada · prazo " & Text(ThisItem.Prazo, "hh:mm")
+                                )
+                              X: =Parent.TemplateWidth - 416
+                              Y: =6
+                              Width: =296
+                              Height: =52
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: =ColorValue(LookUp(tblSituacoesCK, Codigo = ThisItem.Situacao, Hex))
+                              Align: =Align.Right
+                              FontWeight: |-
+                                =If(ThisItem.Situacao = "ATRASADA" || ThisItem.Situacao = "AGORA", FontWeight.Semibold, FontWeight.Normal)
+                        - btnDetCK:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: |-
+                                ="Detalhes"
+                              OnSelect: |-
+                                =Set(varItemCK, ThisItem);
+                                Reset(txtObsItemCK)
+                              X: =Parent.TemplateWidth - 108
+                              Y: =14
+                              Width: =100
+                              Height: =36
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              FontWeight: =FontWeight.Semibold
+                              Fill: =Color.White
+                              Color: =corPrimaria
+                              HoverFill: =corPrimariaClara
+                              PressedFill: =corPrimariaClara
+                              BorderThickness: =1
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              DisabledFill: =corBorda
+                              DisabledColor: =corTextoSuave
+                              HoverColor: =corPrimaria
+                              BorderColor: =corPrimaria
+                        - recSepCK:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              X: =0
+                              Y: =Parent.TemplateHeight - 1
+                              Width: =Parent.TemplateWidth
+                              Height: =1
+                              Fill: =corBorda
+            - conEncerrarCK:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =CountRows(galFinaisCK.AllItems) * 52 + 252
+                  FillPortions: =0
+                  LayoutMinHeight: =CountRows(galFinaisCK.AllItems) * 52 + 252
+                  Fill: =Color.Transparent
+                  Visible: |-
+                    =gEhNIR && !(!IsBlank(varRegPlantaoCK) && varRegPlantaoCK.Status = "ENCERRADO")
+                Children:
+                  - recEncerrarCK:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =Parent.Height
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblEncerrarCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Encerrar o plantão"
+                        X: =16
+                        Y: =10
+                        Width: =400
+                        Height: =28
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblEncerrarDicaCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(
+                              CountRows(galFinaisCK.AllItems) = 0,
+                              "Nenhuma tarefa pendente. Escreva o que fica para o próximo plantão e encerre.",
+                              CountRows(galFinaisCK.AllItems) & " tarefa(s) ainda pendente(s) serão registradas como “Não realizada”. As obrigatórias precisam de justificativa."
+                          )
+                        X: =16
+                        Y: =38
+                        Width: =Parent.Width - 32
+                        Height: =22
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                  - galFinaisCK:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Sort(Filter(colItensCK, Conta && UltimaChance && Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"]), Classif)
+                        X: =16
+                        Y: =64
+                        Width: =Parent.Width - 32
+                        Height: |-
+                          =CountRows(Sort(Filter(colItensCK, Conta && UltimaChance && Situacao in ["ATRASADA", "AGORA", "PROGRAMADA"]), Classif)) * 52
+                        TemplateSize: =52
+                        TemplatePadding: =0
+                        ShowScrollbar: =false
+                      Children:
+                        - lblFinalCK:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(ThisItem.Horario = "", "", ThisItem.Horario & " · ") & ThisItem.Titulo & If(ThisItem.Obrigatoria, "  (obrigatória)", "  (opcional)")
+                              X: =0
+                              Y: =10
+                              Width: =Parent.TemplateWidth * 0.45
+                              Height: =30
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: =If(ThisItem.Obrigatoria, corVermelho, corTexto)
+                        - txtJustCK:
+                            Control: Classic/TextInput@2.3.2
+                            Properties:
+                              Default: =LookUp(colJustCK, Chave = ThisItem.Chave, Texto)
+                              X: =Parent.TemplateWidth * 0.45 + 8
+                              Y: =8
+                              Width: =Parent.TemplateWidth * 0.55 - 8
+                              Height: =36
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =11
+                              BorderColor: =corBorda
+                              DelayOutput: =true
+                              OnChange: |-
+                                =If(
+                                    IsBlank(LookUp(colJustCK, Chave = ThisItem.Chave)),
+                                    Collect(colJustCK, {Chave: ThisItem.Chave, Texto: Self.Text}),
+                                    Patch(colJustCK, LookUp(colJustCK, Chave = ThisItem.Chave), {Texto: Self.Text})
+                                )
+                              HintText: |-
+                                =If(ThisItem.Obrigatoria, "Por que não foi feita? (obrigatório)", "Por que não foi feita? (opcional)")
+                  - lblPendProxCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Pendências para o próximo plantão"
+                        X: =16
+                        Y: =72 + CountRows(galFinaisCK.AllItems) * 52
+                        Width: =400
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtPendProxCK:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: =varRegPlantaoCK.PendenciasProximo
+                        X: =16
+                        Y: =92 + CountRows(galFinaisCK.AllItems) * 52
+                        Width: =Parent.Width / 2 - 24
+                        Height: =80
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                  - lblObsPlantaoCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Observações do plantão"
+                        X: =Parent.Width / 2 + 8
+                        Y: =72 + CountRows(galFinaisCK.AllItems) * 52
+                        Width: =400
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtObsPlantaoCK:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: =varRegPlantaoCK.Observacao
+                        X: =Parent.Width / 2 + 8
+                        Y: =92 + CountRows(galFinaisCK.AllItems) * 52
+                        Width: =Parent.Width / 2 - 24
+                        Height: =80
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                  - btnEncerrarCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Encerrar o plantão"
+                        OnSelect: |-
+                          =If(
+                              CountRows(Filter(galFinaisCK.AllItems, Obrigatoria && IsBlank(Trim(txtJustCK.Text)))) > 0,
+                              Notify("Escreva a justificativa das tarefas obrigatórias que não foram feitas.", NotificationType.Error),
+                              If(IsBlank(varRegPlantaoCK), Set(
+                                      varRegPlantaoCK,
+                                      With(
+                                          {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                          Patch(
+                                              ChecklistPlantoes,
+                                              If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                              {
+                                                  Title: varPlantaoCK.Chave,
+                                                  ChaveData: varPlantaoCK.ChaveData,
+                                                  Turno: varPlantaoCK.Turno,
+                                                  InicioPlantao: varPlantaoCK.Inicio,
+                                                  Status: "ABERTO",
+                                                  ResponsavelEmail: gUsuarioEmail,
+                                                  ResponsavelNome: gUsuarioNome,
+                                                  AssumidoEm: Now()
+                                              }
+                                          )
+                                      )
+                                  ));
+                              ForAll(galFinaisCK.AllItems As g, With(
+                                      {ex: LookUp(ChecklistRegistros, Title = g.Chave), st: "NAO_REALIZADA"},
+                                      With(
+                                          {mesmo: !IsBlank(ex) && ex.Status = st},
+                                          Patch(
+                                              ChecklistRegistros,
+                                              If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                              {
+                                                  Title: g.Chave,
+                                                  ChavePlantao: varPlantaoCK.Chave,
+                                                  ChaveData: varPlantaoCK.ChaveData,
+                                                  Turno: varPlantaoCK.Turno,
+                                                  Competencia: varPlantaoCK.Competencia,
+                                                  InicioPlantao: varPlantaoCK.Inicio,
+                                                  TarefaCodigo: g.Codigo,
+                                                  TarefaTitulo: g.Titulo,
+                                                  Categoria: g.Categoria,
+                                                  Frequencia: g.Frequencia,
+                                                  HorarioPrevisto: g.Horario,
+                                                  Obrigatoria: g.Obrigatoria,
+                                                  Status: st,
+                                                  FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                                  NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= g.Prazo, "SIM", "NAO")),
+                                                  PorEmail: If(mesmo, ex.PorEmail, gUsuarioEmail),
+                                                  PorNome: If(mesmo, ex.PorNome, gUsuarioNome),
+                                                  Automatico: If(mesmo, ex.Automatico, false),
+                                                  Observacao: Trim(g.txtJustCK.Text),
+                                                  RegistradoEm: Now()
+                                              }
+                                          )
+                                      )
+                                  ));
+                              ClearCollect(
+                                  colRegCK,
+                                  Filter(ChecklistRegistros, ChavePlantao = varPlantaoCK.Chave || (Competencia = varPlantaoCK.Competencia && Frequencia = "MENSAL"))
+                              );
+                              ClearCollect(
+                                  colItensCK,
+                                  ForAll(
+                                      Filter(
+                                          colTarefasCK,
+                                          (Turno = varPlantaoCK.Turno || Turno = "AMBOS") &&
+                                          Switch(
+                                              Frequencia,
+                                              "SEMANAL", (";" & LookUp(tblDiasSemanaCK, Num = Weekday(varPlantaoCK.Base), Codigo) & ";") in (";" & Substitute(Coalesce(DiasSemana, ""), " ", "") & ";"),
+                                              "MENSAL", Day(varPlantaoCK.Base) <= Min(If(Coalesce(DiaMes, 0) < 1, 31, DiaMes), varPlantaoCK.DiasNoMes),
+                                              true
+                                          )
+                                      ) As t,
+                                      With(
+                                          {
+                                              temHora: IsMatch(Trim(Coalesce(t.Horario, "")), "\d{1,2}:\d{2}"),
+                                              lim: Min(If(Coalesce(t.DiaMes, 0) < 1, 31, t.DiaMes), varPlantaoCK.DiasNoMes),
+                                              chave: If(t.Frequencia = "MENSAL", varPlantaoCK.Competencia, varPlantaoCK.Chave) & "|" & t.Codigo
+                                          },
+                                          With(
+                                              {
+                                                  hh: If(temHora, Value(First(Split(Trim(t.Horario), ":")).Value), 0),
+                                                  mm: If(temHora, Value(Last(Split(Trim(t.Horario), ":")).Value), 0),
+                                                  uc: t.Frequencia <> "MENSAL" || (Day(varPlantaoCK.Base) >= lim && (t.Turno <> "AMBOS" || varPlantaoCK.Turno = "NOTURNO")),
+                                                  r: LookUp(colRegCK, Title = chave)
+                                              },
+                                              With(
+                                                  {
+                                                      prev: If(temHora, DateAdd(varPlantaoCK.Base, (hh + If(hh < gHoraInicioDia, 24, 0)) * 60 + mm, TimeUnit.Minutes)),
+                                                      pend: IsBlank(r) || r.Status = "PENDENTE"
+                                                  },
+                                                  With(
+                                                      {
+                                                          lim2: If(temHora, DateAdd(prev, Coalesce(t.ToleranciaMin, gToleranciaPadraoCK), TimeUnit.Minutes), varPlantaoCK.Fim)
+                                                      },
+                                                      With(
+                                                          {prz: If(lim2 < varPlantaoCK.Fim, lim2, varPlantaoCK.Fim)},
+                                                          {
+                                                              Codigo: t.Codigo,
+                                                              Titulo: t.Title,
+                                                              Categoria: t.Categoria,
+                                                              Horario: If(temHora, Text(hh, "00") & ":" & Text(mm, "00"), ""),
+                                                              Obrigatoria: t.Obrigatoria,
+                                                              Instrucoes: t.Instrucoes,
+                                                              Guia: t.GuiaRelacionada,
+                                                              Auto: Coalesce(t.VerificacaoAuto, ""),
+                                                              Frequencia: t.Frequencia,
+                                                              DiaMes: lim,
+                                                              Ordem: Coalesce(t.Ordem, 0),
+                                                              Chave: chave,
+                                                              Previsto: prev,
+                                                              Prazo: prz,
+                                                              UltimaChance: uc,
+                                                              Status: If(pend, "PENDENTE", r.Status),
+                                                              FeitaEm: r.FeitaEm,
+                                                              PorNome: r.PorNome,
+                                                              Automatico: Coalesce(r.Automatico, false),
+                                                              Obs: r.Observacao,
+                                                              NoPrazo: r.NoPrazo,
+                                                              Conta: t.Frequencia <> "MENSAL" || If(pend, uc, r.ChavePlantao = varPlantaoCK.Chave),
+                                                              Situacao: If(
+                                                                  !pend, r.Status,
+                                                                  Now() > prz && uc, "ATRASADA",
+                                                                  !temHora || Now() >= DateAdd(prev, -gJanelaAgoraCK, TimeUnit.Minutes), "AGORA",
+                                                                  "PROGRAMADA"
+                                                              ),
+                                                              Classif: Text(If(temHora, prev, varPlantaoCK.Fim), "yyyymmddhhmm") & Text(Coalesce(t.Ordem, 0), "000000")
+                                                          }
+                                                      )
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              );
+                              With(
+                                  {c: Filter(colItensCK, Conta)},
+                                  With(
+                                      {
+                                          nPrev: CountRows(c),
+                                          nFeitas: CountIf(c, Situacao = "FEITA"),
+                                          nPrazo: CountIf(c, Situacao = "FEITA" && NoPrazo = "SIM"),
+                                          nNsa: CountIf(c, Situacao = "NAO_SE_APLICA"),
+                                          nNr: CountIf(c, Situacao = "NAO_REALIZADA"),
+                                          nAtr: CountIf(c, Situacao = "ATRASADA"),
+                                          nAgora: CountIf(c, Situacao = "AGORA"),
+                                          nProg: CountIf(c, Situacao = "PROGRAMADA")
+                                      },
+                                      With(
+                                          {pct: If(nPrev - nNsa > 0, nFeitas / (nPrev - nNsa), 0)},
+                                          Set(
+                                              varRegPlantaoCK,
+                                              With(
+                                                  {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                                  Patch(
+                                                      ChecklistPlantoes,
+                                                      If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                                      {
+                                                          Title: varPlantaoCK.Chave,
+                                                          ChaveData: varPlantaoCK.ChaveData,
+                                                          Turno: varPlantaoCK.Turno,
+                                                          InicioPlantao: varPlantaoCK.Inicio,
+                                                          Status: "ENCERRADO",
+                                                          EncerradoEm: Now(),
+                                                          EncerradoPorEmail: gUsuarioEmail,
+                                                          EncerradoPorNome: gUsuarioNome,
+                                                          Previstas: nPrev,
+                                                          Feitas: nFeitas,
+                                                          FeitasNoPrazo: nPrazo,
+                                                          NaoSeAplica: nNsa,
+                                                          NaoRealizadas: nNr,
+                                                          PctAdesao: pct,
+                                                          PendenciasProximo: Trim(txtPendProxCK.Text),
+                                                          Observacao: Trim(txtObsPlantaoCK.Text),
+                                                          Snapshot: "CHECKLIST DO PLANTÃO DO NIR · " & LookUp(tblTurnosCK, Codigo = varPlantaoCK.Turno, Value) & " · " & Text(varPlantaoCK.Base, "dd/mm/yyyy") & Char(10) &
+                                                          "Responsável: " & Coalesce(varRegPlantaoCK.ResponsavelNome, "–") & " · encerrado por " & gUsuarioNome & " em " & Text(Now(), "dd/mm hh:mm") & Char(10) &
+                                                          "Adesão: " & Text(pct * 100, "0") & "% · " & nFeitas & " feitas (" & nPrazo & " no prazo) · " & nNsa & " não se aplica · " & nNr & " não realizadas" & Char(10) & Char(10) &
+                                                          Concat(
+                                                              Sort(Filter(colItensCK, Conta), Classif) As i,
+                                                              "[" & Switch(i.Situacao, "FEITA", "x", "NAO_SE_APLICA", "–", " ") & "] " & If(i.Horario = "", "--:--", i.Horario) & " " & i.Titulo & " · " &
+                                                              LookUp(tblSituacoesCK, Codigo = i.Situacao, Value) &
+                                                              If(IsBlank(i.FeitaEm), "", " · " & Text(i.FeitaEm, "hh:mm") & " " & i.PorNome & If(i.NoPrazo = "NAO", " (fora do prazo)", "")) &
+                                                              If(IsBlank(i.Obs), "", " · " & i.Obs),
+                                                              Char(10)
+                                                          ) & Char(10) & Char(10) &
+                                                          "PENDÊNCIAS PARA O PRÓXIMO PLANTÃO: " & If(IsBlank(Trim(txtPendProxCK.Text)), "nenhuma", Trim(txtPendProxCK.Text)) & Char(10) &
+                                                          "OBSERVAÇÕES: " & If(IsBlank(Trim(txtObsPlantaoCK.Text)), "–", Trim(txtObsPlantaoCK.Text))
+                                                      }
+                                                  )
+                                              )
+                                          )
+                                      )
+                                  )
+                              );
+                              Clear(colJustCK);
+                              Notify("Plantão encerrado. Adesão: " & Text(varRegPlantaoCK.PctAdesao * 100, "0") & "%.", NotificationType.Success)
+                          )
+                        X: =16
+                        Y: =188 + CountRows(galFinaisCK.AllItems) * 52
+                        Width: =220
+                        Height: =44
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        DisplayMode: |-
+                          =If((gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")), DisplayMode.Edit, DisplayMode.Disabled)
+                  - lblEncerrarRodapeCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Ao encerrar, uma cópia em texto do checklist fica guardada e as pendências aparecem para o próximo plantão. Só o gestor do checklist reabre."
+                        X: =252
+                        Y: =188 + CountRows(galFinaisCK.AllItems) * 52
+                        Width: =Parent.Width - 268
+                        Height: =44
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+            - conEncerradoCK:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =70
+                  FillPortions: =0
+                  LayoutMinHeight: =70
+                  Fill: =Color.Transparent
+                  Visible: |-
+                    =(!IsBlank(varRegPlantaoCK) && varRegPlantaoCK.Status = "ENCERRADO")
+                Children:
+                  - recEncerradoCK:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =70
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblEncerradoCK:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Plantão encerrado por " & varRegPlantaoCK.EncerradoPorNome & " em " & Text(varRegPlantaoCK.EncerradoEm, "dd/mm hh:mm") & " · adesão " & Text(varRegPlantaoCK.PctAdesao * 100, "0") & "%" & Char(10) & "Pendências para o próximo plantão: " & Coalesce(varRegPlantaoCK.PendenciasProximo, "nenhuma")
+                        X: =16
+                        Y: =6
+                        Width: =Parent.Width - 300
+                        Height: =58
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTexto
+                  - btnReabrirCK:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Reabrir o plantão"
+                        OnSelect: |-
+                          =Set(
+                              varRegPlantaoCK,
+                              With(
+                                  {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                  Patch(
+                                      ChecklistPlantoes,
+                                      If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                      {
+                                          Title: varPlantaoCK.Chave,
+                                          ChaveData: varPlantaoCK.ChaveData,
+                                          Turno: varPlantaoCK.Turno,
+                                          InicioPlantao: varPlantaoCK.Inicio,
+                                          Status: "ABERTO"
+                                      }
+                                  )
+                              )
+                          );
+                          Notify("Plantão reaberto. Ao terminar as correções, encerre de novo.", NotificationType.Information)
+                        X: =Parent.Width - 216
+                        Y: =18
+                        Width: =200
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: =gGestorCK
+      - tmrRelogioCK:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =1000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: =Set(varRelogio, Now())
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - tmrAtualizaCK:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: =Select(btnAtualizarCK)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - btnRecalcCK:
+          Control: Classic/Button@2.2.0
+          Properties:
+            Text: |-
+              ="Recalcular"
+            OnSelect: |-
+              =ClearCollect(
+                  colRegCK,
+                  Filter(ChecklistRegistros, ChavePlantao = varPlantaoCK.Chave || (Competencia = varPlantaoCK.Competencia && Frequencia = "MENSAL"))
+              );
+              ClearCollect(
+                  colItensCK,
+                  ForAll(
+                      Filter(
+                          colTarefasCK,
+                          (Turno = varPlantaoCK.Turno || Turno = "AMBOS") &&
+                          Switch(
+                              Frequencia,
+                              "SEMANAL", (";" & LookUp(tblDiasSemanaCK, Num = Weekday(varPlantaoCK.Base), Codigo) & ";") in (";" & Substitute(Coalesce(DiasSemana, ""), " ", "") & ";"),
+                              "MENSAL", Day(varPlantaoCK.Base) <= Min(If(Coalesce(DiaMes, 0) < 1, 31, DiaMes), varPlantaoCK.DiasNoMes),
+                              true
+                          )
+                      ) As t,
+                      With(
+                          {
+                              temHora: IsMatch(Trim(Coalesce(t.Horario, "")), "\d{1,2}:\d{2}"),
+                              lim: Min(If(Coalesce(t.DiaMes, 0) < 1, 31, t.DiaMes), varPlantaoCK.DiasNoMes),
+                              chave: If(t.Frequencia = "MENSAL", varPlantaoCK.Competencia, varPlantaoCK.Chave) & "|" & t.Codigo
+                          },
+                          With(
+                              {
+                                  hh: If(temHora, Value(First(Split(Trim(t.Horario), ":")).Value), 0),
+                                  mm: If(temHora, Value(Last(Split(Trim(t.Horario), ":")).Value), 0),
+                                  uc: t.Frequencia <> "MENSAL" || (Day(varPlantaoCK.Base) >= lim && (t.Turno <> "AMBOS" || varPlantaoCK.Turno = "NOTURNO")),
+                                  r: LookUp(colRegCK, Title = chave)
+                              },
+                              With(
+                                  {
+                                      prev: If(temHora, DateAdd(varPlantaoCK.Base, (hh + If(hh < gHoraInicioDia, 24, 0)) * 60 + mm, TimeUnit.Minutes)),
+                                      pend: IsBlank(r) || r.Status = "PENDENTE"
+                                  },
+                                  With(
+                                      {
+                                          lim2: If(temHora, DateAdd(prev, Coalesce(t.ToleranciaMin, gToleranciaPadraoCK), TimeUnit.Minutes), varPlantaoCK.Fim)
+                                      },
+                                      With(
+                                          {prz: If(lim2 < varPlantaoCK.Fim, lim2, varPlantaoCK.Fim)},
+                                          {
+                                              Codigo: t.Codigo,
+                                              Titulo: t.Title,
+                                              Categoria: t.Categoria,
+                                              Horario: If(temHora, Text(hh, "00") & ":" & Text(mm, "00"), ""),
+                                              Obrigatoria: t.Obrigatoria,
+                                              Instrucoes: t.Instrucoes,
+                                              Guia: t.GuiaRelacionada,
+                                              Auto: Coalesce(t.VerificacaoAuto, ""),
+                                              Frequencia: t.Frequencia,
+                                              DiaMes: lim,
+                                              Ordem: Coalesce(t.Ordem, 0),
+                                              Chave: chave,
+                                              Previsto: prev,
+                                              Prazo: prz,
+                                              UltimaChance: uc,
+                                              Status: If(pend, "PENDENTE", r.Status),
+                                              FeitaEm: r.FeitaEm,
+                                              PorNome: r.PorNome,
+                                              Automatico: Coalesce(r.Automatico, false),
+                                              Obs: r.Observacao,
+                                              NoPrazo: r.NoPrazo,
+                                              Conta: t.Frequencia <> "MENSAL" || If(pend, uc, r.ChavePlantao = varPlantaoCK.Chave),
+                                              Situacao: If(
+                                                  !pend, r.Status,
+                                                  Now() > prz && uc, "ATRASADA",
+                                                  !temHora || Now() >= DateAdd(prev, -gJanelaAgoraCK, TimeUnit.Minutes), "AGORA",
+                                                  "PROGRAMADA"
+                                              ),
+                                              Classif: Text(If(temHora, prev, varPlantaoCK.Fim), "yyyymmddhhmm") & Text(Coalesce(t.Ordem, 0), "000000")
+                                          }
+                                      )
+                                  )
+                              )
+                          )
+                      )
+                  )
+              )
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =11
+            FontWeight: =FontWeight.Semibold
+            Fill: =corPrimaria
+            Color: =Color.White
+            HoverFill: =corPrimariaEscura
+            PressedFill: =corPrimariaEscura
+            BorderThickness: =0
+            RadiusTopLeft: =8
+            RadiusTopRight: =8
+            RadiusBottomLeft: =8
+            RadiusBottomRight: =8
+            DisabledFill: =corBorda
+            DisabledColor: =corTextoSuave
+            Visible: =false
+      - conItemCK:
+          Control: GroupContainer@1.3.0
+          Variant: ManualLayout
+          Properties:
+            X: =(Parent.Width - 780) / 2
+            Y: =70
+            Width: =780
+            Height: =560
+            Visible: =!IsBlank(varItemCK)
+            Fill: =corCard
+            BorderColor: =corPrimaria
+            BorderThickness: =2
+            DropShadow: =DropShadow.Bold
+          Children:
+            - lblItemTitCK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: =varItemCK.Titulo
+                  X: =20
+                  Y: =14
+                  Width: =640
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =15
+                  Color: =corTexto
+                  FontWeight: =FontWeight.Semibold
+            - btnItemFecharCK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Fechar"
+                  OnSelect: =Set(varItemCK, Blank())
+                  X: =672
+                  Y: =14
+                  Width: =88
+                  Height: =32
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+            - lblItemSubCK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =LookUp(tblCategoriasCK, Codigo = varItemCK.Categoria, Value) & " · " &
+                    If(varItemCK.Horario = "", "sem horário fixo", "às " & varItemCK.Horario & ", prazo até " & Text(varItemCK.Prazo, "hh:mm")) & " · " &
+                    Switch(varItemCK.Frequencia, "SEMANAL", "semanal", "MENSAL", "mensal, até o dia " & varItemCK.DiaMes, "todo plantão") & " · " &
+                    If(varItemCK.Obrigatoria, "obrigatória", "opcional")
+                  X: =20
+                  Y: =46
+                  Width: =740
+                  Height: =22
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =corTextoSuave
+            - lblItemSitCK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =Switch(
+                        varItemCK.Situacao,
+                        "FEITA", If(varItemCK.Automatico, "Verificada pelo app às ", "Feita às ") & Text(varItemCK.FeitaEm, "hh:mm") & If(varItemCK.Automatico, "", " por " & varItemCK.PorNome) & If(varItemCK.NoPrazo = "NAO", " · fora do prazo", " · no prazo") & If(varItemCK.Conta, "", " · em " & Text(varItemCK.FeitaEm, "dd/mm")),
+                        "NAO_SE_APLICA", "Não se aplica" & If(IsBlank(varItemCK.Obs), "", " · " & varItemCK.Obs),
+                        "NAO_REALIZADA", "Não realizada" & If(IsBlank(varItemCK.Obs), "", " · " & varItemCK.Obs),
+                        "ATRASADA", "Atrasada · prazo era " & Text(varItemCK.Prazo, "hh:mm"),
+                        "AGORA", If(IsBlank(varItemCK.Previsto), If(varItemCK.Frequencia = "MENSAL", "Fazer até o dia " & varItemCK.DiaMes, "Durante o plantão"), "Fazer agora · até " & Text(varItemCK.Prazo, "hh:mm")),
+                        "Programada · prazo " & Text(varItemCK.Prazo, "hh:mm")
+                    )
+                  X: =20
+                  Y: =70
+                  Width: =740
+                  Height: =24
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =ColorValue(LookUp(tblSituacoesCK, Codigo = varItemCK.Situacao, Hex))
+                  FontWeight: =FontWeight.Semibold
+            - lblItemComoCK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Como fazer"
+                  X: =20
+                  Y: =102
+                  Width: =300
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - lblItemInstrCK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =Coalesce(varItemCK.Instrucoes, "Sem instruções cadastradas.") &
+                    If(IsBlank(varItemCK.Guia), "", Char(10) & Char(10) & "Onde: " & varItemCK.Guia) &
+                    If(varItemCK.Auto = "", "", Char(10) & Char(10) & "Verificação automática: " & LookUp(tblVerificacoesCK, Codigo = varItemCK.Auto, Value) & ". O app marca sozinho quando o Command Center mostra a tarefa cumprida.")
+                  X: =20
+                  Y: =122
+                  Width: =740
+                  Height: =210
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =corTexto
+                  VerticalAlign: =VerticalAlign.Top
+                  Fill: =corFundo
+                  PaddingLeft: =10
+                  PaddingRight: =10
+                  PaddingTop: =8
+                  PaddingBottom: =8
+            - lblItemObsCK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Observação (obrigatória para marcar “não se aplica” em tarefa obrigatória)"
+                  X: =20
+                  Y: =344
+                  Width: =740
+                  Height: =18
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  Color: =corTextoSuave
+            - txtObsItemCK:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varItemCK.Obs
+                  X: =20
+                  Y: =364
+                  Width: =740
+                  Height: =90
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  BorderColor: =corBorda
+                  Mode: =TextMode.MultiLine
+            - btnItemFeitaCK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Marcar como feita"
+                  OnSelect: |-
+                    =If(IsBlank(varRegPlantaoCK), Set(
+                            varRegPlantaoCK,
+                            With(
+                                {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                Patch(
+                                    ChecklistPlantoes,
+                                    If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                    {
+                                        Title: varPlantaoCK.Chave,
+                                        ChaveData: varPlantaoCK.ChaveData,
+                                        Turno: varPlantaoCK.Turno,
+                                        InicioPlantao: varPlantaoCK.Inicio,
+                                        Status: "ABERTO",
+                                        ResponsavelEmail: gUsuarioEmail,
+                                        ResponsavelNome: gUsuarioNome,
+                                        AssumidoEm: Now()
+                                    }
+                                )
+                            )
+                        ));
+                    With(
+                        {ex: LookUp(ChecklistRegistros, Title = varItemCK.Chave), st: "FEITA"},
+                        With(
+                            {mesmo: !IsBlank(ex) && ex.Status = st},
+                            Patch(
+                                ChecklistRegistros,
+                                If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                {
+                                    Title: varItemCK.Chave,
+                                    ChavePlantao: varPlantaoCK.Chave,
+                                    ChaveData: varPlantaoCK.ChaveData,
+                                    Turno: varPlantaoCK.Turno,
+                                    Competencia: varPlantaoCK.Competencia,
+                                    InicioPlantao: varPlantaoCK.Inicio,
+                                    TarefaCodigo: varItemCK.Codigo,
+                                    TarefaTitulo: varItemCK.Titulo,
+                                    Categoria: varItemCK.Categoria,
+                                    Frequencia: varItemCK.Frequencia,
+                                    HorarioPrevisto: varItemCK.Horario,
+                                    Obrigatoria: varItemCK.Obrigatoria,
+                                    Status: st,
+                                    FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                    NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= varItemCK.Prazo, "SIM", "NAO")),
+                                    PorEmail: If(mesmo, ex.PorEmail, gUsuarioEmail),
+                                    PorNome: If(mesmo, ex.PorNome, gUsuarioNome),
+                                    Automatico: If(mesmo, ex.Automatico, false),
+                                    Observacao: Trim(txtObsItemCK.Text),
+                                    RegistradoEm: Now()
+                                }
+                            )
+                        )
+                    );
+                    Select(btnRecalcCK);
+                    Set(varItemCK, Blank())
+                  X: =20
+                  Y: =474
+                  Width: =200
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =corVerde
+                  Color: =Color.White
+                  HoverFill: =corVerde
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  DisplayMode: |-
+                    =If((gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")) && varItemCK.Situacao <> "FEITA", DisplayMode.Edit, DisplayMode.Disabled)
+            - btnItemNsaCK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Não se aplica"
+                  OnSelect: |-
+                    =If(
+                        varItemCK.Obrigatoria && IsBlank(Trim(txtObsItemCK.Text)),
+                        Notify("Tarefa obrigatória: escreva na observação por que não se aplica neste plantão.", NotificationType.Error),
+                        If(IsBlank(varRegPlantaoCK), Set(
+                                varRegPlantaoCK,
+                                With(
+                                    {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                    Patch(
+                                        ChecklistPlantoes,
+                                        If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                        {
+                                            Title: varPlantaoCK.Chave,
+                                            ChaveData: varPlantaoCK.ChaveData,
+                                            Turno: varPlantaoCK.Turno,
+                                            InicioPlantao: varPlantaoCK.Inicio,
+                                            Status: "ABERTO",
+                                            ResponsavelEmail: gUsuarioEmail,
+                                            ResponsavelNome: gUsuarioNome,
+                                            AssumidoEm: Now()
+                                        }
+                                    )
+                                )
+                            ));
+                        With(
+                            {ex: LookUp(ChecklistRegistros, Title = varItemCK.Chave), st: "NAO_SE_APLICA"},
+                            With(
+                                {mesmo: !IsBlank(ex) && ex.Status = st},
+                                Patch(
+                                    ChecklistRegistros,
+                                    If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                    {
+                                        Title: varItemCK.Chave,
+                                        ChavePlantao: varPlantaoCK.Chave,
+                                        ChaveData: varPlantaoCK.ChaveData,
+                                        Turno: varPlantaoCK.Turno,
+                                        Competencia: varPlantaoCK.Competencia,
+                                        InicioPlantao: varPlantaoCK.Inicio,
+                                        TarefaCodigo: varItemCK.Codigo,
+                                        TarefaTitulo: varItemCK.Titulo,
+                                        Categoria: varItemCK.Categoria,
+                                        Frequencia: varItemCK.Frequencia,
+                                        HorarioPrevisto: varItemCK.Horario,
+                                        Obrigatoria: varItemCK.Obrigatoria,
+                                        Status: st,
+                                        FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                        NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= varItemCK.Prazo, "SIM", "NAO")),
+                                        PorEmail: If(mesmo, ex.PorEmail, gUsuarioEmail),
+                                        PorNome: If(mesmo, ex.PorNome, gUsuarioNome),
+                                        Automatico: If(mesmo, ex.Automatico, false),
+                                        Observacao: Trim(txtObsItemCK.Text),
+                                        RegistradoEm: Now()
+                                    }
+                                )
+                            )
+                        );
+                        Select(btnRecalcCK);
+                        Set(varItemCK, Blank())
+                    )
+                  X: =232
+                  Y: =474
+                  Width: =170
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+                  DisplayMode: |-
+                    =If((gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")) && varItemCK.Situacao <> "NAO_SE_APLICA", DisplayMode.Edit, DisplayMode.Disabled)
+            - btnItemObsCK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Salvar só a observação"
+                  OnSelect: |-
+                    =If(IsBlank(varRegPlantaoCK), Set(
+                            varRegPlantaoCK,
+                            With(
+                                {ex: LookUp(ChecklistPlantoes, Title = varPlantaoCK.Chave)},
+                                Patch(
+                                    ChecklistPlantoes,
+                                    If(IsBlank(ex), Defaults(ChecklistPlantoes), ex),
+                                    {
+                                        Title: varPlantaoCK.Chave,
+                                        ChaveData: varPlantaoCK.ChaveData,
+                                        Turno: varPlantaoCK.Turno,
+                                        InicioPlantao: varPlantaoCK.Inicio,
+                                        Status: "ABERTO",
+                                        ResponsavelEmail: gUsuarioEmail,
+                                        ResponsavelNome: gUsuarioNome,
+                                        AssumidoEm: Now()
+                                    }
+                                )
+                            )
+                        ));
+                    With(
+                        {ex: LookUp(ChecklistRegistros, Title = varItemCK.Chave), st: varItemCK.Status},
+                        With(
+                            {mesmo: !IsBlank(ex) && ex.Status = st},
+                            Patch(
+                                ChecklistRegistros,
+                                If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                {
+                                    Title: varItemCK.Chave,
+                                    ChavePlantao: varPlantaoCK.Chave,
+                                    ChaveData: varPlantaoCK.ChaveData,
+                                    Turno: varPlantaoCK.Turno,
+                                    Competencia: varPlantaoCK.Competencia,
+                                    InicioPlantao: varPlantaoCK.Inicio,
+                                    TarefaCodigo: varItemCK.Codigo,
+                                    TarefaTitulo: varItemCK.Titulo,
+                                    Categoria: varItemCK.Categoria,
+                                    Frequencia: varItemCK.Frequencia,
+                                    HorarioPrevisto: varItemCK.Horario,
+                                    Obrigatoria: varItemCK.Obrigatoria,
+                                    Status: st,
+                                    FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                    NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= varItemCK.Prazo, "SIM", "NAO")),
+                                    PorEmail: If(mesmo, ex.PorEmail, gUsuarioEmail),
+                                    PorNome: If(mesmo, ex.PorNome, gUsuarioNome),
+                                    Automatico: If(mesmo, ex.Automatico, false),
+                                    Observacao: Trim(txtObsItemCK.Text),
+                                    RegistradoEm: Now()
+                                }
+                            )
+                        )
+                    );
+                    Select(btnRecalcCK);
+                    Set(varItemCK, Blank())
+                  X: =414
+                  Y: =474
+                  Width: =190
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+                  DisplayMode: |-
+                    =If((gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")), DisplayMode.Edit, DisplayMode.Disabled)
+            - btnItemDesfazerCK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Desfazer"
+                  OnSelect: |-
+                    =With(
+                        {ex: LookUp(ChecklistRegistros, Title = varItemCK.Chave), st: "PENDENTE"},
+                        With(
+                            {mesmo: !IsBlank(ex) && ex.Status = st},
+                            Patch(
+                                ChecklistRegistros,
+                                If(IsBlank(ex), Defaults(ChecklistRegistros), ex),
+                                {
+                                    Title: varItemCK.Chave,
+                                    ChavePlantao: varPlantaoCK.Chave,
+                                    ChaveData: varPlantaoCK.ChaveData,
+                                    Turno: varPlantaoCK.Turno,
+                                    Competencia: varPlantaoCK.Competencia,
+                                    InicioPlantao: varPlantaoCK.Inicio,
+                                    TarefaCodigo: varItemCK.Codigo,
+                                    TarefaTitulo: varItemCK.Titulo,
+                                    Categoria: varItemCK.Categoria,
+                                    Frequencia: varItemCK.Frequencia,
+                                    HorarioPrevisto: varItemCK.Horario,
+                                    Obrigatoria: varItemCK.Obrigatoria,
+                                    Status: st,
+                                    FeitaEm: If(st <> "FEITA", Blank(), mesmo, ex.FeitaEm, Now()),
+                                    NoPrazo: If(st <> "FEITA", "", mesmo, ex.NoPrazo, If(Now() <= varItemCK.Prazo, "SIM", "NAO")),
+                                    PorEmail: If(mesmo, ex.PorEmail, gUsuarioEmail),
+                                    PorNome: If(mesmo, ex.PorNome, gUsuarioNome),
+                                    Automatico: If(mesmo, ex.Automatico, false),
+                                    Observacao: "",
+                                    RegistradoEm: Now()
+                                }
+                            )
+                        )
+                    );
+                    Select(btnRecalcCK);
+                    Set(varItemCK, Blank())
+                  X: =616
+                  Y: =474
+                  Width: =144
+                  Height: =44
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corVermelho
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corVermelho
+                  BorderColor: =corVermelho
+                  Visible: |-
+                    =varItemCK.Status <> "PENDENTE"
+                  DisplayMode: |-
+                    =If((gEhNIR && varPlantaoCK.Inicio <= Now() && (IsBlank(varRegPlantaoCK) || varRegPlantaoCK.Status <> "ENCERRADO")), DisplayMode.Edit, DisplayMode.Disabled)
+      - conSnapCK:
+          Control: GroupContainer@1.3.0
+          Variant: ManualLayout
+          Properties:
+            X: =(Parent.Width - 840) / 2
+            Y: =70
+            Width: =840
+            Height: =600
+            Visible: =varVerSnapCK && !IsBlank(varRegPlantaoCK)
+            Fill: =corCard
+            BorderColor: =corPrimaria
+            BorderThickness: =2
+            DropShadow: =DropShadow.Bold
+          Children:
+            - lblSnapTitCK:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Cópia do encerramento · " & LookUp(tblTurnosCK, Codigo = varPlantaoCK.Turno, Value) & " · " & Text(varPlantaoCK.Base, "dddd, dd/mm/yyyy")
+                  X: =16
+                  Y: =10
+                  Width: =700
+                  Height: =26
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =13
+                  Color: =corTexto
+                  FontWeight: =FontWeight.Semibold
+            - btnSnapFecharCK:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Fechar"
+                  OnSelect: =Set(varVerSnapCK, false)
+                  X: =736
+                  Y: =10
+                  Width: =88
+                  Height: =32
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+            - txtSnapCK:
+                Control: Classic/TextInput@2.3.2
+                Properties:
+                  Default: =varRegPlantaoCK.Snapshot
+                  X: =16
+                  Y: =50
+                  Width: =808
+                  Height: =534
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  BorderColor: =corBorda
+                  Mode: =TextMode.MultiLine
+                  DisplayMode: =DisplayMode.View
