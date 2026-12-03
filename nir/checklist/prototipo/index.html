@@ -1,0 +1,993 @@
+<title>NIR Checklist de Rotina</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: o mesmo do protótipo do Command Center — menu lateral escuro (como no Power Apps) e área de trabalho em cartões; no celular o menu vira faixa no topo.
+   Cores e fontes: os mesmos tokens do Command Center; as cores de situação (atrasada, agora, feita) sempre acompanham um rótulo escrito. */
+:root {
+  --bg: #EEF2F6;
+  --surface: #FFFFFF;
+  --surface-2: #F6F8FB;
+  --ink: #172231;
+  --ink-2: #536175;
+  --line: #D5DCE5;
+  --accent: #0B4F8A;
+  --accent-soft: #E3EDF8;
+  --on-accent: #FFFFFF;
+  --nav: #0A2D4F;
+  --nav-ink: #DCE7F3;
+  --good: #1E7F3B;
+  --warn: #9A5B00;
+  --crit: #B93222;
+  --good-soft: #E3F3E8;
+  --warn-soft: #FBF0DC;
+  --crit-soft: #FBE6E3;
+  --track: #E4E9EF;
+  --grid: #E4E9EF;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D141C; --surface: #151F2A; --surface-2: #1B2734; --ink: #E5ECF3; --ink-2: #9BAABB; --line: #2A3848;
+    --accent: #6AAEEA; --accent-soft: #1A3550; --on-accent: #08131F; --nav: #08111A; --nav-ink: #C9D7E6;
+    --good: #52C47E; --warn: #E2A640; --crit: #F06B5C; --good-soft: #15301F; --warn-soft: #36290F; --crit-soft: #3A1A16;
+    --track: #243242; --grid: #243242; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D141C; --surface: #151F2A; --surface-2: #1B2734; --ink: #E5ECF3; --ink-2: #9BAABB; --line: #2A3848;
+  --accent: #6AAEEA; --accent-soft: #1A3550; --on-accent: #08131F; --nav: #08111A; --nav-ink: #C9D7E6;
+  --good: #52C47E; --warn: #E2A640; --crit: #F06B5C; --good-soft: #15301F; --warn-soft: #36290F; --crit-soft: #3A1A16;
+  --track: #243242; --grid: #243242; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font-ui); }
+button, input, select, textarea { font: inherit; color: inherit; }
+.app { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100vh; }
+nav.lateral { background: var(--nav); color: var(--nav-ink); padding-block: 18px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; }
+.marca { padding: 0 18px; }
+.marca b { display: block; font-size: 16px; letter-spacing: .01em; color: #FFFFFF; }
+.marca span { font-size: 11px; opacity: .75; }
+.menu { display: flex; flex-direction: column; gap: 2px; padding: 0 10px; }
+.menu button { text-align: left; background: transparent; border: 0; color: var(--nav-ink); padding: 9px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+.menu button:hover { background: rgba(255, 255, 255, .08); }
+.menu button[aria-current="page"] { background: #0B4F8A; color: #FFFFFF; font-weight: 600; }
+.perfil { margin-top: auto; padding: 0 18px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+.perfil label { opacity: .8; }
+.perfil select { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .25); color: #FFFFFF; border-radius: 6px; padding: 5px 6px; }
+.perfil select option { color: #172231; }
+.perfil .integ { display: flex; gap: 8px; align-items: flex-start; opacity: .95; cursor: pointer; line-height: 1.3; }
+.perfil .integ input { margin: 2px 0 0; accent-color: #6AAEEA; }
+main { min-width: 0; padding-block: 18px 40px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 16px; }
+.aviso-proto { background: var(--warn-soft); color: var(--ink); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); border-radius: 8px; padding: 8px 12px; font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.aviso-proto .relogio-proto { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-left: auto; }
+.aviso-proto .relogio-proto .btn { white-space: nowrap; }
+.aviso-proto .relogio-proto b { font: 600 13px var(--font-num); font-variant-numeric: tabular-nums; }
+.topo { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; justify-content: space-between; }
+.topo h1 { margin: 0; font-size: 22px; font-weight: 600; text-wrap: balance; }
+.relogio { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.acoes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); padding: 7px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.btn:hover { filter: brightness(1.08); }
+.btn.sec { background: var(--surface); color: var(--accent); }
+.btn.ok { background: var(--good); border-color: var(--good); color: #FFFFFF; }
+.btn.perigo { background: var(--surface); color: var(--crit); border-color: var(--crit); }
+.btn.peq { padding: 5px 10px; font-size: 12px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cartao { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; min-width: 0; }
+.cartao h2 { margin: 0 0 10px; font-size: 14.5px; font-weight: 600; }
+.cartao h2 small { font-weight: 400; color: var(--ink-2); font-size: 12px; margin-left: 6px; }
+.suave { color: var(--ink-2); font-size: 12.5px; }
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.st-good { color: var(--good); background: var(--good-soft); }
+.st-warn { color: var(--warn); background: var(--warn-soft); }
+.st-crit { color: var(--crit); background: var(--crit-soft); }
+.st-info { color: var(--accent); background: var(--accent-soft); }
+.st-mute { color: var(--ink-2); background: var(--surface-2); }
+.barra { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.barra > i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kpi .rot { font-size: 12px; color: var(--ink-2); }
+.kpi .val { font: 600 26px/1.2 var(--font-num); font-variant-numeric: tabular-nums; }
+.kpi .sub { font-size: 11.5px; color: var(--ink-2); }
+.kpi.crit .val { color: var(--crit); } .kpi.warn .val { color: var(--warn); } .kpi.good .val { color: var(--good); }
+.abas { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.aba { border: 1px solid var(--accent); background: var(--surface); color: var(--accent); padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; }
+.aba[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+.campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 12px; }
+.campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.campo label, .campo .rot { font-size: 12px; color: var(--ink-2); }
+.campo select, .campo input, .campo textarea, .just input { background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; min-width: 0; width: 100%; }
+.campo textarea { resize: vertical; font: 13px/1.45 var(--font-ui); }
+.campo.largo { grid-column: 1 / -1; }
+.vazio { padding: 22px; text-align: center; color: var(--ink-2); border: 1px dashed var(--line); border-radius: var(--r); }
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); width: min(720px, calc(100vw - 32px)); padding: 16px 18px; }
+dialog::backdrop { background: rgba(5, 15, 25, .45); }
+dialog h3 { margin: 0 0 4px; font-size: 17px; }
+dialog .rodape { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; align-items: center; }
+#dica { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12px; padding: 5px 8px; border-radius: 6px; z-index: 30; max-width: 280px; }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 40; max-width: calc(100vw - 32px); box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+
+/* faixa do plantão */
+.plantao { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 18px; align-items: center; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--r); padding: 12px 16px; }
+.plantao .nome { font-size: 17px; font-weight: 600; text-wrap: balance; }
+.plantao .nome small { font-size: 12px; font-weight: 600; color: var(--accent); margin-left: 8px; }
+.plantao .resp { font-size: 13px; color: var(--ink-2); }
+.plantao .acoes { justify-content: flex-end; }
+.aviso { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; border-radius: var(--r); padding: 10px 14px; font-size: 13px; border: 1px solid; }
+.aviso.crit { background: var(--crit-soft); border-color: color-mix(in srgb, var(--crit) 45%, transparent); }
+.aviso.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.aviso b { font-weight: 600; }
+
+/* resumo */
+.progresso { display: flex; align-items: center; gap: 14px; }
+.progresso .barra { flex: 1; }
+.progresso b { font: 600 14px var(--font-num); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* lista de tarefas */
+.lista-cab { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.lista-cab h2 { margin: 0; }
+.tarefas { display: flex; flex-direction: column; }
+.tarefa { display: grid; grid-template-columns: 5px 40px 70px minmax(0, 1fr) minmax(150px, 290px) auto; grid-template-areas: "cat chk hora txt sit det"; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.tarefa:last-child { border-bottom: 0; }
+.tarefa .cat { grid-area: cat; align-self: stretch; border-radius: 3px; }
+.tarefa .check { grid-area: chk; }
+.tarefa .hora { grid-area: hora; font: 600 15px var(--font-num); font-variant-numeric: tabular-nums; }
+.tarefa .hora small { display: block; font: 400 11px var(--font-ui); color: var(--ink-2); }
+.tarefa .txt { grid-area: txt; min-width: 0; }
+.tarefa .tit { font-weight: 600; }
+.tarefa .tit em { font-style: normal; font-weight: 400; color: var(--ink-2); font-size: 12px; }
+.tarefa .sub { font-size: 12px; color: var(--ink-2); }
+.tarefa .sit { grid-area: sit; font-size: 12.5px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+.tarefa .det { grid-area: det; }
+.check { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; font: 700 17px/1 var(--font-ui); color: #FFFFFF; padding: 0; }
+.check:hover { border-color: var(--accent); background: var(--accent-soft); }
+.check.atrasada { border-color: var(--crit); } .check.agora { border-color: var(--warn); }
+.check.feita { background: var(--good); border-color: var(--good); }
+.check.nsa { background: var(--ink-2); border-color: var(--ink-2); }
+.check.nr { background: var(--crit); border-color: var(--crit); }
+.check:disabled { cursor: default; }
+.check:disabled:hover { background: var(--surface); border-color: var(--line); }
+.check.feita:disabled:hover { background: var(--good); border-color: var(--good); }
+.check.nsa:disabled:hover { background: var(--ink-2); border-color: var(--ink-2); }
+.check.nr:disabled:hover { background: var(--crit); border-color: var(--crit); }
+.auto { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+/* encerramento */
+.finais { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+.just { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px; align-items: center; }
+.just .t { font-size: 13px; }
+.just .t.obrig { color: var(--crit); }
+.just input.falta { border-color: var(--crit); box-shadow: 0 0 0 1px var(--crit) inset; }
+.encerrado { display: flex; gap: 12px; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+pre.copia { white-space: pre-wrap; font: 12.5px/1.5 var(--font-num); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 12px; max-height: 60vh; overflow: auto; margin: 10px 0 0; }
+
+/* histórico */
+.grafico { overflow-x: auto; }
+.grafico svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.grafico .eixo { fill: var(--ink-2); font: 11px var(--font-ui); }
+.grafico .painel { fill: var(--ink); font: 600 13px var(--font-ui); }
+.grafico .grade { stroke: var(--grid); stroke-width: 1; }
+.grafico .meta { stroke: var(--ink-2); stroke-width: 1; }
+.grafico .barra-v { fill: var(--accent); }
+.grafico .sem { fill: var(--ink-2); }
+.grafico .alvo { fill: transparent; cursor: pointer; }
+.grafico .alvo:hover + .barra-v, .grafico g.col:hover .barra-v { fill: color-mix(in srgb, var(--accent) 75%, var(--ink)); }
+.grade2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
+.tabela-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--ink-2); font-weight: 600; font-size: 12px; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mini { display: flex; align-items: center; gap: 8px; }
+.mini .barra { flex: 1; height: 8px; min-width: 60px; }
+.mini span { width: 82px; text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.cat-linha { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 96px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+.cat-linha .barra { height: 10px; }
+.cat-linha span { text-align: right; font-variant-numeric: tabular-nums; }
+.plantoes .it { display: grid; grid-template-columns: 150px 130px 60px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.plantoes .it:last-child { border-bottom: 0; }
+.plantoes .pct { font: 600 14px var(--font-num); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* tarefas da rotina */
+.cat-tarefas .it { display: grid; grid-template-columns: 5px 64px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.cat-tarefas .it:last-child { border-bottom: 0; }
+.cat-tarefas .it.inativa { opacity: .55; }
+.dias { display: flex; gap: 6px; flex-wrap: wrap; }
+.dias .aba { padding: 5px 10px; }
+.erros { color: var(--crit); font-size: 12.5px; margin: 10px 0 0; padding-left: 18px; }
+
+@media (max-width: 980px) {
+  .grade2 { grid-template-columns: minmax(0, 1fr); }
+  .tarefa { grid-template-columns: 5px 40px 62px minmax(0, 1fr) auto; grid-template-areas: "cat chk hora txt det" "cat chk hora sit sit"; }
+  .tarefa .sit { align-items: flex-start; text-align: left; }
+}
+@media (max-width: 760px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  nav.lateral { position: sticky; top: env(safe-area-inset-top, 0px); height: auto; z-index: 20; padding-block: 10px; flex-direction: row; align-items: center; gap: 10px; overflow-x: auto; padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--nav); }
+  .marca { padding: 0; flex: none; } .marca span { display: none; }
+  .menu { flex-direction: row; padding: 0; flex: none; }
+  .menu button { white-space: nowrap; padding: 7px 10px; }
+  .perfil { margin: 0; padding: 0; flex: none; flex-direction: row; align-items: center; }
+  .perfil label.rot-perfil { display: none; }
+  main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .plantao { grid-template-columns: minmax(0, 1fr); }
+  .plantao .acoes { justify-content: flex-start; }
+  .tarefa { grid-template-columns: 5px 40px minmax(0, 1fr) auto; grid-template-areas: "cat chk txt det" "cat chk hora hora" "cat chk sit sit"; gap: 4px 10px; }
+  .tarefa .hora { font-size: 13px; } .tarefa .hora small { display: inline; margin-left: 6px; }
+  .just { grid-template-columns: minmax(0, 1fr); }
+  .plantoes .it { grid-template-columns: minmax(0, 1fr) auto; }
+  .plantoes .it .resp { grid-column: 1 / -1; }
+  .cat-linha { grid-template-columns: minmax(0, 1fr) 90px; }
+  .cat-linha .barra { grid-column: 1 / -1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<div class="app">
+  <nav class="lateral" aria-label="Menu do app">
+    <div class="marca"><b>NIR · Checklist</b><span>Hospital Rubens Furlan Júnior</span></div>
+    <div class="menu" id="menu">
+      <button type="button" data-tela="checklist">Checklist do Plantão</button>
+      <button type="button" data-tela="historico">Histórico e Indicadores</button>
+      <button type="button" data-tela="tarefas">Tarefas da rotina</button>
+    </div>
+    <div class="perfil">
+      <label class="rot-perfil" for="selPerfil">Simular perfil</label>
+      <select id="selPerfil">
+        <option value="NIR">Equipe NIR · Ana P.</option>
+        <option value="GESTOR">Gestora do checklist · Carla M.</option>
+        <option value="VISUALIZACAO">Visualização · Diretoria</option>
+      </select>
+      <label class="integ" for="chkIntegrado"><input type="checkbox" id="chkIntegrado"> <span>Versão integrada ao Command Center</span></label>
+    </div>
+  </nav>
+  <main id="main">
+    <div class="aviso-proto">
+      <span><b>Protótipo com dados fictícios.</b> Mostra como fica o app no Power Apps. Nomes e números são inventados e nada do que você fizer aqui fica salvo.</span>
+      <span class="relogio-proto">Relógio do protótipo <b id="relProto">--:--</b>
+        <button type="button" class="btn sec peq" id="btnMenos">−1 h</button>
+        <button type="button" class="btn sec peq" id="btnMais">+1 h</button>
+        <button type="button" class="btn sec peq" id="btnReal">Hora real</button>
+      </span>
+    </div>
+    <div id="tela"></div>
+  </main>
+</div>
+
+<dialog id="dlgItem" aria-labelledby="dlgItemTit"></dialog>
+<dialog id="dlgCopia" aria-labelledby="dlgCopiaTit"></dialog>
+<dialog id="dlgTarefa" aria-labelledby="dlgTarefaTit"></dialog>
+<div id="dica" hidden></div>
+<div id="toast" role="status" hidden></div>
+
+<script src="checklist-logica.js"></script>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const dd = (n) => String(n).padStart(2, "0");
+const hhmm = (d) => `${dd(d.getHours())}:${dd(d.getMinutes())}`;
+const ddmm = (d) => `${dd(d.getDate())}/${dd(d.getMonth() + 1)}`;
+const pct = (x) => (x == null ? "–" : Math.round(x * 100) + "%");
+const addMin = (d, m) => new Date(d.getTime() + m * 60000);
+const SEMANA = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const SEM_CURTA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const CAT = Object.fromEntries(CK.CATEGORIAS.map((c) => [c.codigo, c]));
+const TURNO = Object.fromEntries(CK.TURNOS.map((t) => [t.codigo, t.rotulo]));
+const META = CK.PARAM.metaAdesao, ALERTA = CK.PARAM.alertaAdesao;
+
+// ------------------------------------------------------------------ relógio do protótipo
+let deslocMin = 0;
+const agora = () => addMin(new Date(), deslocMin);
+
+// ------------------------------------------------------------------ perfis simulados
+const PERFIS = {
+  NIR: { nome: "Ana P.", email: "ana.p@exemplo", nir: true, gestor: false },
+  GESTOR: { nome: "Carla M.", email: "carla.m@exemplo", nir: true, gestor: true },
+  VISUALIZACAO: { nome: "Diretoria", email: "diretoria@exemplo", nir: false, gestor: false },
+};
+let perfil = PERFIS.NIR;
+let integrado = false;
+
+// ------------------------------------------------------------------ dados fictícios (30 dias)
+function gerador(semente) {
+  let a = semente >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const EQUIPE = ["Ana P.", "Bruno L.", "Diego A.", "Elisa R.", "Fábio N.", "Gabriela T.", "Hugo S."];
+const JUSTIF = [
+  "Fila de vagas do PS tomou o plantão inteiro.",
+  "Sistema fora do ar das 14h às 16h.",
+  "Equipe reduzida: um enfermeiro do NIR cobrindo a UTI.",
+  "Transferência de paciente grave ocupou duas horas.",
+  "Esquecida na correria da admissão em massa do PS.",
+];
+const PENDENCIAS = [
+  "Leito 412 aguarda vaga de UTI pelo CROSS; ligar para a central às 08h para cobrar retorno.",
+  "Confirmar a ambulância da hemodiálise de amanhã cedo (paciente fictício, leito 305).",
+  "Duas altas previstas na Clínica Médica dependem de exame de imagem; acompanhar o laudo.",
+  "Cateterismo das 10h remarcado: avisar a Hemodinâmica que o paciente segue em jejum.",
+  "",
+  "",
+];
+const TAXA = { D_PREV_VENCIDAS: 0.6, N_CROSS_2: 0.72, D_AMBULANCIAS: 0.78, N_ALTAS_HOJE: 0.62, N_ROTINA_MADRUGADA: 0.8, D_ALTAS_AMANHA: 0.7, N_VAGAS_2: 0.82 };
+
+let catalogo = [];
+let registros = []; // ChecklistRegistros
+let plantoes = []; // ChecklistPlantoes
+
+function upsertRegistro(r) {
+  const i = registros.findIndex((x) => x.Title === r.Title);
+  if (i >= 0) registros[i] = r; else registros.push(r);
+}
+function upsertPlantao(p) {
+  const i = plantoes.findIndex((x) => x.Title === p.Title);
+  if (i >= 0) plantoes[i] = { ...plantoes[i], ...p }; else plantoes.push(p);
+}
+
+function gerarDados() {
+  const rnd = gerador(20261203);
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  catalogo = CK.TAREFAS_PADRAO.map((t, i) => ({ ...t, ID: i + 1, AtualizadoEm: new Date(2026, 10, 18, 15, 40), AtualizadoPorNome: "Carla M." }));
+  registros = [];
+  plantoes = [];
+  const atual = CK.plantaoDe(new Date());
+  const lista = [];
+  let p = atual;
+  for (let k = 0; k < 2 * 30; k++) { p = CK.plantaoAnterior(p); lista.unshift(p); }
+  const semRegistro = new Set([7, 33]);
+  const naoEncerrado = new Set([19, 46]);
+  lista.forEach((p, idx) => {
+    if (semRegistro.has(idx)) return;
+    const resp = EQUIPE[(idx * 3 + (p.turno === "NOTURNO" ? 1 : 0)) % EQUIPE.length];
+    const ritmo = 0.9 + rnd() * 0.14; // dias melhores e piores
+    const itens = CK.itensDoPlantao(catalogo, registros, p, p.inicio);
+    for (const it of itens) {
+      const t = it.tarefa;
+      if (t.Frequencia === "MENSAL" && !it.conta) continue; // já feita no mês
+      const chance = Math.min(0.99, (TAXA[t.Codigo] || 0.93) * ritmo);
+      if (t.Frequencia === "MENSAL" && !it.ultimaChance && rnd() > 0.5) continue; // deixou para outro dia
+      const r = rnd();
+      if (r < chance) {
+        const prev = it.previsto || addMin(p.inicio, 60 + rnd() * 600);
+        const tol = t.ToleranciaMin == null ? CK.PARAM.toleranciaPadraoMin : t.ToleranciaMin;
+        const desvio = rnd() < 0.1 ? tol + 10 + rnd() * 80 : -15 + rnd() * (tol + 5);
+        let quando = addMin(prev, Math.round(desvio));
+        if (quando < addMin(p.inicio, 3)) quando = addMin(p.inicio, 3 + Math.round(rnd() * 10));
+        if (quando > addMin(p.fim, -4)) quando = addMin(p.fim, -4);
+        upsertRegistro(CK.novoRegistro(it, p, "FEITA", quando, resp));
+      } else if (!t.Obrigatoria && r < chance + 0.4) {
+        upsertRegistro(CK.novoRegistro(it, p, "NAO_SE_APLICA", addMin(p.fim, -20), resp, "Sem demanda neste plantão."));
+      }
+    }
+    const assumido = addMin(p.inicio, 4 + Math.round(rnd() * 12));
+    if (naoEncerrado.has(idx)) {
+      upsertPlantao({ Title: p.chave, ChaveData: p.chaveData, Turno: p.turno, InicioPlantao: p.inicio, Status: "ABERTO", ResponsavelNome: resp, ResponsavelEmail: "", AssumidoEm: assumido });
+      return;
+    }
+    const fimEnc = addMin(p.fim, -8 - Math.round(rnd() * 20));
+    const itensFim = CK.itensDoPlantao(catalogo, registros, p, fimEnc);
+    const just = {};
+    for (const i of itensFim) if (CK.pendente(i)) just[i.tarefa.Codigo] = i.tarefa.Obrigatoria ? pick(JUSTIF) : "";
+    const enc = CK.encerrar(itensFim, p, just, fimEnc, resp);
+    enc.registros.forEach(upsertRegistro);
+    const pend = idx === lista.length - 1 ? PENDENCIAS[0] : pick(PENDENCIAS);
+    upsertPlantao({
+      Title: p.chave, ChaveData: p.chaveData, Turno: p.turno, InicioPlantao: p.inicio, Status: "ENCERRADO",
+      ResponsavelNome: resp, ResponsavelEmail: "", AssumidoEm: assumido, EncerradoEm: fimEnc, EncerradoPorNome: resp,
+      Previstas: enc.resumo.previstas, Feitas: enc.resumo.feitas, FeitasNoPrazo: enc.resumo.feitasNoPrazo,
+      NaoSeAplica: enc.resumo.naoSeAplica, NaoRealizadas: enc.resumo.naoRealizadas, PctAdesao: enc.resumo.adesao,
+      PendenciasProximo: pend, Observacao: "",
+      Snapshot: CK.snapshot(p, enc.itens, { responsavel: resp, encerradoPor: resp, pendenciasProximo: pend, observacao: "", agora: fimEnc }),
+    });
+  });
+  // plantão em andamento: a responsável já marcou quase tudo o que passou; uma tarefa ficou atrasada
+  const t0 = new Date();
+  upsertPlantao({ Title: atual.chave, ChaveData: atual.chaveData, Turno: atual.turno, InicioPlantao: atual.inicio, Status: "ABERTO", ResponsavelNome: "Ana P.", ResponsavelEmail: PERFIS.NIR.email, AssumidoEm: addMin(atual.inicio, 6) });
+  const itens = CK.itensDoPlantao(catalogo, registros, atual, t0);
+  const vencidas = itens.filter((i) => i.situacao === "ATRASADA" && i.tarefa.Obrigatoria && !i.tarefa.VerificacaoAuto);
+  const esquecida = vencidas.length >= 2 ? vencidas[vencidas.length - 2] : null;
+  for (const i of itens) {
+    if (i.situacao !== "ATRASADA" || i === esquecida) continue;
+    if (i.tarefa.Frequencia === "MENSAL") continue;
+    const prev = i.previsto || addMin(atual.inicio, 30);
+    const quando = new Date(Math.min(addMin(prev, 5 + Math.round(rnd() * 20)).getTime(), t0.getTime() - 60000));
+    upsertRegistro(CK.novoRegistro(i, atual, "FEITA", quando, "Ana P."));
+  }
+}
+
+// ------------------------------------------------------------------ evidências do Command Center (versão integrada, fictícias)
+const SETORES = ["UTI-A", "UTI-B", "CM-3", "CM-4", "CC-5", "PED", "ONCO", "PS"];
+function evidenciasFicticias(p) {
+  const t = agora();
+  const importacoes = [];
+  const janelas = p.turno === "DIURNO" ? [["MANHA", 9], ["TARDE", 17]] : [["NOITE", 23], ["MADRUGADA", 29]];
+  for (const [j, h] of janelas) {
+    const fim = addMin(p.base, h * 60 + 24);
+    if (fim > t) continue;
+    SETORES.forEach((s, k) => importacoes.push({ TipoGuia: "CENSO", ChaveData: p.chaveData, Janela: j, SetorCodigo: s, ImportadoEm: addMin(fim, -24 + k * 3), EnviadoPorNome: "Equipe dos setores" }));
+  }
+  const metas = new Date(p.base.getFullYear(), p.base.getMonth(), 2, 10, 14);
+  if (metas <= t) importacoes.push({ TipoGuia: "METAS", ImportadoEm: metas, EnviadoPorNome: "Carla M." });
+  const passagens = [];
+  const recebida = addMin(p.inicio, 12);
+  if (recebida <= t) passagens.push({ Title: CK.plantaoAnterior(p).chave, Status: "CONCLUIDA", RecebidoPorNome: "Ana P.", RecebidaEm: recebida });
+  const registrada = addMin(p.fim, -32);
+  if (registrada <= t) passagens.push({ Title: p.chave, Status: "RASCUNHO", PassadoPorNome: "Ana P.", IniciadaEm: registrada });
+  return CK.evidencias({ importacoes, setoresRotina: SETORES, passagens }, p);
+}
+
+// ------------------------------------------------------------------ estado da tela
+let tela = "checklist";
+let plantaoSel = null; // null = segue o plantão atual
+let filtro = "TODAS";
+let itemAberto = null;
+const just = {}; // justificativas digitadas no encerramento, por chave do item
+let rascunho = { pend: null, obs: null };
+let abaTF = "DIURNO";
+let inativasTF = false;
+let tarefaEdit = null;
+let diasEdit = new Set();
+
+const plantaoAtual = () => CK.plantaoDe(agora());
+const plantaoVisto = () => plantaoSel || plantaoAtual();
+const regPlantao = (p) => plantoes.find((x) => x.Title === p.chave) || null;
+const encerrado = (p) => (regPlantao(p) || {}).Status === "ENCERRADO";
+const podeMarcar = (p) => perfil.nir && p.inicio <= agora() && !encerrado(p);
+
+function itensAgora(p) {
+  let itens = CK.itensDoPlantao(catalogo, registros, p, agora());
+  if (integrado && podeMarcar(p)) {
+    const auto = CK.marcarAutomaticas(itens, p, evidenciasFicticias(p), agora());
+    if (auto.length) {
+      auto.forEach(upsertRegistro);
+      itens = CK.itensDoPlantao(catalogo, registros, p, agora());
+    }
+  }
+  return itens;
+}
+
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 3800); }
+const nomePlantao = (p) => `${TURNO[p.turno]} · ${SEMANA[p.base.getDay()]}, ${ddmm(p.base)}/${p.base.getFullYear()}`;
+const relogioTxt = () => {
+  const t = agora();
+  return `${SEMANA[t.getDay()]}, ${ddmm(t)}/${t.getFullYear()} · ${hhmm(t)}`;
+};
+
+// ------------------------------------------------------------------ ações
+function assumirSeVazio(p) {
+  if (!regPlantao(p)) assumir(p);
+}
+function assumir(p) {
+  upsertPlantao({ Title: p.chave, ChaveData: p.chaveData, Turno: p.turno, InicioPlantao: p.inicio, Status: "ABERTO", ResponsavelNome: perfil.nome, ResponsavelEmail: perfil.email, AssumidoEm: agora() });
+}
+function avisoNaoPode(p) {
+  toast(!perfil.nir ? "Só o perfil NIR marca as tarefas. Você está no modo consulta." : p.inicio > agora() ? "Este plantão ainda não começou." : "Este plantão já foi encerrado. A gestora do checklist pode reabrir.");
+}
+function gravar(item, p, status, obs) {
+  const ex = registros.find((r) => r.Title === item.chave);
+  const mesmo = ex && ex.Status === status;
+  const novo = CK.novoRegistro(item, p, status, agora(), perfil.nome, obs || "");
+  if (mesmo) Object.assign(novo, { FeitaEm: ex.FeitaEm, NoPrazo: ex.NoPrazo, PorNome: ex.PorNome, Automatico: ex.Automatico });
+  upsertRegistro(novo);
+}
+function marcar(chave, status, obs) {
+  const p = plantaoVisto();
+  if (!podeMarcar(p)) return avisoNaoPode(p);
+  const item = itensAgora(p).find((i) => i.chave === chave);
+  if (!item) return;
+  if (status !== "PENDENTE") assumirSeVazio(p);
+  gravar(item, p, status, obs);
+  render();
+}
+function encerrarPlantao() {
+  const p = plantaoVisto();
+  if (!podeMarcar(p)) return avisoNaoPode(p);
+  const itens = itensAgora(p);
+  const porCodigo = {};
+  for (const i of itens) porCodigo[i.tarefa.Codigo] = just[i.chave] || "";
+  const r = CK.encerrar(itens, p, porCodigo, agora(), perfil.nome);
+  if (!r.ok) {
+    render();
+    document.querySelectorAll(".just input").forEach((el) => { if (r.faltamJustificar.includes(el.dataset.cod)) el.classList.add("falta"); });
+    const primeiro = $(".just input.falta");
+    if (primeiro) primeiro.focus();
+    return toast("Escreva a justificativa das tarefas obrigatórias que não foram feitas.");
+  }
+  assumirSeVazio(p);
+  r.registros.forEach(upsertRegistro);
+  const reg = regPlantao(p);
+  const pend = (rascunho.pend ?? reg.PendenciasProximo ?? "").trim();
+  const obs = (rascunho.obs ?? reg.Observacao ?? "").trim();
+  upsertPlantao({
+    Title: p.chave, Status: "ENCERRADO", EncerradoEm: agora(), EncerradoPorNome: perfil.nome,
+    Previstas: r.resumo.previstas, Feitas: r.resumo.feitas, FeitasNoPrazo: r.resumo.feitasNoPrazo, NaoSeAplica: r.resumo.naoSeAplica,
+    NaoRealizadas: r.resumo.naoRealizadas, PctAdesao: r.resumo.adesao, PendenciasProximo: pend, Observacao: obs,
+    Snapshot: CK.snapshot(p, r.itens, { responsavel: reg.ResponsavelNome, encerradoPor: perfil.nome, pendenciasProximo: pend, observacao: obs, agora: agora() }),
+  });
+  for (const k of Object.keys(just)) delete just[k];
+  rascunho = { pend: null, obs: null };
+  render();
+  toast(`Plantão encerrado. Adesão: ${pct(r.resumo.adesao)}.`);
+}
+function irPara(p) {
+  plantaoSel = p && p.chave === plantaoAtual().chave ? null : p;
+  itemAberto = null;
+  for (const k of Object.keys(just)) delete just[k];
+  rascunho = { pend: null, obs: null };
+  tela = "checklist";
+  render();
+}
+
+// ------------------------------------------------------------------ tela: Checklist do Plantão
+function textoSit(i) {
+  const chip = { ATRASADA: "st-crit", AGORA: "st-warn", PROGRAMADA: "st-mute", FEITA: "st-good", NAO_SE_APLICA: "st-mute", NAO_REALIZADA: "st-crit" }[i.situacao];
+  const txt = CK.textoSituacao(i);
+  const rotulo = CK.SITUACOES[i.situacao];
+  let detalhe = txt;
+  if (txt.startsWith(rotulo + " · ")) detalhe = txt.slice(rotulo.length + 3);
+  else if (txt === rotulo) detalhe = "";
+  else if (i.situacao === "FEITA" && txt.startsWith("Feita ")) detalhe = txt.slice(6);
+  return `<span class="chip ${chip}">${esc(rotulo)}</span>${detalhe ? `<span class="suave">${esc(detalhe)}</span>` : ""}`;
+}
+function iconeCheck(i) {
+  return { FEITA: "✓", NAO_SE_APLICA: "–", NAO_REALIZADA: "✕" }[i.situacao] || "";
+}
+function classeCheck(i) {
+  return { FEITA: "feita", NAO_SE_APLICA: "nsa", NAO_REALIZADA: "nr", ATRASADA: "atrasada", AGORA: "agora" }[i.situacao] || "";
+}
+function subTarefa(i) {
+  const t = i.tarefa;
+  const partes = [CAT[t.Categoria].rotulo];
+  if (t.Frequencia === "SEMANAL") partes.push("semanal");
+  if (t.Frequencia === "MENSAL") partes.push("mensal, até o dia " + Math.min(t.DiaMes || 31, 31));
+  if (integrado && t.VerificacaoAuto) partes.push("verificação automática");
+  return partes.join(" · ");
+}
+
+function telaChecklist() {
+  const p = plantaoVisto();
+  const atual = plantaoAtual();
+  const seguindo = !plantaoSel;
+  const reg = regPlantao(p);
+  const ant = CK.plantaoAnterior(p);
+  const regAnt = regPlantao(ant);
+  const seg = CK.plantaoSeguinte(p);
+  const itens = itensAgora(p);
+  const r = CK.resumo(itens);
+  const pode = podeMarcar(p);
+  const enc = encerrado(p);
+  const P = CK.pendente;
+  const lista = itens.filter((i) => filtro === "TODAS" || (filtro === "AFAZER" && P(i)) || (filtro === "ATRASADAS" && i.situacao === "ATRASADA") || (filtro === "CONCLUIDAS" && !P(i)));
+  const base = r.previstas - r.naoSeAplica;
+  const finais = itens.filter((i) => i.conta && i.ultimaChance && P(i));
+
+  const avisoAnt = !regAnt || regAnt.Status !== "ENCERRADO"
+    ? `<div class="aviso crit"><span>O plantão anterior (<b>${esc(nomePlantao(ant))}</b>) não foi encerrado no checklist.</span>${perfil.nir ? `<button type="button" class="btn sec peq" data-acao="anterior">Abrir o plantão anterior</button>` : ""}</div>`
+    : regAnt.PendenciasProximo
+      ? `<div class="aviso warn"><span><b>Pendências deixadas pelo plantão anterior</b> (${esc(regAnt.EncerradoPorNome)}): ${esc(regAnt.PendenciasProximo)}</span></div>`
+      : "";
+
+  return `
+  <div class="topo"><h1>Checklist do Plantão${integrado ? ` <span class="chip st-info">integrado ao Command Center</span>` : ""}</h1><div class="relogio">${esc(relogioTxt())}</div></div>
+
+  <section class="plantao" aria-label="Plantão">
+    <div>
+      <div class="nome">Plantão ${esc(nomePlantao(p))}${seguindo ? "<small>plantão atual</small>" : ""}</div>
+      <div class="resp">${reg ? `Responsável: <b>${esc(reg.ResponsavelNome)}</b> · assumiu às ${hhmm(reg.AssumidoEm)}` : "Ninguém assumiu este plantão no checklist ainda."}${enc ? ` · encerrado por ${esc(reg.EncerradoPorNome)} em ${ddmm(reg.EncerradoEm)} ${hhmm(reg.EncerradoEm)}` : ""}</div>
+      <div class="suave">${!perfil.nir ? "Você está no modo consulta." : enc ? "Plantão encerrado: só consulta." : "Clique no círculo para marcar a tarefa como feita. Em Detalhes: instruções, observação e “não se aplica”."}</div>
+    </div>
+    <div class="acoes">
+      <button type="button" class="btn sec" data-acao="anterior">◀ Anterior</button>
+      <button type="button" class="btn sec" data-acao="atual" ${seguindo ? "disabled" : ""}>Plantão atual</button>
+      <button type="button" class="btn sec" data-acao="seguinte" ${seg.inicio > agora() ? "disabled" : ""}>Próximo ▶</button>
+      ${pode && (!reg || reg.ResponsavelEmail !== perfil.email) ? `<button type="button" class="btn" data-acao="assumir">${reg ? "Assumir no lugar" : "Assumir o plantão"}</button>` : ""}
+      ${enc ? `<button type="button" class="btn sec" data-acao="copia">Ver a cópia do encerramento</button>` : ""}
+    </div>
+  </section>
+
+  ${avisoAnt}
+
+  <section class="cartao" aria-label="Resumo do plantão">
+    <div class="progresso"><div class="barra" role="img" aria-label="${r.feitas} de ${base} feitas"><i style="width:${Math.round(r.adesao * 100)}%"></i></div><b>${r.feitas} de ${base} feitas · ${pct(r.adesao)}</b></div>
+    <div class="kpis" style="margin-top:12px">
+      <div class="kpi ${r.atrasadas ? "crit" : ""}"><span class="rot">Atrasadas</span><span class="val">${r.atrasadas}</span><span class="sub">prazo passou e não foi feita</span></div>
+      <div class="kpi ${r.agora ? "warn" : ""}"><span class="rot">Fazer agora</span><span class="val">${r.agora}</span><span class="sub">no horário ou sem horário fixo</span></div>
+      <div class="kpi"><span class="rot">Programadas</span><span class="val">${r.programadas}</span><span class="sub">ainda não chegou a hora</span></div>
+      <div class="kpi good"><span class="rot">Feitas</span><span class="val">${r.feitas}</span><span class="sub">${r.feitasNoPrazo} no prazo</span></div>
+      <div class="kpi"><span class="rot">Não se aplica</span><span class="val">${r.naoSeAplica}</span><span class="sub">fora da conta da adesão</span></div>
+      <div class="kpi ${r.naoRealizadas ? "crit" : ""}"><span class="rot">Não realizadas</span><span class="val">${r.naoRealizadas}</span><span class="sub">registradas no encerramento</span></div>
+    </div>
+  </section>
+
+  <section class="cartao" aria-label="Tarefas do plantão">
+    <div class="lista-cab">
+      <h2>Tarefas do plantão</h2>
+      <div class="abas" role="tablist">
+        ${[["TODAS", "Todas", itens.length], ["AFAZER", "A fazer", itens.filter(P).length], ["ATRASADAS", "Atrasadas", itens.filter((i) => i.situacao === "ATRASADA").length], ["CONCLUIDAS", "Concluídas", itens.filter((i) => !P(i)).length]]
+          .map(([c, rot, n]) => `<button type="button" class="aba" role="tab" aria-selected="${filtro === c}" data-filtro="${c}">${rot} (${n})</button>`).join("")}
+      </div>
+    </div>
+    <div class="tarefas">
+      ${lista.length ? lista.map((i) => `
+        <div class="tarefa">
+          <span class="cat" style="background:${CAT[i.tarefa.Categoria].hex}" title="${esc(CAT[i.tarefa.Categoria].rotulo)}"></span>
+          <button type="button" class="check ${classeCheck(i)}" data-check="${esc(i.chave)}" ${pode ? "" : "disabled"} aria-label="${["FEITA", "NAO_SE_APLICA"].includes(i.situacao) ? "Desfazer" : "Marcar como feita"}: ${esc(i.tarefa.Title)}">${iconeCheck(i)}</button>
+          <div class="hora">${i.tarefa.Horario || "—"}<small>${i.previsto ? "até " + hhmm(i.prazo) : ""}</small></div>
+          <div class="txt"><div class="tit">${esc(i.tarefa.Title)}${i.tarefa.Obrigatoria ? "" : " <em>(opcional)</em>"}</div><div class="sub">${esc(subTarefa(i))}</div></div>
+          <div class="sit">${textoSit(i)}</div>
+          <button type="button" class="btn sec peq det" data-det="${esc(i.chave)}">Detalhes</button>
+        </div>`).join("") : `<div class="vazio">${itens.length ? "Nenhuma tarefa neste filtro." : "Nenhuma tarefa cadastrada para este plantão."}</div>`}
+    </div>
+  </section>
+
+  ${perfil.nir && !enc ? `
+  <section class="cartao" aria-label="Encerrar o plantão">
+    <h2>Encerrar o plantão</h2>
+    <div class="suave">${finais.length ? `${finais.length} tarefa(s) ainda pendente(s) serão registradas como “Não realizada”. As obrigatórias precisam de justificativa.` : "Nenhuma tarefa pendente. Escreva o que fica para o próximo plantão e encerre."}</div>
+    ${finais.length ? `<div class="finais">${finais.map((i) => `
+      <div class="just">
+        <label class="t ${i.tarefa.Obrigatoria ? "obrig" : ""}" for="j_${esc(i.tarefa.Codigo)}">${i.tarefa.Horario ? i.tarefa.Horario + " · " : ""}${esc(i.tarefa.Title)} ${i.tarefa.Obrigatoria ? "(obrigatória)" : "(opcional)"}</label>
+        <input id="j_${esc(i.tarefa.Codigo)}" data-just="${esc(i.chave)}" data-cod="${esc(i.tarefa.Codigo)}" value="${esc(just[i.chave] || "")}" placeholder="Por que não foi feita?${i.tarefa.Obrigatoria ? " (obrigatório)" : " (opcional)"}" ${pode ? "" : "disabled"}>
+      </div>`).join("")}</div>` : ""}
+    <div class="campos" style="margin-top:10px">
+      <div class="campo"><label for="txtPend">Pendências para o próximo plantão</label><textarea id="txtPend" rows="3" ${pode ? "" : "disabled"}>${esc(rascunho.pend ?? (reg && reg.PendenciasProximo) ?? "")}</textarea></div>
+      <div class="campo"><label for="txtObsPl">Observações do plantão</label><textarea id="txtObsPl" rows="3" ${pode ? "" : "disabled"}>${esc(rascunho.obs ?? (reg && reg.Observacao) ?? "")}</textarea></div>
+    </div>
+    <div class="acoes" style="margin-top:12px"><button type="button" class="btn" data-acao="encerrar" ${pode ? "" : "disabled"}>Encerrar o plantão</button><span class="suave">Ao encerrar, uma cópia em texto fica guardada e as pendências aparecem para o próximo plantão. Só a gestora do checklist reabre.</span></div>
+  </section>` : ""}
+
+  ${enc ? `
+  <section class="cartao encerrado" aria-label="Plantão encerrado">
+    <div><b>Plantão encerrado</b> por ${esc(reg.EncerradoPorNome)} em ${ddmm(reg.EncerradoEm)} ${hhmm(reg.EncerradoEm)} · adesão <b>${pct(reg.PctAdesao)}</b><div class="suave">Pendências para o próximo plantão: ${esc(reg.PendenciasProximo || "nenhuma")}</div></div>
+    ${perfil.gestor ? `<button type="button" class="btn perigo" data-acao="reabrir">Reabrir o plantão</button>` : ""}
+  </section>` : ""}`;
+}
+
+function abrirItem(chave) {
+  const p = plantaoVisto();
+  const i = itensAgora(p).find((x) => x.chave === chave);
+  if (!i) return;
+  itemAberto = chave;
+  const t = i.tarefa;
+  const pode = podeMarcar(p);
+  const dlg = $("#dlgItem");
+  dlg.innerHTML = `
+    <h3 id="dlgItemTit">${esc(t.Title)}</h3>
+    <div class="suave">${esc(CAT[t.Categoria].rotulo)} · ${t.Horario ? `às ${t.Horario}, prazo até ${hhmm(i.prazo)}` : "sem horário fixo"} · ${t.Frequencia === "SEMANAL" ? "semanal" : t.Frequencia === "MENSAL" ? "mensal, até o dia " + t.DiaMes : "todo plantão"} · ${t.Obrigatoria ? "obrigatória" : "opcional"}</div>
+    <div style="margin:10px 0" class="sit-dlg">${textoSit(i)}</div>
+    <div class="campo"><span class="rot">Como fazer</span><div class="cartao" style="background:var(--surface-2)">${esc(t.Instrucoes || "Sem instruções cadastradas.")}${t.GuiaRelacionada ? `<div class="suave" style="margin-top:8px">Onde: ${esc(t.GuiaRelacionada)}</div>` : ""}${integrado && t.VerificacaoAuto ? `<div class="auto" style="margin-top:8px">Verificação automática: ${esc(CK.VERIFICACOES.find((v) => v.codigo === t.VerificacaoAuto).rotulo)}. O app marca sozinho quando o Command Center mostra a tarefa cumprida.</div>` : ""}</div></div>
+    <div class="campo" style="margin-top:10px"><label for="txtObsItem">Observação (obrigatória para marcar “não se aplica” em tarefa obrigatória)</label><textarea id="txtObsItem" rows="3" ${pode ? "" : "disabled"}>${esc(i.registro ? i.registro.Observacao : "")}</textarea></div>
+    <div class="rodape">
+      <button type="button" class="btn ok" data-item="FEITA" ${pode && i.situacao !== "FEITA" ? "" : "disabled"}>Marcar como feita</button>
+      <button type="button" class="btn sec" data-item="NAO_SE_APLICA" ${pode && i.situacao !== "NAO_SE_APLICA" ? "" : "disabled"}>Não se aplica</button>
+      <button type="button" class="btn sec" data-item="OBS" ${pode ? "" : "disabled"}>Salvar só a observação</button>
+      ${i.registro && i.registro.Status !== "PENDENTE" ? `<button type="button" class="btn perigo" data-item="PENDENTE" ${pode ? "" : "disabled"}>Desfazer</button>` : ""}
+      <button type="button" class="btn sec" data-item="FECHAR" style="margin-left:auto">Fechar</button>
+    </div>`;
+  if (!dlg.open) dlg.showModal();
+}
+$("#dlgItem").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-item]");
+  if (!b) return;
+  const dlg = $("#dlgItem");
+  const acao = b.dataset.item;
+  if (acao === "FECHAR") { itemAberto = null; return dlg.close(); }
+  const p = plantaoVisto();
+  const i = itensAgora(p).find((x) => x.chave === itemAberto);
+  const obs = $("#txtObsItem").value.trim();
+  if (acao === "NAO_SE_APLICA" && i.tarefa.Obrigatoria && !obs) return toast("Tarefa obrigatória: escreva na observação por que não se aplica neste plantão.");
+  const status = acao === "OBS" ? (i.registro ? i.registro.Status : "PENDENTE") : acao;
+  marcar(itemAberto, status, acao === "PENDENTE" ? "" : obs);
+  itemAberto = null;
+  dlg.close();
+});
+
+function mostrarCopia(reg) {
+  const dlg = $("#dlgCopia");
+  dlg.innerHTML = `<h3 id="dlgCopiaTit">Cópia do encerramento</h3><div class="suave">${esc(reg.Title)}</div><pre class="copia">${esc(reg.Snapshot || "Plantão sem cópia (não foi encerrado).")}</pre><div class="rodape"><button type="button" class="btn sec" style="margin-left:auto" data-fechar>Fechar</button></div>`;
+  dlg.showModal();
+}
+$("#dlgCopia").addEventListener("click", (e) => { if (e.target.closest("[data-fechar]")) $("#dlgCopia").close(); });
+
+// ------------------------------------------------------------------ tela: Histórico e Indicadores
+function graficoSVG(ind) {
+  const serie = ind.serie;
+  const dia0 = CK.deChave(serie[0].chaveData);
+  const idx = (s) => Math.round((CK.deChave(s.chaveData) - dia0) / 864e5);
+  const nd = Math.max(...serie.map(idx)) + 1;
+  const SL = 28, X0 = 64, BW = 18, H = 100;
+  const W = X0 + nd * SL + 72;
+  const paineis = [["DIURNO", "Diurno", 30], ["NOTURNO", "Noturno", 184]];
+  const yMeta = (y0) => y0 + H - Math.round(META * H);
+  let svg = `<svg viewBox="0 0 ${W} 318" role="img" aria-label="Adesão de cada plantão nos últimos 30 dias, diurno e noturno">`;
+  for (const [turno, nome, y0] of paineis) {
+    svg += `<text class="painel" x="0" y="${y0 - 14}">${nome}</text>`;
+    for (const v of [0, 50, 100]) svg += `<line class="grade" x1="${X0}" x2="${X0 + nd * SL}" y1="${y0 + H - v}" y2="${y0 + H - v}"/><text class="eixo" x="${X0 - 6}" y="${y0 + H - v + 4}" text-anchor="end">${v}%</text>`;
+    svg += `<line class="meta" x1="${X0}" x2="${X0 + nd * SL}" y1="${yMeta(y0)}" y2="${yMeta(y0)}"/><text class="eixo" x="${X0 + nd * SL + 6}" y="${yMeta(y0) + 4}">meta ${Math.round(META * 100)}%</text>`;
+    for (const s of serie.filter((x) => x.turno === turno)) {
+      const x = X0 + idx(s) * SL + (SL - BW) / 2;
+      const p = CK.plantaoPorChave(s.chave);
+      const reg = plantoes.find((r) => r.Title === s.chave);
+      const dica = `${SEM_CURTA[p.base.getDay()]} ${ddmm(p.base)} · ${nome} · ${s.pct == null ? (reg ? "não encerrado" : "sem checklist") : "adesão " + pct(s.pct) + " · " + reg.Feitas + " de " + (reg.Previstas - reg.NaoSeAplica) + " feitas"}${reg ? " · " + reg.ResponsavelNome : ""}`;
+      svg += `<g class="col" data-dica="${esc(dica)}"><rect class="alvo" x="${x - 4}" y="${y0}" width="${BW + 8}" height="${H + 4}"/>`;
+      if (s.pct == null) svg += `<rect class="sem" x="${x}" y="${y0 + H - 2}" width="${BW}" height="2"/>`;
+      else {
+        const h = Math.max(1, Math.round(s.pct * H));
+        svg += h > 4
+          ? `<path class="barra-v" d="M${x} ${y0 + H} V${y0 + H - h + 4} Q${x} ${y0 + H - h} ${x + 4} ${y0 + H - h} H${x + BW - 4} Q${x + BW} ${y0 + H - h} ${x + BW} ${y0 + H - h + 4} V${y0 + H} Z"/>`
+          : `<rect class="barra-v" x="${x}" y="${y0 + H - h}" width="${BW}" height="${h}"/>`;
+      }
+      svg += `</g>`;
+    }
+  }
+  for (const s of serie.filter((x) => x.turno === "DIURNO" && idx(x) % 5 === 0)) {
+    const p = CK.plantaoPorChave(s.chave);
+    svg += `<text class="eixo" x="${X0 + idx(s) * SL + SL / 2}" y="312" text-anchor="middle">${ddmm(p.base)}</text>`;
+  }
+  return svg + "</svg>";
+}
+
+function telaHistorico() {
+  const ind = CK.indicadores(plantoes, registros, agora(), 30);
+  const corAdesao = (x) => (x == null ? "" : x >= META ? "good" : x >= ALERTA ? "warn" : "crit");
+  const chipAdesao = (x) => (x == null ? "" : x >= META ? `<span class="chip st-good">na meta</span>` : x >= ALERTA ? `<span class="chip st-warn">abaixo da meta</span>` : `<span class="chip st-crit">muito abaixo</span>`);
+  const feitas = registros.filter((r) => r.Status === "FEITA" && r.InicioPlantao >= ind.plantoes[ind.plantoes.length - 1].plantao.inicio && r.InicioPlantao < plantaoAtual().inicio);
+  return `
+  <div class="topo"><h1>Histórico e Indicadores</h1><div class="relogio">Últimos 30 dias · ${ind.esperados} plantões, sem contar o atual</div></div>
+  <div class="kpis">
+    <div class="kpi ${corAdesao(ind.adesaoMedia)}"><span class="rot">Adesão média</span><span class="val">${pct(ind.adesaoMedia)}</span><span class="sub">${chipAdesao(ind.adesaoMedia)} Diurno ${pct(ind.adesaoDiurno)} · Noturno ${pct(ind.adesaoNoturno)}</span></div>
+    <div class="kpi"><span class="rot">Plantões encerrados</span><span class="val">${ind.encerrados}/${ind.esperados}</span><span class="sub">${ind.naoEncerrados} não encerrados · ${ind.semRegistro} sem checklist</span></div>
+    <div class="kpi"><span class="rot">Feitas no prazo</span><span class="val">${pct(ind.noPrazoPct)}</span><span class="sub">${feitas.filter((r) => r.NoPrazo === "SIM").length} de ${feitas.length} tarefas feitas</span></div>
+    <div class="kpi ${ind.obrigatoriasNaoRealizadas ? "crit" : "good"}"><span class="rot">Obrigatórias não realizadas</span><span class="val">${ind.obrigatoriasNaoRealizadas}</span><span class="sub">com justificativa no encerramento</span></div>
+  </div>
+
+  <section class="cartao">
+    <h2>Adesão de cada plantão <small>feitas ÷ (previstas − não se aplica), no encerramento</small></h2>
+    <div class="grafico">${graficoSVG(ind)}</div>
+    <div class="suave">Traço na base: plantão não encerrado ou sem checklist. Passe o mouse em uma coluna para ver o plantão; a lista abaixo tem os números de todos.</div>
+  </section>
+
+  <div class="grade2">
+    <section class="cartao">
+      <h2>Tarefas mais esquecidas <small>não feitas ou feitas fora do prazo, 10 piores</small></h2>
+      ${ind.ranking.length ? `<div class="tabela-wrap"><table>
+        <thead><tr><th>Tarefa</th><th class="num">Não feita</th><th class="num">Fora do prazo</th><th style="width:36%">Com problema</th></tr></thead>
+        <tbody>${ind.ranking.slice(0, 10).map((g) => `<tr><td>${esc(g.titulo)}<div class="suave">${esc(CAT[g.categoria].rotulo)}</div></td><td class="num">${g.naoRealizadas}</td><td class="num">${g.foraDoPrazo}</td><td><div class="mini"><div class="barra"><i style="width:${Math.round(g.pctProblema * 100)}%"></i></div><span>${pct(g.pctProblema)} de ${g.total}</span></div></td></tr>`).join("")}</tbody>
+      </table></div>` : `<div class="vazio">Nenhuma tarefa esquecida ou feita fora do prazo no período.</div>`}
+    </section>
+    <section class="cartao">
+      <h2>Adesão por categoria <small>da pior para a melhor</small></h2>
+      ${ind.porCategoria.slice().sort((a, b) => a.adesao - b.adesao).map((c) => `<div class="cat-linha"><div>${esc(c.rotulo)}</div><div class="barra"><i style="width:${Math.round(c.adesao * 100)}%"></i></div><span>${pct(c.adesao)} <small class="suave">(${c.total})</small></span></div>`).join("")}
+    </section>
+  </div>
+
+  <section class="cartao plantoes">
+    <h2>Plantões do período <small>do mais recente para o mais antigo</small></h2>
+    ${ind.plantoes.map((x) => {
+      const r = x.registro;
+      const chip = x.situacao === "ENCERRADO" ? `<span class="chip st-good">Encerrado</span>` : x.situacao === "NAO_ENCERRADO" ? `<span class="chip st-warn">Não encerrado</span>` : `<span class="chip st-mute">Sem checklist</span>`;
+      return `<div class="it"><b>${SEM_CURTA[x.plantao.base.getDay()]} ${ddmm(x.plantao.base)} · ${x.plantao.turno === "DIURNO" ? "Diurno" : "Noturno"}</b>${chip}<span class="pct">${x.situacao === "ENCERRADO" ? pct(r.PctAdesao) : "–"}</span><span class="suave resp">${r ? "Responsável: " + esc(r.ResponsavelNome) + (r.NaoRealizadas ? ` · ${r.NaoRealizadas} não realizada(s)` : "") : ""}</span><span class="acoes"><button type="button" class="btn sec peq" data-abrir="${esc(x.plantao.chave)}">Abrir</button>${x.situacao === "ENCERRADO" ? `<button type="button" class="btn sec peq" data-copia="${esc(x.plantao.chave)}">Cópia</button>` : ""}</span></div>`;
+    }).join("")}
+  </section>`;
+}
+
+// ------------------------------------------------------------------ tela: Tarefas da rotina
+function textoFreq(t) {
+  if (t.Frequencia === "SEMANAL") return "às " + CK.diasDaTarefa(t).map((c) => CK.DIAS_SEMANA.find((d) => d.codigo === c).rotulo).join(", ");
+  if (t.Frequencia === "MENSAL") return "mensal, do dia 1 até o dia " + t.DiaMes;
+  return "todo plantão";
+}
+function classifTarefa(t) {
+  const h = CK.lerHorario(t.Horario);
+  const ordemTurno = { DIURNO: 1, NOTURNO: 2, AMBOS: 3 }[t.Turno];
+  const min = h ? ((h.h - CK.PARAM.horaInicioDia + 24) % 24) * 60 + h.m : 9999;
+  return ordemTurno * 1e8 + min * 1e4 + (t.Ordem || 0);
+}
+function telaTarefas() {
+  const lista = catalogo
+    .filter((t) => (inativasTF || t.Ativo !== false) && (abaTF === "TODAS" || t.Turno === abaTF || t.Turno === "AMBOS"))
+    .sort((a, b) => classifTarefa(a) - classifTarefa(b));
+  return `
+  <div class="topo"><h1>Tarefas da rotina</h1>${perfil.gestor ? `<div class="acoes"><button type="button" class="btn" data-tf="nova">+ Nova tarefa</button></div>` : ""}</div>
+  <section class="cartao">
+    <div class="lista-cab">
+      <div class="abas" role="tablist">${[["DIURNO", "Diurno"], ["NOTURNO", "Noturno"], ["TODAS", "Todas"]].map(([c, r]) => `<button type="button" class="aba" role="tab" aria-selected="${abaTF === c}" data-aba-tf="${c}">${r}</button>`).join("")}
+      <button type="button" class="aba" aria-pressed="${inativasTF}" aria-selected="${inativasTF}" data-tf="inativas">${inativasTF ? "Mostrando inativas" : "Mostrar inativas"}</button></div>
+      <span class="suave">${lista.length} tarefa(s). As tarefas dos dois plantões aparecem nas duas abas. ${perfil.gestor ? "" : "Só a gestora do checklist altera o catálogo."}</span>
+    </div>
+    <div class="cat-tarefas">
+      ${lista.map((t) => `<div class="it ${t.Ativo === false ? "inativa" : ""}">
+        <span class="cat" style="background:${CAT[t.Categoria].hex};align-self:stretch;border-radius:3px"></span>
+        <div class="hora" style="font:600 15px var(--font-num)">${t.Horario || "—"}<div class="suave" style="font:400 11px var(--font-ui)">${t.Turno === "AMBOS" ? "os dois" : t.Turno.toLowerCase()}</div></div>
+        <div style="min-width:0"><div class="tit" style="font-weight:600">${esc(t.Title)}${t.Obrigatoria ? "" : ' <span class="suave">(opcional)</span>'}${t.Ativo === false ? ' <span class="chip st-mute">inativa</span>' : ""}</div>
+          <div class="suave">${esc(CAT[t.Categoria].rotulo)} · ${esc(textoFreq(t))}${t.Horario ? ` · tolerância ${t.ToleranciaMin ?? CK.PARAM.toleranciaPadraoMin} min` : ""}${t.VerificacaoAuto ? " · verificação automática" : ""} · código ${esc(t.Codigo)}</div></div>
+        <button type="button" class="btn sec peq" data-editar="${t.ID}">${perfil.gestor ? "Editar" : "Ver"}</button>
+      </div>`).join("")}
+    </div>
+  </section>`;
+}
+
+function abrirTarefa(t) {
+  tarefaEdit = t ? { ...t } : { ID: null, Codigo: "", Title: "", Turno: abaTF === "NOTURNO" ? "NOTURNO" : "DIURNO", Horario: "", ToleranciaMin: null, Categoria: "CENSO", Obrigatoria: true, Frequencia: "PLANTAO", DiasSemana: "", DiaMes: null, VerificacaoAuto: "", GuiaRelacionada: "", Instrucoes: "", Ordem: 999, Ativo: true };
+  diasEdit = new Set(CK.diasDaTarefa(tarefaEdit));
+  desenharFormTarefa([]);
+  $("#dlgTarefa").showModal();
+}
+function desenharFormTarefa(erros) {
+  const t = tarefaEdit;
+  const ro = perfil.gestor ? "" : "disabled";
+  const opt = (lista, val) => lista.map(([c, r]) => `<option value="${esc(c)}" ${c === val ? "selected" : ""}>${esc(r)}</option>`).join("");
+  $("#dlgTarefa").innerHTML = `
+    <h3 id="dlgTarefaTit">${t.ID == null ? "Nova tarefa" : perfil.gestor ? "Editar tarefa" : "Tarefa"}</h3>
+    <form id="frmTarefa" class="campos" style="margin-top:10px">
+      <div class="campo largo"><label for="fTitle">Nome da tarefa</label><input id="fTitle" value="${esc(t.Title)}" ${ro}></div>
+      <div class="campo"><label for="fCodigo">Código (não muda depois de criado)</label><input id="fCodigo" value="${esc(t.Codigo)}" placeholder="em branco: gerado sozinho" ${t.ID == null && perfil.gestor ? "" : "disabled"}></div>
+      <div class="campo"><label for="fCategoria">Categoria</label><select id="fCategoria" ${ro}>${opt(CK.CATEGORIAS.map((c) => [c.codigo, c.rotulo]), t.Categoria)}</select></div>
+      <div class="campo"><label for="fTurno">Plantão</label><select id="fTurno" ${ro}>${opt([["DIURNO", "Diurno (07h–19h)"], ["NOTURNO", "Noturno (19h–07h)"], ["AMBOS", "Os dois plantões (sem horário)"]], t.Turno)}</select></div>
+      <div class="campo"><label for="fHorario">Horário (hh:mm)</label><input id="fHorario" value="${esc(t.Horario)}" placeholder="sem horário" inputmode="numeric" ${ro}></div>
+      <div class="campo"><label for="fTol">Tolerância (min)</label><input id="fTol" type="number" min="0" max="720" value="${t.ToleranciaMin ?? ""}" placeholder="padrão ${CK.PARAM.toleranciaPadraoMin}" ${ro}></div>
+      <div class="campo"><label for="fFreq">Frequência</label><select id="fFreq" ${ro}>${opt(CK.FREQUENCIAS.map((f) => [f.codigo, f.rotulo]), t.Frequencia)}</select></div>
+      ${t.Frequencia === "SEMANAL" ? `<div class="campo largo"><span class="rot">Dias da semana (pelo dia em que o plantão começa)</span><div class="dias">${CK.DIAS_SEMANA.map((d) => `<button type="button" class="aba" aria-pressed="${diasEdit.has(d.codigo)}" aria-selected="${diasEdit.has(d.codigo)}" data-dia="${d.codigo}" ${ro}>${d.rotulo}</button>`).join("")}</div></div>` : ""}
+      ${t.Frequencia === "MENSAL" ? `<div class="campo"><label for="fDiaMes">Fazer até o dia do mês</label><input id="fDiaMes" type="number" min="1" max="31" value="${t.DiaMes ?? ""}" ${ro}></div>` : ""}
+      <div class="campo"><label for="fOrdem">Ordem</label><input id="fOrdem" type="number" value="${t.Ordem ?? ""}" ${ro}></div>
+      <div class="campo"><label for="fVerif">Verificação automática (versão integrada)</label><select id="fVerif" ${ro}>${opt(CK.VERIFICACOES.map((v) => [v.codigo, v.rotulo]), t.VerificacaoAuto || "")}</select></div>
+      <div class="campo largo"><label for="fGuia">Onde fazer (guia ou sistema)</label><input id="fGuia" value="${esc(t.GuiaRelacionada)}" ${ro}></div>
+      <div class="campo largo"><label for="fInstr">Como fazer (instruções que aparecem em Detalhes)</label><textarea id="fInstr" rows="4" ${ro}>${esc(t.Instrucoes)}</textarea></div>
+      <div class="campo largo"><div class="abas">
+        <button type="button" class="aba" aria-pressed="${!!t.Obrigatoria}" aria-selected="${!!t.Obrigatoria}" data-tog="Obrigatoria" ${ro}>${t.Obrigatoria ? "Obrigatória" : "Opcional"}</button>
+        <button type="button" class="aba" aria-pressed="${t.Ativo !== false}" aria-selected="${t.Ativo !== false}" data-tog="Ativo" ${ro}>${t.Ativo !== false ? "Ativa" : "Inativa (fora do checklist)"}</button>
+        <span class="suave">Obrigatória: se não for feita, o encerramento pede justificativa, e “não se aplica” pede o motivo.</span>
+      </div></div>
+    </form>
+    ${erros.length ? `<ul class="erros">${erros.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
+    <div class="rodape">
+      ${perfil.gestor ? `<button type="button" class="btn" data-tf="salvar">Salvar</button>` : ""}
+      <span class="suave">${t.ID != null ? `Última alteração: ${esc(t.AtualizadoPorNome)} em ${ddmm(t.AtualizadoEm)}/${t.AtualizadoEm.getFullYear()}. ` : ""}Tarefas não são apagadas: desative para tirar do checklist.</span>
+      <button type="button" class="btn sec" data-tf="fechar" style="margin-left:auto">${perfil.gestor ? "Cancelar" : "Fechar"}</button>
+    </div>`;
+}
+function lerFormTarefa() {
+  const v = (id) => ($("#" + id) ? $("#" + id).value : null);
+  const t = tarefaEdit;
+  t.Title = v("fTitle").trim();
+  if (t.ID == null) t.Codigo = v("fCodigo").trim().toUpperCase();
+  t.Categoria = v("fCategoria");
+  t.Turno = v("fTurno");
+  const h = v("fHorario").trim();
+  const lh = CK.lerHorario(h);
+  t.Horario = lh ? `${dd(lh.h)}:${dd(lh.m)}` : h;
+  t.ToleranciaMin = v("fTol") === "" ? null : Number(v("fTol"));
+  t.Frequencia = v("fFreq");
+  if (v("fDiaMes") != null) t.DiaMes = v("fDiaMes") === "" ? null : Number(v("fDiaMes"));
+  t.DiasSemana = CK.DIAS_SEMANA.filter((d) => diasEdit.has(d.codigo)).map((d) => d.codigo).join(";");
+  t.Ordem = v("fOrdem") === "" ? 999 : Number(v("fOrdem"));
+  t.VerificacaoAuto = v("fVerif");
+  t.GuiaRelacionada = v("fGuia").trim();
+  t.Instrucoes = v("fInstr");
+}
+$("#dlgTarefa").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  if (b.dataset.tf === "fechar") return $("#dlgTarefa").close();
+  if (b.dataset.dia || b.dataset.tog) {
+    lerFormTarefa();
+    if (b.dataset.dia) diasEdit.has(b.dataset.dia) ? diasEdit.delete(b.dataset.dia) : diasEdit.add(b.dataset.dia);
+    if (b.dataset.tog) tarefaEdit[b.dataset.tog] = tarefaEdit[b.dataset.tog] === false;
+    return desenharFormTarefa([]);
+  }
+  if (b.dataset.tf === "salvar") {
+    lerFormTarefa();
+    const t = tarefaEdit;
+    if (t.ID == null && !t.Codigo) t.Codigo = (t.Turno[0] + "_" + agora().toISOString().replace(/\D/g, "").slice(0, 14));
+    const erros = CK.validarTarefa(t, catalogo);
+    if (erros.length) return desenharFormTarefa(erros);
+    t.AtualizadoEm = agora();
+    t.AtualizadoPorNome = perfil.nome;
+    if (t.ID == null) { t.ID = Math.max(...catalogo.map((x) => x.ID)) + 1; catalogo.push(t); }
+    else catalogo[catalogo.findIndex((x) => x.ID === t.ID)] = t;
+    $("#dlgTarefa").close();
+    render();
+    toast("Tarefa salva. Ela entra no checklist na próxima atualização.");
+  }
+});
+$("#dlgTarefa").addEventListener("submit", (e) => e.preventDefault());
+$("#dlgTarefa").addEventListener("change", (e) => {
+  if (e.target.id === "fFreq" || e.target.id === "fTurno") { lerFormTarefa(); desenharFormTarefa([]); }
+});
+
+// ------------------------------------------------------------------ render e eventos
+function render() {
+  const t = agora();
+  $("#relProto").textContent = `${ddmm(t)} ${hhmm(t)}${deslocMin ? ` (${deslocMin > 0 ? "+" : "−"}${Math.abs(deslocMin / 60)} h)` : ""}`;
+  document.querySelectorAll("#menu button").forEach((b) => b.setAttribute("aria-current", b.dataset.tela === tela ? "page" : "false"));
+  $("#tela").innerHTML = `<div style="display:flex;flex-direction:column;gap:16px">${tela === "historico" ? telaHistorico() : tela === "tarefas" ? telaTarefas() : telaChecklist()}</div>`;
+  try { if (location.hash.slice(1) !== tela) history.replaceState(null, "", "#" + tela); } catch (e) { /* sem histórico no visualizador */ }
+}
+
+$("#menu").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-tela]");
+  if (!b) return;
+  tela = b.dataset.tela;
+  if (tela === "checklist") plantaoSel = null;
+  render();
+  window.scrollTo(0, 0);
+});
+$("#selPerfil").addEventListener("change", (e) => { perfil = PERFIS[e.target.value]; render(); });
+$("#chkIntegrado").addEventListener("change", (e) => { integrado = e.target.checked; render(); if (integrado) toast("Versão integrada: as tarefas com verificação automática são marcadas pelo app."); });
+$("#btnMais").addEventListener("click", () => { deslocMin += 60; render(); });
+$("#btnMenos").addEventListener("click", () => { deslocMin -= 60; render(); });
+$("#btnReal").addEventListener("click", () => { deslocMin = 0; render(); });
+
+$("#tela").addEventListener("click", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const p = plantaoVisto();
+  if (b.dataset.filtro) { filtro = b.dataset.filtro; return render(); }
+  if (b.dataset.check) {
+    const i = itensAgora(p).find((x) => x.chave === b.dataset.check);
+    return marcar(i.chave, ["FEITA", "NAO_SE_APLICA"].includes(i.situacao) ? "PENDENTE" : "FEITA", i.registro ? i.registro.Observacao : "");
+  }
+  if (b.dataset.det) return abrirItem(b.dataset.det);
+  if (b.dataset.abrir) return irPara(CK.plantaoPorChave(b.dataset.abrir));
+  if (b.dataset.copia) return mostrarCopia(plantoes.find((x) => x.Title === b.dataset.copia));
+  if (b.dataset.abaTf) { abaTF = b.dataset.abaTf; return render(); }
+  if (b.dataset.editar) return abrirTarefa(catalogo.find((x) => x.ID === Number(b.dataset.editar)));
+  if (b.dataset.tf === "nova") return abrirTarefa(null);
+  if (b.dataset.tf === "inativas") { inativasTF = !inativasTF; return render(); }
+  switch (b.dataset.acao) {
+    case "anterior": return irPara(CK.plantaoAnterior(p));
+    case "seguinte": return irPara(CK.plantaoSeguinte(p));
+    case "atual": return irPara(null);
+    case "assumir": assumir(p); render(); return toast("Você é a responsável pelo checklist deste plantão.");
+    case "copia": return mostrarCopia(regPlantao(p));
+    case "encerrar": return encerrarPlantao();
+    case "reabrir": upsertPlantao({ Title: p.chave, Status: "ABERTO" }); render(); return toast("Plantão reaberto. Ao terminar as correções, encerre de novo.");
+  }
+});
+$("#tela").addEventListener("input", (e) => {
+  if (e.target.dataset.just) { just[e.target.dataset.just] = e.target.value; e.target.classList.remove("falta"); }
+  if (e.target.id === "txtPend") rascunho.pend = e.target.value;
+  if (e.target.id === "txtObsPl") rascunho.obs = e.target.value;
+});
+// dica do gráfico
+const dica = $("#dica");
+$("#tela").addEventListener("mousemove", (e) => {
+  const g = e.target.closest("[data-dica]");
+  if (!g) { dica.hidden = true; return; }
+  dica.textContent = g.dataset.dica;
+  dica.hidden = false;
+  const x = Math.min(e.clientX + 14, window.innerWidth - dica.offsetWidth - 8);
+  dica.style.left = x + "px";
+  dica.style.top = e.clientY + 16 + "px";
+});
+$("#tela").addEventListener("mouseleave", () => (dica.hidden = true));
+
+// atualiza a cada 30 s (no app: a cada 60 s), sem atrapalhar quem está digitando
+setInterval(() => {
+  const foco = document.activeElement;
+  if (foco && /INPUT|TEXTAREA|SELECT/.test(foco.tagName)) return;
+  if (document.querySelector("dialog[open]")) return;
+  render();
+}, 30000);
+
+gerarDados();
+tela = ["checklist", "historico", "tarefas"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "checklist";
+render();
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (["checklist", "historico", "tarefas"].includes(h) && h !== tela) { tela = h; render(); } });
+</script>

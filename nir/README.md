@@ -44,6 +44,7 @@ Tasy (Ctrl+E em cada setor) ──copiar/colar──► Power Apps "NIR – Comm
 | 5 | [Perfis, permissões e LGPD](docs/05-perfis-lgpd.md) | Você + coordenação | 30 min |
 | — | [Desenho das guias e próximos passos](docs/06-roadmap-fases.md) | — | — |
 | — | [Pendências do projeto](docs/07-pendencias.md) | Você + NIR + coordenação | — |
+| ✚ | [App irmão: Checklist de Rotina do NIR](checklist/README.md) | Você + equipe do NIR | 1–2 h |
 
 Antes de montar no Power Apps, abra o **protótipo visual**:
 **https://claude.ai/artifact/QQGAFStk4wuUNwmejzQgP2** (código em
@@ -92,6 +93,25 @@ leito e higienização, e integração direta com o Tasy quando a TI puder. Veja
 
 ---
 
+## App irmão: Checklist de Rotina do NIR
+
+O **[NIR – Checklist de Rotina](checklist/README.md)** é um app separado e leve para
+o checklist das funções de cada plantão (diurno e noturno). Usa o mesmo site do
+SharePoint, a mesma lista `PerfisUsuarios`, os mesmos turnos e as mesmas cores.
+
+- **3 telas:** Checklist do Plantão (o que fazer agora, quem fez, encerramento com
+  justificativa), Histórico e Indicadores (adesão dos últimos 30 dias) e Tarefas da
+  rotina (o catálogo, editado pela coordenação).
+- **35 tarefas padrão**, montadas a partir dos POPs e das guias deste programa.
+- **Versão integrada:** marca sozinha a rotina de atualização, a passagem de
+  plantão e as metas do mês quando o Command Center registra que foram feitas.
+- Protótipo: **https://claude.ai/artifact/Tjj7L9n73QWA6S5zhEwUk4**.
+
+Pode ser montado antes do Command Center: a versão simples só precisa das próprias
+listas e de `PerfisUsuarios`.
+
+---
+
 ## Conteúdo desta pasta
 
 ```
@@ -106,6 +126,7 @@ nir/
   exemplos/*.tsv                     censos fictícios para testar a importação
   prototipo/                         protótipo visual navegável (dados fictícios)
   ferramentas/                       gerador das telas (pa/: uma guia por arquivo), conversor pt-BR e testes
+  checklist/                         app irmão "NIR – Checklist de Rotina": listas, telas, protótipo, testes e docs próprios
 ```
 
 ## Para quem mantém o código
@@ -116,7 +137,12 @@ As telas `.pa.yaml` são **geradas**: edite os módulos em `ferramentas/pa/` (um
 node nir/ferramentas/gerar-telas.mjs        # regera as telas (en-US e pt-BR)
 node nir/ferramentas/converter-ptbr.mjs     # regera powerapps/pt-BR/*.fx a partir de App.Formulas/OnStart
 node nir/ferramentas/testar-importacao.mjs  # testa as regras de importação, rotina e SLA
+node nir/checklist/ferramentas/gerar-checklist.mjs   # app do checklist: telas, pt-BR, catálogo do script e do doc 03
+node nir/checklist/ferramentas/testar-checklist.mjs  # app do checklist: regras e consistência
 ```
 
-O teste também confere se os sinônimos de colunas do protótipo (`prototipo/logica.js`)
-são os mesmos do app (`App.Formulas.fx`).
+O `testar-importacao.mjs` também confere se os sinônimos de colunas do protótipo
+(`prototipo/logica.js`) são os mesmos do app (`App.Formulas.fx`).
+
+O app do checklist reaproveita os blocos de `ferramentas/pa/base.mjs`. Depois de
+mexer nesse arquivo, regere e teste também o checklist.

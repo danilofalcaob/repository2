@@ -279,6 +279,23 @@ teste("o script do SharePoint cadastra exatamente o catálogo padrão", () => {
   const lista = JSON.parse(bloco);
   assert.deepEqual(lista, CK.TAREFAS_PADRAO.map(({ Ativo, ...t }) => t));
 });
+
+teste("a documentação do catálogo (docs/03) está em dia com o catálogo padrão", () => {
+  const md = readFileSync(join(RAIZ, "docs", "03-tarefas-padrao.md"), "utf8");
+  const ini = md.indexOf("<!-- >>> CATALOGO (gerado) -->");
+  const fim = md.indexOf("<!-- <<< CATALOGO (gerado) -->");
+  assert.ok(ini > 0 && fim > ini, "marcadores do catálogo não encontrados (rode ferramentas/gerar-checklist.mjs)");
+  const linhas = md.slice(ini, fim).split("\n").filter((l) => /^\| .*`[A-Z0-9_]+` \|$/.test(l));
+  const codigos = linhas.map((l) => l.match(/`([A-Z0-9_]+)` \|$/)[1]);
+  const ativas = CK.TAREFAS_PADRAO.filter((t) => t.Ativo !== false);
+  assert.deepEqual([...codigos].sort(), ativas.map((t) => t.Codigo).sort(), "rode ferramentas/gerar-checklist.mjs");
+  for (const t of ativas) {
+    const l = linhas[codigos.indexOf(t.Codigo)];
+    assert.ok(l.includes("| " + t.Title.replace(/\|/g, "\\|") + " |"), t.Codigo + ": nome desatualizado");
+    assert.ok(l.startsWith("| " + (t.Horario || "durante o plantão") + " |"), t.Codigo + ": horário desatualizado");
+  }
+  assert.ok(md.includes(`**${ativas.length} tarefas**`), "quantidade de tarefas desatualizada");
+});
 teste("App.Formulas tem os mesmos parâmetros, categorias, dias e verificações", () => {
   const fx = readFileSync(join(RAIZ, "powerapps", "App.Formulas.fx"), "utf8");
   const num = (nome) => +fx.match(new RegExp("^" + nome + "\\s*=\\s*(\\d+);", "m"))[1];

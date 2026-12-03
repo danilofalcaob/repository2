@@ -49,6 +49,13 @@ telas) ou se precisa de um ajuste no código, que eu faço.
 | K3/K4 | Registro e observações | Registrar + "Recebi" + histórico com cópia; observações por seção e gerais | — |
 | K5 | Horizonte da passagem | 24 h | `App.Formulas` → `gHorizontePassagemH` |
 | L2 | Ordem do menu | As 7 originais e as 3 novas no fim | `App.Formulas` → `tblMenu` (a ordem da tabela é a do menu) |
+| CK1 | Catálogo do checklist | 35 tarefas montadas a partir dos POPs e das guias ([catálogo](../checklist/docs/03-tarefas-padrao.md)) | App Checklist, tela **Tarefas da rotina** (gestor) |
+| CK2 | Tolerância e "fazer agora" | 30 min (60 a 120 nas tarefas longas); "fazer agora" a partir de 1 h antes | Tela Tarefas (por tarefa); `App.Formulas` do checklist → `gToleranciaPadraoCK`, `gJanelaAgoraCK` |
+| CK3 | Quem não está cadastrado (checklist) | Só consulta (Visualização) | `App.Formulas` do checklist → `gPerfilPadraoCK` |
+| CK4 | Meta de adesão do checklist | Verde a partir de 90%, vermelho abaixo de 70% | `App.Formulas` do checklist → `gMetaAdesaoCK`, `gAlertaAdesaoCK` |
+| CK5 | Quem edita o catálogo e reabre plantão | Perfil NIR com `GestorChecklist` = Sim | Lista `PerfisUsuarios` |
+| CK6 | Turnos do checklist | Os mesmos da passagem (K1): 07h–19h e 19h–07h | `gHoraInicioDia` e `gHoraInicioNoturno`, com o mesmo valor nos dois apps |
+| CK7 | Plantão não encerrado | O plantão seguinte encerra pelo anterior; só o gestor reabre um encerrado | Ajuste no código |
 
 **Ainda não implementado** (precisa de definição):
 - **C7**: cadastro manual, na Gestão de Vagas, de paciente que ainda não apareceu no
@@ -192,6 +199,23 @@ As listas abaixo continuam valendo como checklist do que confirmar.
 | L1 | [ ] **Ordem das fases** com as novas guias (proposta em [06-roadmap-fases.md](06-roadmap-fases.md#ordem-sugerida-a-decidir)) | Planejamento |
 | L2 | [ ] **Ordem das guias no menu** (hoje as novas aparecem no fim, como "em breve") | Planejamento |
 | L3 | [ ] Confirmar os **novos cards na Principal**: recepções previstas hoje/amanhã e cateterismos do dia por tipo | Planejamento |
+
+## M. Checklist de rotina
+
+App irmão **NIR – Checklist de Rotina** ([`checklist/`](../checklist/README.md)).
+
+| # | Pendência | Destrava |
+|---|---|---|
+| CK1 | [ ] Revisar o **catálogo de tarefas** com a coordenação, incluindo os pontos T1–T9 de [03-tarefas-padrao.md](../checklist/docs/03-tarefas-padrao.md#pontos-a-confirmar-) (CROSS, rondas de vagas, round da Permanência, metas, opcionais, funções que faltam) | Uso |
+| CK2 | [ ] **Tolerâncias**: 30 min serve para a maioria das tarefas? Quais precisam de mais? | Uso |
+| CK3 | [ ] Quem **não está cadastrado** pode consultar o checklist e os indicadores? | Uso |
+| CK4 | [ ] **Meta de adesão** (proposta: 90%) e faixa de alerta (70%) | Indicadores |
+| CK5 | [ ] Quem é **gestor do checklist** (edita o catálogo e reabre plantões) | Uso |
+| CK6 | [ ] Confirmar os **turnos** (mesma pendência K1 da Passagem) | Uso |
+| CK7 | [ ] Regra para **plantão não encerrado**: o seguinte encerra pelo anterior ou a coordenação encerra? | Uso |
+| CK8 | [ ] Versão **simples ou integrada** ao Command Center na implantação | Montagem |
+| CK9 | [ ] Ligar os **lembretes no Teams** (FC1 tarefas atrasadas, FC2 plantão não encerrado)? Em qual canal? | Opcional |
+| CK10 | [ ] Os **indicadores por pessoa** (quem marcou cada tarefa) serão usados pela coordenação? Definir como, para orientar e não expor | Indicadores |
 
 ## H. Ajustes técnicos (comigo, depois dos testes)
 
