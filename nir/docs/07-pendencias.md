@@ -8,7 +8,7 @@ Lista única do que falta resolver ou confirmar. Marque cada item ao concluir. A
 
 ## Padrões assumidos no app (revise e me diga o que mudar)
 
-As 10 guias estão implementadas. Onde a definição ainda não existia, usei o padrão
+As 11 guias estão implementadas. Onde a definição ainda não existia, usei o padrão
 abaixo. A coluna **Onde mudar** diz se a mudança é só de configuração (sem mexer nas
 telas) ou se precisa de um ajuste no código, que eu faço.
 

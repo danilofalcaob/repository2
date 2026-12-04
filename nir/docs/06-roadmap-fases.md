@@ -1,6 +1,6 @@
 # 06 · Desenho das guias e próximos passos
 
-**Situação em 25/11/2026: as 10 guias estão implementadas** (telas em
+**Situação em 04/12/2026: as 11 guias estão implementadas** (telas em
 `powerapps/telas/`, listas no script de provisionamento, protótipo atualizado).
 Este documento guarda o desenho de cada uma, que serve de referência para ajustes.
 

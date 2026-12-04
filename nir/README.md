@@ -13,7 +13,7 @@ da TI e sem custo extra de licença:
 | Peça | Ferramenta Microsoft | Papel |
 |---|---|---|
 | Dados e histórico | **Listas do SharePoint** (site "NIR – Command Center") | Guardam pacientes, solicitações de vaga, rotina, movimentações e indicadores |
-| Telas | **Power Apps** (aplicativo de tela, *Canvas app*) | As 10 guias do NIR (lista completa abaixo) |
+| Telas | **Power Apps** (aplicativo de tela, *Canvas app*) | As 11 guias do NIR (lista completa abaixo) |
 | Automação | **Power Automate** (só conectores *standard*) | Lembretes da rotina, alerta de SLA no Teams, fechamento diário dos indicadores |
 | Login | Conta Microsoft institucional | Automático: quem abre o app já está identificado |
 

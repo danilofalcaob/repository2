@@ -16,7 +16,7 @@ Os dois precisam estar coerentes.
 
 | Perfil | Quem | O que vê no app |
 |---|---|---|
-| `NIR` | Equipe do NIR | As 10 guias e todos os botões (inclusive Passagem de Plantão) |
+| `NIR` | Equipe do NIR | As 11 guias e todos os botões (inclusive Passagem de Plantão) |
 | `SOLICITANTE` | Médicos assistentes e enfermeiros dos setores | **Só a Gestão de Vagas**: lista de pacientes, solicitar vaga, mudar a condição de transporte e cancelar **os próprios** pedidos |
 | `PERMANENCIA` | Enfermeiros supervisores e seniores, Serviço Social, coordenadores médicos, fisioterapeutas supervisores | Gestão da Permanência e Previsões de Alta (registra previsões, flags e tópicos do Kanban) |
 | `GERENCIA_MEDICA` | Gerente Médica da instituição (e quem a substitui) | **Radiointervenção**: aceita (com data), recusa ou pede informação. Nas demais guias, vê o mesmo que a Visualização |
