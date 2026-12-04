@@ -398,7 +398,8 @@ export function lateral(sfx, codigoAtual) {
                   "AMBULANCIAS", Navigate(scrAmbulancias, ScreenTransition.None),
                   "CATETERISMOS", Navigate(scrCateterismos, ScreenTransition.None),
                   "PASSAGEM", Navigate(scrPassagem, ScreenTransition.None),
-                  "RECEPCAO", Navigate(scrRecepcao, ScreenTransition.None)
+                  "RECEPCAO", Navigate(scrRecepcao, ScreenTransition.None),
+                  "RADIO", Navigate(scrRadio, ScreenTransition.None)
               )
           )`,
           0,

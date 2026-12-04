@@ -556,6 +556,112 @@
     ppObs: (t) => { obsPP[t.dataset.v] = t.value; return false; },
   };
 
+
+  // ============================================================ RADIOINTERVENÇÃO
+  const ST_RD = { SOLICITADA: "Aguardando avaliação", PENDENTE_INFO: "Pendente de informação", ACEITA: "Aceita e agendada", RECUSADA: "Recusada", REALIZADA: "Realizada", CANCELADA: "Cancelada" };
+  const PRAZO_RD_H = 48;
+  const podeValidarRD = () => perfil === "GERENCIA_MEDICA";
+  const podeEditarRD = () => perfil === "GERENCIA_MEDICA" || perfil === "NIR";
+  let abaRD = "AVALIACAO", formRD = false, importRD = null;
+  const semearBase = window.semearExtras;
+  window.semearExtras = function () {
+    semearBase();
+    const r = prng(99);
+    const ui = estado.internacoes.filter((i) => i.Status === "INTERNADO" && SETOR[i.SetorCodigo].grupo === "UI");
+    const procs = ["Drenagem percutânea", "Biópsia percutânea guiada", "Nefrostomia", "Gastrostomia percutânea", "Embolização", "Acesso venoso central / PICC"];
+    const med = [["Dr. A. Ramos", "123456"], ["Dra. B. Lima", "234567"], ["Dr. C. Souza", "345678"]];
+    const novo = (k, horasAtras, st, extra = {}) => { const p = ui[k * 5]; const [m, crm] = med[k % 3]; return { ID: novoId(), FormsId: String(100 + k), Origem: "FORMS", Title: p.Paciente, NrAtendimento: p.NrAtendimento, Idade: (40 + k * 3) + "a", Localizacao: "", Procedimento: procs[k % procs.length], Prioridade: k % 3 === 0 ? "URGENTE" : "ELETIVA", Indicacao: ["Coleção abdominal pós-operatória", "Nódulo pulmonar a esclarecer", "Hidronefrose obstrutiva", "Disfagia com necessidade de via alimentar", "Sangramento ativo em investigação", "Antibioticoterapia prolongada"][k % 6], InfoClinicas: k % 2 ? "Em uso de enoxaparina profilática." : "Sem alergias conhecidas.", MedicoSolicitante: m, CRM: crm, SolicitanteEmail: m.toLowerCase().replace(/[^a-z]/g, "") + "@hospital.exemplo", SolicitadoEm: new Date(Date.now() - horasAtras * 36e5), Status: st, Historico: "", ...extra }; };
+    const amanha = (h) => { const d = hoje0(); d.setDate(d.getDate() + 1); d.setHours(h); return d; };
+    const hojeH = (h) => { const d = hoje0(); d.setHours(h); return d; };
+    estado.radio = [
+      novo(0, 6, "SOLICITADA"), novo(1, 30, "SOLICITADA"), novo(2, 60, "SOLICITADA"), novo(3, 20, "PENDENTE_INFO", { MotivoDecisao: "Enviar coagulograma atualizado." }),
+      novo(4, 50, "ACEITA", { DataAgendada: hojeH(14), DecididoEm: new Date(Date.now() - 30 * 36e5), DecididoPor: "Gerente Médica (exemplo)" }),
+      novo(5, 70, "ACEITA", { DataAgendada: amanha(9), DecididoEm: new Date(Date.now() - 40 * 36e5), DecididoPor: "Gerente Médica (exemplo)" }),
+      novo(6, 200, "REALIZADA", { DataAgendada: new Date(Date.now() - 100 * 36e5), DecididoEm: new Date(Date.now() - 180 * 36e5), DecididoPor: "Gerente Médica (exemplo)", RealizadoEm: new Date(Date.now() - 100 * 36e5) }),
+      novo(7, 150, "RECUSADA", { DecididoEm: new Date(Date.now() - 120 * 36e5), DecididoPor: "Gerente Médica (exemplo)", MotivoDecisao: "Procedimento não disponível no serviço; encaminhar via CROSS." }),
+    ];
+    estado.radio.forEach((x) => { x.Historico = `${dataHoraBR(x.SolicitadoEm)} · pedido recebido pelo Forms (ID ${x.FormsId})\n` + (x.DecididoEm ? `${dataHoraBR(x.DecididoEm)} · ${x.DecididoPor} · ${x.Status === "RECUSADA" ? "recusado: " + x.MotivoDecisao : "aceito para " + dataHoraBR(x.DataAgendada)}\n` : ""); });
+  };
+  const histRD = (x, acao) => { x.Historico = (x.Historico || "") + `${dataHoraBR(new Date())} · ${eu()} · ${acao}\n`; };
+  const horasRD = (x) => Math.floor((Date.now() - x.SolicitadoEm) / 36e5);
+  function telaRadio() {
+    const rs = estado.radio;
+    const aval = rs.filter((x) => x.Status === "SOLICITADA"), pend = rs.filter((x) => x.Status === "PENDENTE_INFO"), ag = rs.filter((x) => x.Status === "ACEITA");
+    const dec = rs.filter((x) => x.DecididoEm && Date.now() - x.DecididoEm < 30 * 864e5 && x.Status !== "PENDENTE_INFO");
+    const fora = aval.filter((x) => horasRD(x) > PRAZO_RD_H).length;
+    const tDec = dec.length ? Math.round(dec.reduce((a, x) => a + (x.DecididoEm - x.SolicitadoEm) / 36e5, 0) / dec.length) : null;
+    const filtros = { AVALIACAO: (x) => x.Status === "SOLICITADA", PENDENTE: (x) => x.Status === "PENDENTE_INFO", AGENDADAS: (x) => x.Status === "ACEITA", ENCERRADAS: (x) => ["RECUSADA", "REALIZADA", "CANCELADA"].includes(x.Status), TODAS: (x) => ["SOLICITADA", "PENDENTE_INFO", "ACEITA"].includes(x.Status) };
+    const lista = rs.filter(filtros[abaRD]).sort((a, b) => (abaRD === "AGENDADAS" ? a.DataAgendada - b.DataAgendada : abaRD === "ENCERRADAS" ? b.SolicitadoEm - a.SolicitadoEm : a.SolicitadoEm - b.SolicitadoEm));
+    const emDecisao = (x) => x.Status === "SOLICITADA" || x.Status === "PENDENTE_INFO";
+    return `${topo("Radiointervenção", podeEditarRD() ? '<button class="btn" data-x="rdNovo">+ Novo pedido</button><button class="btn sec" data-x="rdImport">Importar planilha do Forms</button>' : "")}
+    <div class="kpis">${kpi("Aguardando avaliação", aval.length, aval.length ? `mais antigo há ${Math.max(...aval.map(horasRD))} h · ${fora} fora do prazo de ${PRAZO_RD_H} h` : "nenhum pedido", fora ? "crit" : aval.length ? "warn" : "good")}${kpi("Pendentes de informação", pend.length, "aguardando o solicitante")}${kpi("Agendadas", ag.length, `hoje: ${ag.filter((x) => difDias(x.DataAgendada) === 0).length}`)}${kpi("Tempo até a decisão (30 d)", tDec == null ? "–" : tDec + " h", dec.length + " pedidos decididos")}${kpi("Recusadas (30 d)", dec.length ? Math.round((dec.filter((x) => x.Status === "RECUSADA").length / dec.length) * 100) + "%" : "–", "das decisões")}</div>
+    ${perfil === "NIR" ? '<div class="aviso-proto" style="background:var(--accent-soft);border-color:var(--accent)">Quem aceita ou recusa é a Gerência Médica. Troque o perfil simulado para "Gerência Médica" para ver os botões de decisão.</div>' : ""}
+    ${formRD ? formRadio() : ""}${importRD ? blocoImportRadio() : ""}
+    <div class="abas">${[["AVALIACAO", "Aguardando avaliação"], ["PENDENTE", "Pendente de informação"], ["AGENDADAS", "Agendadas"], ["ENCERRADAS", "Encerradas (30 d)"], ["TODAS", "Todas em aberto"]].map(([c, t]) => `<button class="aba" data-x="rdAba" data-v="${c}" aria-selected="${abaRD === c}">${t}</button>`).join("")}</div>
+    <div class="cards-vaga">${lista.map((x) => { const i = estado.internacoes.find((y) => y.NrAtendimento === x.NrAtendimento && y.Status === "INTERNADO"); const h0 = horasRD(x); const nv = x.Status === "ACEITA" ? "info" : emDecisao(x) && (h0 > PRAZO_RD_H || x.Prioridade === "URGENTE") ? "crit" : emDecisao(x) ? "warn" : x.Status === "REALIZADA" ? "good" : "mute"; return `<article class="vaga-card"><span class="faixa bg-${nv}"></span><div class="corpo">
+      <div class="l1"><div style="min-width:0"><div class="nome">${h(x.Title)}, ${h(x.Idade)} <span class="suave">${x.NrAtendimento ? "· atend. " + x.NrAtendimento : ""}</span></div>
+      <div class="rota" style="font-weight:600;color:${x.Prioridade === "URGENTE" ? "var(--crit)" : "var(--accent)"}">${h(x.Procedimento)} · ${x.Prioridade === "URGENTE" ? "Urgente" : "Eletiva"}</div>
+      <div class="por">${i ? `Internado em ${sigla(i.SetorCodigo)} leito ${h(i.Leito)}` : h(x.Localizacao || "Localização não informada")} · solicitado por ${h(x.MedicoSolicitante)} (CRM ${h(x.CRM)}) em ${dataHoraBR(x.SolicitadoEm)} · via ${x.Origem === "FORMS" ? "Forms" : x.Origem === "PLANILHA" ? "planilha" : "app"}</div>
+      <div class="por" style="color:var(--ink)">Indicação: ${h(x.Indicacao)}</div></div>
+      <div class="crono" style="font-size:13px">${ST_RD[x.Status]}<small>${x.Status === "ACEITA" ? dataHoraBR(x.DataAgendada) : emDecisao(x) ? `há ${h0} h${h0 > PRAZO_RD_H ? " · <span class='c-crit'>fora do prazo</span>" : ""}` : x.DecididoEm ? dataHoraBR(x.DecididoEm) : ""}${x.MotivoDecisao ? "<br>" + h(x.MotivoDecisao) : ""}</small></div></div>
+      <div class="ops">${podeValidarRD() && emDecisao(x) ? `<input type="date" id="rdd${x.ID}" value="${isoDia(new Date(Date.now() + 864e5))}" aria-label="Data do procedimento"><input type="time" id="rdh${x.ID}" value="08:00" aria-label="Hora"><button class="btn ok peq" data-x="rdAceitar" data-id="${x.ID}">Aceitar e agendar</button><input id="rdm${x.ID}" placeholder="Observação / motivo / informação que falta" style="width:260px" aria-label="Observação">${x.Status === "SOLICITADA" ? `<button class="btn sec peq" data-x="rdPendente" data-id="${x.ID}">Pedir informação</button>` : ""}<button class="btn perigo peq" data-x="rdRecusar" data-id="${x.ID}">Recusar</button>` : ""}
+      ${podeEditarRD() && x.Status === "ACEITA" ? `<button class="btn ok peq" data-x="rdRealizada" data-id="${x.ID}">Realizada</button><input type="date" id="rdr${x.ID}" value="${isoDia(x.DataAgendada)}" aria-label="Nova data"><button class="btn sec peq" data-x="rdRemarcar" data-id="${x.ID}">Remarcar</button><button class="btn perigo peq" data-x="rdCancelar" data-id="${x.ID}">Cancelar</button>` : ""}
+      <button class="btn sec peq" data-x="rdVer" data-id="${x.ID}">Ver pedido</button></div></div></article>`; }).join("") || '<div class="vazio">Nenhum pedido nesta aba.</div>'}</div>`;
+  }
+  function formRadio() {
+    return `<div class="cartao nova"><h2>Novo pedido de radiointervenção <small>pedidos feitos pelo Forms entram sozinhos (fluxo F5)</small></h2><div class="campos">
+      <div class="campo"><label for="xrdAt">Nº de atendimento (se internado)</label><input id="xrdAt"></div><div class="campo"><label for="xrdPac">Paciente</label><input id="xrdPac" placeholder="vazio = nome do internado"></div>
+      <div class="campo"><label for="xrdProc">Procedimento</label><input id="xrdProc" list="xrdProcs"><datalist id="xrdProcs">${["Biópsia percutânea guiada", "Drenagem percutânea", "Nefrostomia", "Gastrostomia percutânea", "Embolização", "Acesso venoso central / PICC"].map((v) => `<option value="${v}">`).join("")}</datalist></div>
+      <div class="campo"><label for="xrdPrio">Prioridade</label><select id="xrdPrio"><option value="ELETIVA">Eletiva</option><option value="URGENTE">Urgente</option></select></div>
+      <div class="campo"><label for="xrdMed">Médico solicitante</label><input id="xrdMed"></div><div class="campo"><label for="xrdCrm">CRM</label><input id="xrdCrm"></div>
+      <div class="campo" style="grid-column:1/-1"><label for="xrdInd">Indicação clínica</label><textarea id="xrdInd" rows="2"></textarea></div></div>
+      <div class="linha-acoes"><button class="btn" data-x="rdSalvar">Incluir pedido</button><button class="btn sec" data-x="rdFechar">Fechar</button></div></div>`;
+  }
+  function exemploPlanilhaForms() {
+    const ui = estado.internacoes.filter((i) => i.Status === "INTERNADO" && i.SetorCodigo.startsWith("UI6"));
+    const d = (hrs) => dataHoraBR(new Date(Date.now() - hrs * 36e5)).replace(",", "");
+    const dt = (hrs) => { const x = new Date(Date.now() - hrs * 36e5); return `${dd(x.getDate())}/${dd(x.getMonth() + 1)}/${x.getFullYear()} ${dd(x.getHours())}:${dd(x.getMinutes())}`; };
+    return ["ID\tHora de início\tHora de conclusão\tEmail\tNome\tNome do paciente\tNúmero do atendimento\tProcedimento solicitado\tPrioridade\tIndicação clínica\tInformações clínicas",
+      ["100", dt(7), dt(6), "dr.a@hospital.exemplo", "Dr. A. Ramos", estado.radio[0].Title, estado.radio[0].NrAtendimento, estado.radio[0].Procedimento, "Urgente", estado.radio[0].Indicacao, ""].join("\t"),
+      ["120", dt(3), dt(3), "dra.b@hospital.exemplo", "Dra. B. Lima", ui[1].Paciente, ui[1].NrAtendimento, "Biópsia percutânea guiada", "Eletiva", "Massa hepática a esclarecer", "INR 1,1"].join("\t"),
+      ["121", dt(2), dt(2), "dr.c@hospital.exemplo", "Dr. C. Souza", ui[2].Paciente, ui[2].NrAtendimento, "Drenagem percutânea", "Urgência", "Empiema pleural", "Alergia a iodo"].join("\t"),
+      ["122", dt(1), "", "dr.c@hospital.exemplo", "Dr. C. Souza", "Paciente externo F1", "", "Nefrostomia", "", "", ""].join("\t")].join("\r\n");
+  }
+  function blocoImportRadio() {
+    const r = importRD.res;
+    return `<div class="cartao nova"><h2>Importar pedidos da planilha do Forms <small>respostas já importadas (mesmo ID do Forms) são ignoradas</small></h2>
+      <textarea id="xrdTxt" rows="6" placeholder="Cole aqui a planilha de respostas do Forms (Ctrl+V)">${h(importRD.texto)}</textarea>
+      <div class="linha-acoes"><button class="btn sec peq" data-x="rdExemplo">Gerar planilha de exemplo</button><button class="btn" data-x="rdPrevia">Pré-visualizar</button><button class="btn" data-x="rdIncluir" ${r && r.ok && r.itens.some((i) => !i.Problema) ? "" : "disabled"}>Incluir pedidos</button><button class="btn sec" data-x="rdFecharImp">Fechar</button></div>
+      ${r ? (r.ok ? `<div class="tabela-wrap" style="margin-top:10px"><table><thead><tr><th>Solicitado em</th><th>Paciente</th><th>Procedimento</th><th>Prioridade</th><th>Situação</th></tr></thead><tbody>${r.itens.map((i) => `<tr><td class="num">${i.SolicitadoEm ? dataHoraBR(i.SolicitadoEm) : "–"}</td><td>${h(i.Paciente)}</td><td>${h(i.Procedimento)}</td><td>${i.Prioridade === "URGENTE" ? "Urgente" : "Eletiva"}</td><td class="${i.Problema ? "c-crit" : "c-good"}">${i.Problema || "ok"}</td></tr>`).join("")}</tbody></table></div>` : `<div class="alerta crit">${h(r.erro)}</div>`) : ""}</div>`;
+  }
+  const rdItem = (t) => estado.radio.find((x) => x.ID === +t.dataset.id);
+  Object.assign(acoes, {
+    rdAba: (t) => (abaRD = t.dataset.v),
+    rdNovo: () => { formRD = true; importRD = null; },
+    rdFechar: () => (formRD = false),
+    rdImport: () => { importRD = { texto: "", res: null }; formRD = false; },
+    rdFecharImp: () => (importRD = null),
+    rdExemplo: () => { importRD.texto = exemploPlanilhaForms(); importRD.res = null; },
+    rdPrevia: () => { importRD.texto = q("#xrdTxt").value; importRD.res = NX.lerPlanilhaRadio(importRD.texto, estado.radio); },
+    rdIncluir: () => { const ok = importRD.res.itens.filter((i) => !i.Problema); ok.forEach((i) => estado.radio.push({ ID: novoId(), Origem: "PLANILHA", Status: "SOLICITADA", Title: i.Paciente, FormsId: i.FormsId, NrAtendimento: i.Atendimento, Idade: i.Idade, Localizacao: i.Localizacao, Procedimento: i.Procedimento, Prioridade: i.Prioridade, Indicacao: i.Indicacao, InfoClinicas: i.InfoClinicas, MedicoSolicitante: i.Medico, CRM: i.CRM, SolicitanteEmail: i.Email, SolicitadoEm: i.SolicitadoEm, Historico: `${dataHoraBR(new Date())} · ${eu()} · importado da planilha do Forms\n` })); importRD = null; abaRD = "AVALIACAO"; toast(ok.length + " pedido(s) incluídos."); },
+    rdSalvar: () => { const at = q("#xrdAt").value.trim(); const i = estado.internacoes.find((y) => y.NrAtendimento === at && y.Status === "INTERNADO"); const nome = q("#xrdPac").value.trim() || (i && i.Paciente); if (!nome) { toast("Informe o paciente (nome ou atendimento de um internado)."); return false; } if (!q("#xrdProc").value.trim()) { toast("Informe o procedimento solicitado."); return false; } estado.radio.push({ ID: novoId(), Origem: "MANUAL", Status: "SOLICITADA", Title: nome, NrAtendimento: at, Idade: "", Localizacao: "", Procedimento: q("#xrdProc").value.trim(), Prioridade: q("#xrdPrio").value, Indicacao: q("#xrdInd").value, InfoClinicas: "", MedicoSolicitante: q("#xrdMed").value, CRM: q("#xrdCrm").value, SolicitadoEm: new Date(), Historico: `${dataHoraBR(new Date())} · ${eu()} · pedido incluído no app\n` }); formRD = false; abaRD = "AVALIACAO"; toast("Pedido de radiointervenção incluído."); },
+    rdAceitar: (t) => { const x = rdItem(t); const v = q("#rdd" + x.ID).value; if (!v) { toast("Escolha a data do procedimento."); return false; } const quando = deInput(v, q("#rdh" + x.ID).value); const obs = q("#rdm" + x.ID).value; Object.assign(x, { Status: "ACEITA", DataAgendada: quando, DecididoEm: new Date(), DecididoPor: eu(), MotivoDecisao: obs }); histRD(x, "aceito para " + dataHoraBR(quando) + (obs ? ` (${obs})` : "")); toast(`${x.Title}: pedido aceito e agendado para ${dataHoraBR(quando)}.`); },
+    rdRecusar: (t) => { const x = rdItem(t); const m = q("#rdm" + x.ID).value.trim(); if (!m) { toast("Escreva o motivo da recusa."); return false; } Object.assign(x, { Status: "RECUSADA", DecididoEm: new Date(), DecididoPor: eu(), MotivoDecisao: m }); histRD(x, "recusado: " + m); toast(x.Title + ": pedido recusado."); },
+    rdPendente: (t) => { const x = rdItem(t); const m = q("#rdm" + x.ID).value.trim(); if (!m) { toast("Escreva qual informação falta."); return false; } Object.assign(x, { Status: "PENDENTE_INFO", MotivoDecisao: m }); histRD(x, "pediu informação: " + m); toast(x.Title + ": aguardando informação do solicitante."); },
+    rdRealizada: (t) => { const x = rdItem(t); x.Status = "REALIZADA"; x.RealizadoEm = new Date(); histRD(x, "procedimento realizado"); toast(x.Title + ": procedimento realizado."); },
+    rdRemarcar: (t) => { const x = rdItem(t); const v = q("#rdr" + x.ID).value; if (!v) return false; const antes = x.DataAgendada; x.DataAgendada = deInput(v, `${dd(antes.getHours())}:${dd(antes.getMinutes())}`); histRD(x, `remarcado de ${dataHoraBR(antes)} para ${dataHoraBR(x.DataAgendada)}`); toast(`${x.Title}: remarcado para ${dataHoraBR(x.DataAgendada)}.`); },
+    rdCancelar: (t) => { const x = rdItem(t); x.Status = "CANCELADA"; histRD(x, "procedimento cancelado"); toast(x.Title + ": procedimento cancelado."); },
+    rdVer: (t) => { const x = rdItem(t); abrir("Pedido · " + h(x.Title), `<pre style="white-space:pre-wrap;font:12.5px/1.5 var(--font-ui);max-height:60vh;overflow:auto">${h(`Paciente: ${x.Title}, ${x.Idade || ""}\nAtendimento: ${x.NrAtendimento || "–"}\nProcedimento: ${x.Procedimento} · ${x.Prioridade === "URGENTE" ? "Urgente" : "Eletiva"}\nSolicitante: ${x.MedicoSolicitante} · CRM ${x.CRM || "–"} · ${x.SolicitanteEmail || ""}\nSolicitado em: ${dataHoraBR(x.SolicitadoEm)} (origem: ${x.Origem}${x.FormsId ? ", ID do Forms " + x.FormsId : ""})\n\nINDICAÇÃO\n${x.Indicacao || ""}\n\nINFORMAÇÕES CLÍNICAS\n${x.InfoClinicas || ""}\n\nSITUAÇÃO: ${ST_RD[x.Status]}${x.DataAgendada ? " · agendado para " + dataHoraBR(x.DataAgendada) : ""}\n\nHISTÓRICO\n${x.Historico || ""}`)}</pre>`); return false; },
+  });
+  window.TELAS_EXTRAS.radio = telaRadio;
+  const cardsBase = window.cardsOutrasGuias;
+  window.cardsOutrasGuias = function () {
+    const aval = estado.radio.filter((x) => x.Status === "SOLICITADA");
+    const fora = aval.filter((x) => horasRD(x) > PRAZO_RD_H).length;
+    const hojeN = estado.radio.filter((x) => x.Status === "ACEITA" && difDias(x.DataAgendada) === 0).length;
+    return cardsBase() + `<button type="button" class="fase" style="text-align:left;cursor:pointer;background:var(--surface);border-style:solid" data-ir="radio"><div class="suave">Radiointervenção aguardando avaliação</div><div class="val ${fora ? "c-crit" : ""}">${aval.length}</div><div class="suave">${fora} fora do prazo · ${hojeN} agendada(s) hoje</div></button>`;
+  };
+
   // janela genérica
   function abrir(titulo, corpo) {
     let d = q("#dlgExtra");

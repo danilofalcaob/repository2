@@ -236,12 +236,13 @@ dialog::backdrop { background: rgba(5, 15, 25, .45); }
         <option value="NIR">NIR (equipe do NIR)</option>
         <option value="SOLICITANTE">Solicitante (médico/enfermeiro do setor)</option>
         <option value="PERMANENCIA">Permanência (equipe multiprofissional)</option>
+        <option value="GERENCIA_MEDICA">Gerência Médica</option>
         <option value="VISUALIZACAO">Visualização (diretoria)</option>
       </select>
     </div>
   </nav>
   <main id="main">
-    <div class="aviso-proto"><b>Protótipo com dados fictícios.</b> Mostra como ficam as 10 guias no Power Apps. Os números, nomes e atendimentos são inventados, e o que você fizer aqui não fica salvo.</div>
+    <div class="aviso-proto"><b>Protótipo com dados fictícios.</b> Mostra como ficam as 11 guias no Power Apps. Os números, nomes e atendimentos são inventados, e o que você fizer aqui não fica salvo.</div>
     <section id="view" aria-live="polite"></section>
   </main>
 </div>
@@ -274,9 +275,10 @@ const CONDICOES = { APTO: "Apto ao transporte", EM_DEFINICAO: "Em definição", 
 const COND_COR = { APTO: "good", EM_DEFINICAO: "warn", INAPTO: "crit" };
 const STATUS = { SOLICITADA: "Solicitada", EM_ANALISE: "Em análise", LEITO_CEDIDO: "Leito cedido", CONCLUIDA: "Transferência concluída", CANCELADA: "Cancelada" };
 const MENU = [
-  ["principal", "Principal", true, ["NIR", "VISUALIZACAO"]], ["rotina", "Rotina de Atualização", true, ["NIR"]], ["vagas", "Gestão de Vagas", true, ["NIR", "VISUALIZACAO", "SOLICITANTE"]],
-  ["metas", "Metas", true, ["NIR", "VISUALIZACAO"]], ["previsoes", "Previsões de Alta", true, ["NIR", "VISUALIZACAO", "PERMANENCIA"]], ["permanencia", "Gestão da Permanência", true, ["NIR", "PERMANENCIA", "VISUALIZACAO"]], ["ambulancias", "Ambulâncias", true, ["NIR", "VISUALIZACAO"]],
-  ["cateterismos", "Cateterismos", true, ["NIR", "VISUALIZACAO"]], ["passagem", "Passagem de Plantão", true, ["NIR"]], ["recepcao", "Previsão de Recepção", true, ["NIR", "VISUALIZACAO"]],
+  ["principal", "Principal", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]], ["rotina", "Rotina de Atualização", true, ["NIR"]], ["vagas", "Gestão de Vagas", true, ["NIR", "VISUALIZACAO", "SOLICITANTE", "GERENCIA_MEDICA"]],
+  ["metas", "Metas", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]], ["previsoes", "Previsões de Alta", true, ["NIR", "VISUALIZACAO", "PERMANENCIA", "GERENCIA_MEDICA"]], ["permanencia", "Gestão da Permanência", true, ["NIR", "PERMANENCIA", "VISUALIZACAO", "GERENCIA_MEDICA"]], ["ambulancias", "Ambulâncias", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]],
+  ["cateterismos", "Cateterismos", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]], ["passagem", "Passagem de Plantão", true, ["NIR"]], ["recepcao", "Previsão de Recepção", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]],
+  ["radio", "Radiointervenção", true, ["NIR", "GERENCIA_MEDICA", "VISUALIZACAO"]],
 ];
 
 // --------------------------------------------------------------- dados fictícios
@@ -374,14 +376,14 @@ const minDesde = (d, agora = new Date()) => (agora - d) / 60000;
 const nivel = (s, agora = new Date()) => s.Status === "LEITO_CEDIDO" ? "info" : { verde: "good", amarelo: "warn", vermelho: "crit" }[N.nivelSla(N.slaPct(s, agora))];
 const dias = (d) => d ? N.diasEntre(d, new Date()) : null;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => (t.hidden = true), 3800); }
-const NOME_USUARIO = { NIR: "Enf. NIR (você)", SOLICITANTE: "Dr. Solicitante (você)", PERMANENCIA: "A.S. Permanência (você)", VISUALIZACAO: "Diretoria (você)" };
+const NOME_USUARIO = { NIR: "Enf. NIR (você)", SOLICITANTE: "Dr. Solicitante (você)", PERMANENCIA: "A.S. Permanência (você)", GERENCIA_MEDICA: "Gerente Médica (você)", VISUALIZACAO: "Diretoria (você)" };
 const souAutor = (s) => s.SolicitadoPorNome === NOME_USUARIO.SOLICITANTE;
 
 // ------------------------------------------------------------------- navegação
 let view = "principal", filtroSetor = "TODOS", pacSel = null, abaVagas = "ABERTAS", histCalc = null, previa = null;
 function permitido(v) { const m = MENU.find((x) => x[0] === v); return m && m[2] && m[3].includes(perfil); }
 function irPara(v) {
-  if (!permitido(v)) v = perfil === "SOLICITANTE" ? "vagas" : perfil === "PERMANENCIA" ? "permanencia" : "principal";
+  if (!permitido(v)) v = perfil === "SOLICITANTE" ? "vagas" : perfil === "PERMANENCIA" ? "permanencia" : perfil === "GERENCIA_MEDICA" ? "radio" : "principal";
   view = v; if (location.hash.slice(1) !== v) history.replaceState(null, "", "#" + v);
   render();
 }

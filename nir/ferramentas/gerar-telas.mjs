@@ -20,6 +20,7 @@ import { telaCateterismos } from "./pa/tela-cateterismos.mjs";
 import { telaRecepcao } from "./pa/tela-recepcao.mjs";
 import { telaPassagem } from "./pa/tela-passagem.mjs";
 import { telaMetas } from "./pa/tela-metas.mjs";
+import { telaRadio } from "./pa/tela-radio.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SAIDA = join(AQUI, "..", "powerapps", "telas");
@@ -36,6 +37,7 @@ const TELAS = [
   ["8-PrevisaoRecepcao.pa.yaml", telaRecepcao],
   ["9-PassagemPlantao.pa.yaml", telaPassagem],
   ["10-Metas.pa.yaml", telaMetas],
+  ["11-Radiointervencao.pa.yaml", telaRadio],
 ];
 
 function gerar(pasta, ptbr) {

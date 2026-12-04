@@ -218,7 +218,9 @@ With(
         cAguard: CountRows(Filter(colCate, (Status = "AGENDADO" || Status = "REMARCADO") && (Tipo = "INTERNADO_ELETIVO" || Tipo = "INTERNADO_URGENCIA"))),
         t24: Filter(colTransp, Status <> "SAIU" && AgendadoPara <= DateAdd(Now(), 24, TimeUnit.Hours)),
         tRadar: CountRows(Filter(colTransp, Status = "SAIU")),
-        mComp: Text(Today(), "yyyy-mm")
+        mComp: Text(Today(), "yyyy-mm"),
+        rdAval: Filter(colRadio, Status = "SOLICITADA"),
+        rdHoje: CountRows(Filter(colRadio, Status = "ACEITA" && !IsBlank(DataAgendada) && DateDiff(Today(), DataAgendada, TimeUnit.Days) = 0))
     },
     With(
         {
@@ -234,6 +236,7 @@ With(
         ${CARD_OUTRA("Cateterismos hoje", "CountRows(cHoje)", `"amanhã: " & cAmanha & " · internados aguardando: " & cAguard`)} &
         ${CARD_OUTRA("Transportes nas próximas 24 h", "CountRows(t24)", `"no radar: " & tRadar & " · checklist incompleto: " & tInc`, `If(tInc > 0, "#B7791F", "#1A2330")`)} &
         ${CARD_OUTRA("Metas do mês", `If(mComDado = 0, "–", mOk & " / " & mComDado)`, `"atingidas entre as metas com dado no mês"`)} &
+        ${CARD_OUTRA("Radiointervenção aguardando avaliação", "CountRows(rdAval)", `CountRows(Filter(rdAval, DateDiff(SolicitadoEm, Now(), TimeUnit.Hours) > gPrazoAvaliacaoRadioH)) & " fora do prazo · " & rdHoje & " agendada(s) hoje"`, `If(CountRows(Filter(rdAval, DateDiff(SolicitadoEm, Now(), TimeUnit.Hours) > gPrazoAvaliacaoRadioH)) > 0, "#C62828", "#1A2330")`)} &
         "</div>"
     )
 )`;
@@ -246,6 +249,7 @@ const ATUALIZA_P = ATUALIZA.P.replace(
     ClearCollect(colRecep, Filter(Recepcoes, Status = "PREVISTO" || Status = "CHEGOU"));
     ClearCollect(colCate, Filter(Cateterismos, DataHoraExame >= DateAdd(Today(), -30, TimeUnit.Days)));
     ClearCollect(colTransp, Filter(Transportes, Status = "AGENDADO" || Status = "SOLICITADA" || Status = "CONFIRMADA" || Status = "NO_LOCAL" || Status = "SAIU"));
+    ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
     ${CARREGA_METAS.trim()}
 );
 Set(varUltimaAtualizacao, Now())`

@@ -1,7 +1,7 @@
 /*
  * NIR · Command Center — criação das listas do SharePoint
  * ------------------------------------------------------------------
- * O que faz: cria (ou completa) as 18 listas do projeto com todas as colunas
+ * O que faz: cria (ou completa) as 19 listas do projeto com todas as colunas
  * e índices, cadastra os 14 setores e coloca você como perfil "NIR".
  *
  * Como usar (detalhes em nir/docs/01-modelo-de-dados.md):
@@ -357,6 +357,36 @@
         ["ObsTransporte", "Note"],
         ["ObsGerais", "Note"],
         ["Snapshot", "Note"],
+      ],
+    },
+    {
+      titulo: "Radiointervencoes",
+      descricao: "NIR · Pedidos de radiointervenção (vindos do Forms, da planilha ou do app), validados pela Gerência Médica.",
+      versionamento: true,
+      campos: [
+        ["FormsId", "Text", { idx: true }],
+        ["Origem", "Text"],
+        ["NrAtendimento", "Text", { idx: true }],
+        ["Prontuario", "Text"],
+        ["Idade", "Text"],
+        ["Localizacao", "Text"],
+        ["Procedimento", "Text"],
+        ["Prioridade", "Text", { idx: true }],
+        ["Indicacao", "Note"],
+        ["InfoClinicas", "Note"],
+        ["MedicoSolicitante", "Text"],
+        ["CRM", "Text"],
+        ["SolicitanteEmail", "Text"],
+        ["SolicitadoEm", "DateTime", { idx: true }],
+        ["Status", "Text", { idx: true }],
+        ["DataAgendada", "DateTime", { idx: true }],
+        ["DecididoEm", "DateTime", { idx: true }],
+        ["DecididoPor", "Text"],
+        ["MotivoDecisao", "Note"],
+        ["RealizadoEm", "DateTime"],
+        ["Historico", "Note"],
+        ["NotificadoStatus", "Text"],
+        ["AtualizadoPorNome", "Text"],
       ],
     },
     {

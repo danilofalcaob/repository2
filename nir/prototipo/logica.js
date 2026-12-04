@@ -48,9 +48,10 @@
 
   // ---------------------------------------------------------------- datas
   function parseDataBR(txt) {
-    const m = String(txt || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    const m = String(txt || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
     if (!m) return null;
-    const d = new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
+    const ano = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+    const d = new Date(ano, +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0));
     return isNaN(d) ? null : d;
   }
   const doisDig = (n) => String(n).padStart(2, "0");
@@ -384,7 +385,46 @@
     const v = valores.find((x) => x.Codigo === meta.Codigo && x.Competencia === comp);
     return v ? v.Realizado : null;
   }
+  // ------------------------------------------- radiointervenção (planilha do Forms)
+  // Mesmos sinônimos de tblMapaRadio (App.Formulas)
+  const MAPA_RADIO = {
+    FormsId: ["id"],
+    SolicitadoEm: ["hora de conclusão", "hora de conclusao", "completion time", "data da solicitação", "data da solicitacao"],
+    Email: ["email", "e-mail"],
+    Medico: ["nome", "name", "médico solicitante", "medico solicitante", "nome do médico", "solicitante"],
+    CRM: ["crm", "crm do solicitante"],
+    Paciente: ["paciente", "nome do paciente", "nome completo do paciente"],
+    Atendimento: ["atendimento", "nº atendimento", "nr atendimento", "número do atendimento", "numero do atendimento"],
+    Prontuario: ["prontuário", "prontuario"],
+    Idade: ["idade"],
+    Localizacao: ["setor", "setor/leito", "leito", "localização", "localizacao"],
+    Procedimento: ["procedimento", "procedimento solicitado", "tipo de procedimento"],
+    Indicacao: ["indicação", "indicacao", "indicação clínica", "indicacao clinica", "justificativa"],
+    Prioridade: ["prioridade", "urgência", "urgencia", "caráter"],
+    InfoClinicas: ["informações clínicas", "informacoes clinicas", "observações", "observacoes"],
+  };
+  /** Lê a planilha de respostas do Forms. existentes = [{FormsId, Title, SolicitadoEm}] */
+  function lerPlanilhaRadio(texto, existentes = []) {
+    const linhas = tabelaColada(texto, MAPA_RADIO, "Paciente");
+    if (!linhas) return { ok: false, erro: "Não encontrei o cabeçalho da planilha (coluna do paciente)." };
+    const minuto = (d) => (d ? chaveDia(d) + " " + doisDig(d.getHours()) + ":" + doisDig(d.getMinutes()) : "");
+    const itens = linhas.map((r) => {
+      const quando = parseDataBR(r.SolicitadoEm);
+      const prio = r.Prioridade.toLowerCase();
+      const dup = r.FormsId
+        ? existentes.some((e) => e.FormsId && e.FormsId === r.FormsId)
+        : quando && existentes.some((e) => e.Title.toLowerCase() === r.Paciente.toLowerCase() && minuto(e.SolicitadoEm) === minuto(quando));
+      return {
+        FormsId: r.FormsId, Paciente: r.Paciente, SolicitadoEm: quando, Medico: r.Medico, Email: r.Email.toLowerCase(), CRM: r.CRM,
+        Atendimento: r.Atendimento.replace(/\./g, ""), Idade: r.Idade, Localizacao: r.Localizacao, Procedimento: r.Procedimento,
+        Indicacao: r.Indicacao, InfoClinicas: r.InfoClinicas, Prioridade: prio.includes("urg") || prio.includes("emerg") ? "URGENTE" : "ELETIVA",
+        Problema: !r.Paciente ? "sem paciente" : !quando ? "data da solicitação inválida" : dup ? (r.FormsId ? "já importado (mesmo ID do Forms)" : "já importado") : "",
+      };
+    });
+    return { ok: true, itens };
+  }
+
   const atingiu = (v, alvo, sentido) => (v == null || alvo == null ? null : sentido === "MAIOR" ? v >= alvo : v <= alvo);
 
-  return { PARAM, JANELAS, MAPA_COLUNAS, MAPA_METAS, MAPA_CATE, OBRIGATORIOS, parseDataBR, chaveDia, diasEntre, janelaDe, lerCenso, classificar, aplicarImportacao, statusRotina, slaPct, nivelSla, crono, minutosTexto, competencia, lerMetas, tipoCate, lerAgendaCate, valorMeta, atingiu };
+  return { PARAM, JANELAS, MAPA_COLUNAS, MAPA_METAS, MAPA_CATE, OBRIGATORIOS, parseDataBR, chaveDia, diasEntre, janelaDe, lerCenso, classificar, aplicarImportacao, statusRotina, slaPct, nivelSla, crono, minutosTexto, competencia, lerMetas, tipoCate, lerAgendaCate, valorMeta, atingiu, MAPA_RADIO, lerPlanilhaRadio };
 });

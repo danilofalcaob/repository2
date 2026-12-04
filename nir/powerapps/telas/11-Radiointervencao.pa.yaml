@@ -1,0 +1,1870 @@
+Screens:
+  scrRadio:
+    Properties:
+      Fill: =corFundo
+      OnVisible: |-
+        =If(IsBlank(varAbaRadio), Set(varAbaRadio, If(gPodeValidarRadio, "AVALIACAO", "AGENDADAS"))); Set(varFormRadio, false); Set(varImportRadio, false); Set(varRadioVer, Blank());
+        Select(btnAtualizarRD)
+    Children:
+      - recLateralRD:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =200
+            Height: =Parent.Height
+            Fill: =corPrimariaEscura
+            BorderColor: =corBorda
+            BorderThickness: =0
+            Visible: =!varModoTV
+      - lblMarcaRD:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="NIR · Command Center"
+            X: =16
+            Y: =14
+            Width: =176
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =14
+            Color: =Color.White
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varModoTV
+      - lblHospitalRD:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gNomeHospital
+            X: =16
+            Y: =42
+            Width: =176
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =RGBA(255, 255, 255, 0.75)
+            Visible: =!varModoTV
+      - galMenuRD:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =tblMenuUsuario
+            X: =8
+            Y: =80
+            Width: =184
+            Height: =Parent.Height - 170
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Visible: =!varModoTV
+          Children:
+            - btnMenuItemRD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    =ThisItem.Rotulo & If(ThisItem.Disponivel, "", "  ·  em breve")
+                  OnSelect: |-
+                    =If(
+                        !ThisItem.Disponivel,
+                        Notify(ThisItem.Rotulo & " chega nas próximas fases do projeto.", NotificationType.Information),
+                        Switch(
+                            ThisItem.Codigo,
+                            "PRINCIPAL", Navigate(scrPrincipal, ScreenTransition.None),
+                            "ROTINA", Navigate(scrRotina, ScreenTransition.None),
+                            "VAGAS", Navigate(scrVagas, ScreenTransition.None),
+                            "METAS", Navigate(scrMetas, ScreenTransition.None),
+                            "PREVISOES", Navigate(scrPrevisoes, ScreenTransition.None),
+                            "PERMANENCIA", Navigate(scrPermanencia, ScreenTransition.None),
+                            "AMBULANCIAS", Navigate(scrAmbulancias, ScreenTransition.None),
+                            "CATETERISMOS", Navigate(scrCateterismos, ScreenTransition.None),
+                            "PASSAGEM", Navigate(scrPassagem, ScreenTransition.None),
+                            "RECEPCAO", Navigate(scrRecepcao, ScreenTransition.None),
+                            "RADIO", Navigate(scrRadio, ScreenTransition.None)
+                        )
+                    )
+                  X: =0
+                  Y: =2
+                  Width: =Parent.TemplateWidth
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(ThisItem.Codigo = "RADIO", corPrimaria, Color.Transparent)
+                  Color: =If(ThisItem.Disponivel, Color.White, RGBA(255, 255, 255, 0.55))
+                  HoverFill: =RGBA(255, 255, 255, 0.12)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Align: =Align.Left
+                  PaddingLeft: =12
+                  HoverColor: =Color.White
+      - lblUsuarioRD:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gUsuarioNome & Char(10) & "Perfil: " & gPerfil
+            X: =16
+            Y: =Parent.Height - 72
+            Width: =176
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: =RGBA(255, 255, 255, 0.85)
+            Visible: =!varModoTV
+            VerticalAlign: =VerticalAlign.Bottom
+      - conRD:
+          Control: GroupContainer@1.3.0
+          Variant: ManualLayout
+          Properties:
+            X: =If(varModoTV, 0, 200)
+            Y: =0
+            Width: =Parent.Width - Self.X
+            Height: =Parent.Height
+            Fill: =corFundo
+          Children:
+            - lblTituloRD:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Radiointervenção"
+                  X: =20
+                  Y: =10
+                  Width: =560
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =18
+                  Color: =corTexto
+                  FontWeight: =FontWeight.Semibold
+            - lblRelogioRD:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =Text(varRelogio, "dddd, dd/mm/yyyy · hh:mm:ss") & "   ·   atualizado às " & Text(varUltimaAtualizacao, "hh:mm")
+                  X: =20
+                  Y: =40
+                  Width: =620
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =corTextoSuave
+            - btnAtualizarRD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Atualizar"
+                  OnSelect: |-
+                    =Refresh(Radiointervencoes);
+                    Refresh(Internacoes);
+                    ClearCollect(colInternados, Filter(Internacoes, Status = "INTERNADO"));
+                    ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                    ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                    Set(varUltimaAtualizacao, Now())
+                  X: =Parent.Width - 140
+                  Y: =16
+                  Width: =120
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =corPrimaria
+                  Color: =Color.White
+                  HoverFill: =corPrimariaEscura
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+            - htmlKpisRD:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  HtmlText: |-
+                    =With(
+                        {
+                            aval: Filter(colRadio, Status = "SOLICITADA"),
+                            pend: Filter(colRadio, Status = "PENDENTE_INFO"),
+                            ag: Filter(colRadio, Status = "ACEITA"),
+                            dec: Filter(colRadioHist, Status <> "SOLICITADA" && Status <> "PENDENTE_INFO" && !IsBlank(DecididoEm))
+                        },
+                        With(
+                            {
+                                fora: CountRows(Filter(aval, DateDiff(SolicitadoEm, varUltimaAtualizacao, TimeUnit.Hours) > gPrazoAvaliacaoRadioH)),
+                                maisAntiga: Max(aval, DateDiff(SolicitadoEm, varUltimaAtualizacao, TimeUnit.Hours)),
+                                hoje: CountRows(Filter(ag, !IsBlank(DataAgendada) && DateDiff(Today(), DataAgendada, TimeUnit.Days) = 0)),
+                                semana: CountRows(Filter(ag, !IsBlank(DataAgendada) && DataAgendada >= Today() && DataAgendada < DateAdd(Today(), 7, TimeUnit.Days))),
+                                recus: CountRows(Filter(dec, Status = "RECUSADA")),
+                                tempoDec: IfError(Round(Average(dec, DateDiff(SolicitadoEm, DecididoEm, TimeUnit.Hours)), 0), Blank())
+                            },
+                            "<div style='display:flex;flex-wrap:wrap;gap:12px;font-family:Segoe UI,Arial,sans-serif'>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Aguardando avaliação</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(fora > 0, hexVermelho, CountRows(aval) > 0, hexAmarelo, hexVerde) & "'>" & CountRows(aval) & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & If(CountRows(aval) = 0, "nenhum pedido", "mais antigo há " & maisAntiga & " h · " & fora & " fora do prazo de " & gPrazoAvaliacaoRadioH & " h") & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Pendentes de informação</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexTexto & "'>" & CountRows(pend) & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & "aguardando o solicitante" & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Agendadas</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexPrimaria & "'>" & CountRows(ag) & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & "hoje: " & hoje & " · próximos 7 dias: " & semana & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Tempo até a decisão (30 d)</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexTexto & "'>" & If(IsBlank(tempoDec), "–", tempoDec & " h") & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & CountRows(dec) & " pedidos decididos" & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Recusadas (30 d)</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexTexto & "'>" & If(CountRows(dec) = 0, "–", Text(recus / CountRows(dec) * 100, "0") & "%") & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & recus & " de " & CountRows(dec) & " decisões" & "</div>" &
+                        "</div>" &
+                            "</div>"
+                        )
+                    )
+                  X: =20
+                  Y: =66
+                  Width: =Parent.Width - 40
+                  Height: =96
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+            - btnAbaAVALIACAORD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Aguardando avaliação"
+                  OnSelect: |-
+                    =Set(varAbaRadio, "AVALIACAO")
+                  X: =20
+                  Y: =172
+                  Width: =162
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaRadio = "AVALIACAO", corPrimaria, Color.White)
+                  Color: |-
+                    =If(varAbaRadio = "AVALIACAO", Color.White, corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaRadio = "AVALIACAO", corPrimariaEscura, corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaRadio = "AVALIACAO", Color.White, corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaPENDENTERD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Pendente de informação"
+                  OnSelect: |-
+                    =Set(varAbaRadio, "PENDENTE")
+                  X: =188
+                  Y: =172
+                  Width: =162
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaRadio = "PENDENTE", corPrimaria, Color.White)
+                  Color: |-
+                    =If(varAbaRadio = "PENDENTE", Color.White, corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaRadio = "PENDENTE", corPrimariaEscura, corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaRadio = "PENDENTE", Color.White, corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaAGENDADASRD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Agendadas"
+                  OnSelect: |-
+                    =Set(varAbaRadio, "AGENDADAS")
+                  X: =356
+                  Y: =172
+                  Width: =162
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaRadio = "AGENDADAS", corPrimaria, Color.White)
+                  Color: |-
+                    =If(varAbaRadio = "AGENDADAS", Color.White, corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaRadio = "AGENDADAS", corPrimariaEscura, corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaRadio = "AGENDADAS", Color.White, corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaENCERRADASRD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Encerradas (30 d)"
+                  OnSelect: |-
+                    =Set(varAbaRadio, "ENCERRADAS")
+                  X: =524
+                  Y: =172
+                  Width: =162
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaRadio = "ENCERRADAS", corPrimaria, Color.White)
+                  Color: |-
+                    =If(varAbaRadio = "ENCERRADAS", Color.White, corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaRadio = "ENCERRADAS", corPrimariaEscura, corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaRadio = "ENCERRADAS", Color.White, corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaTODASRD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Todas em aberto"
+                  OnSelect: |-
+                    =Set(varAbaRadio, "TODAS")
+                  X: =692
+                  Y: =172
+                  Width: =162
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaRadio = "TODAS", corPrimaria, Color.White)
+                  Color: |-
+                    =If(varAbaRadio = "TODAS", Color.White, corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaRadio = "TODAS", corPrimariaEscura, corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaRadio = "TODAS", Color.White, corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnNovoRD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="+ Novo pedido"
+                  OnSelect: =Set(varFormRadio, true)
+                  X: =Parent.Width - 330
+                  Y: =172
+                  Width: =150
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =corPrimaria
+                  Color: =Color.White
+                  HoverFill: =corPrimariaEscura
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Visible: =gPodeEditarRadio
+            - btnImportarRD:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Importar planilha"
+                  OnSelect: =Set(varImportRadio, true)
+                  X: =Parent.Width - 172
+                  Y: =172
+                  Width: =152
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+                  Visible: =gPodeEditarRadio
+            - galRadioRD:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Items: |-
+                    =Sort(
+                        Filter(
+                            If(varAbaRadio = "ENCERRADAS", colRadioHist, colRadio),
+                            Switch(
+                                varAbaRadio,
+                                "AVALIACAO", Status = "SOLICITADA",
+                                "PENDENTE", Status = "PENDENTE_INFO",
+                                "AGENDADAS", Status = "ACEITA",
+                                "ENCERRADAS", Status = "RECUSADA" || Status = "REALIZADA" || Status = "CANCELADA",
+                                true
+                            )
+                        ),
+                        If(varAbaRadio = "AGENDADAS", DataAgendada, SolicitadoEm),
+                        If(varAbaRadio = "ENCERRADAS", SortOrder.Descending, SortOrder.Ascending)
+                    )
+                  X: =20
+                  Y: =218
+                  Width: =Parent.Width - 40
+                  Height: =Parent.Height - 238
+                  TemplateSize: =160
+                  TemplatePadding: =0
+                  ShowScrollbar: =true
+                Children:
+                  - recCardRD:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =3
+                        Width: =Parent.TemplateWidth
+                        Height: =Parent.TemplateHeight - 6
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - recFaixaRD:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =3
+                        Width: =6
+                        Height: =Parent.TemplateHeight - 6
+                        Fill: |-
+                          =If(
+                                    ThisItem.Status = "ACEITA", corPrimaria,
+                                    (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO") && DateDiff(ThisItem.SolicitadoEm, varRelogio, TimeUnit.Hours) > gPrazoAvaliacaoRadioH, corVermelho,
+                                    ThisItem.Prioridade = "URGENTE" && (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO"), corVermelho,
+                                    (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO"), corAmarelo,
+                                    ThisItem.Status = "REALIZADA", corVerde,
+                                    corCinza
+                                )
+                  - lblPacRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =ThisItem.Title & If(IsBlank(ThisItem.Idade), "", ", " & ThisItem.Idade) & If(IsBlank(ThisItem.NrAtendimento), "", "  ·  atend. " & ThisItem.NrAtendimento)
+                        X: =16
+                        Y: =6
+                        Width: =Parent.TemplateWidth - 320
+                        Height: =24
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblProcRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =ThisItem.Procedimento & "  ·  " & LookUp(tblPrioridadesRadio, Codigo = ThisItem.Prioridade, Value)
+                        X: =16
+                        Y: =30
+                        Width: =Parent.TemplateWidth - 320
+                        Height: =22
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: |-
+                          =If(ThisItem.Prioridade = "URGENTE", corVermelho, corPrimaria)
+                        FontWeight: =FontWeight.Semibold
+                  - lblLocalRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =With(
+                                    {i: LookUp(colInternados, Title = ThisItem.NrAtendimento)},
+                                    If(!IsBlank(i.Title), "Internado em " & Coalesce(LookUp(colSetores, Codigo = i.SetorCodigo, Sigla), i.SetorCodigo) & " leito " & i.Leito, Coalesce(ThisItem.Localizacao, "Localização não informada"))
+                                ) & "  ·  solicitado por " & ThisItem.MedicoSolicitante & If(IsBlank(ThisItem.CRM), "", " (CRM " & ThisItem.CRM & ")") & " em " & Text(ThisItem.SolicitadoEm, "dd/mm hh:mm") & " · via " & Switch(ThisItem.Origem, "FORMS", "Forms", "PLANILHA", "planilha", "app")
+                        X: =16
+                        Y: =52
+                        Width: =Parent.TemplateWidth - 320
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - lblIndicRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Indicação: " & ThisItem.Indicacao
+                        X: =16
+                        Y: =72
+                        Width: =Parent.TemplateWidth - 320
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTexto
+                  - lblStatusRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =LookUp(tblStatusRadio, Codigo = ThisItem.Status, Value) &
+                                If(
+                                    ThisItem.Status = "ACEITA", Char(10) & Text(ThisItem.DataAgendada, "ddd dd/mm hh:mm"),
+                                    (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO"), Char(10) & "há " & DateDiff(ThisItem.SolicitadoEm, varRelogio, TimeUnit.Hours) & " h" & If(DateDiff(ThisItem.SolicitadoEm, varRelogio, TimeUnit.Hours) > gPrazoAvaliacaoRadioH, " · fora do prazo", ""),
+                                    !IsBlank(ThisItem.DecididoEm), Char(10) & Text(ThisItem.DecididoEm, "dd/mm hh:mm"),
+                                    ""
+                                )
+                        X: =Parent.TemplateWidth - 300
+                        Y: =6
+                        Width: =288
+                        Height: =44
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: |-
+                          =If((ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO") && DateDiff(ThisItem.SolicitadoEm, varRelogio, TimeUnit.Hours) > gPrazoAvaliacaoRadioH, corVermelho, ThisItem.Status = "ACEITA", corPrimaria, corTexto)
+                        Align: =Align.Right
+                        FontWeight: =FontWeight.Semibold
+                  - lblMotivoRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(IsBlank(ThisItem.MotivoDecisao), "", "Obs. da decisão: " & ThisItem.MotivoDecisao)
+                        X: =Parent.TemplateWidth - 300
+                        Y: =52
+                        Width: =288
+                        Height: =54
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                        Align: =Align.Right
+                  - dpAgendaRD:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        DefaultDate: =Coalesce(ThisItem.DataAgendada, DateAdd(Today(), 1, TimeUnit.Days))
+                        X: =16
+                        Y: =116
+                        Width: =140
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Format: =DateTimeFormat.ShortDate
+                        Visible: |-
+                          =gPodeValidarRadio && (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO")
+                  - txtHoraRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          ="08:00"
+                        X: =160
+                        Y: =116
+                        Width: =64
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        BorderColor: =corBorda
+                        Visible: |-
+                          =gPodeValidarRadio && (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO")
+                  - btnAceitarRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Aceitar e agendar"
+                        OnSelect: |-
+                          =With(
+                              {quando: With(
+                              {
+                                  h: IfError(Value(First(Split(txtHoraRD.Text, ":")).Value), 0),
+                                  m: IfError(Value(Last(Split(txtHoraRD.Text, ":")).Value), 0)
+                              },
+                              DateAdd(DateAdd(dpAgendaRD.SelectedDate, If(h >= 0 && h < 24, h, 0), TimeUnit.Hours), If(m >= 0 && m < 60, m, 0), TimeUnit.Minutes)
+                          )},
+                              If(
+                                  IsBlank(dpAgendaRD.SelectedDate),
+                                  Notify("Escolha a data do procedimento para aceitar.", NotificationType.Warning),
+                                  With(
+                              {id: ThisItem.ID, reg: ThisItem},
+                              Patch(
+                                  Radiointervencoes,
+                                  LookUp(Radiointervencoes, ID = id),
+                                  {
+                                      Status: "ACEITA", DataAgendada: quando, DecididoEm: Now(), DecididoPor: gUsuarioNome, MotivoDecisao: txtMotivoRD.Text,
+                                      Historico: Coalesce(reg.Historico, "") & Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "aceito para " & Text(quando, "dd/mm/yyyy hh:mm") & If(IsBlank(txtMotivoRD.Text), "", " (" & txtMotivoRD.Text & ")") & Char(10),
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );
+                              ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                              Notify(reg.Title & ": pedido aceito e agendado.", NotificationType.Success)
+                          )
+                              )
+                          )
+                        X: =230
+                        Y: =116
+                        Width: =140
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corVerde
+                        Color: =Color.White
+                        HoverFill: =corVerde
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: |-
+                          =gPodeValidarRadio && (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO")
+                  - txtMotivoRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =378
+                        Y: =116
+                        Width: =Parent.TemplateWidth - 704
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        BorderColor: =corBorda
+                        HintText: |-
+                          ="Observação / motivo / informação que falta"
+                        Visible: |-
+                          =gPodeValidarRadio && (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO")
+                  - btnPendenteRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Pedir informação"
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtMotivoRD.Text)),
+                              Notify("Escreva qual informação falta.", NotificationType.Warning),
+                              With(
+                              {id: ThisItem.ID, reg: ThisItem},
+                              Patch(
+                                  Radiointervencoes,
+                                  LookUp(Radiointervencoes, ID = id),
+                                  {
+                                      Status: "PENDENTE_INFO", MotivoDecisao: txtMotivoRD.Text,
+                                      Historico: Coalesce(reg.Historico, "") & Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "pediu informação: " & txtMotivoRD.Text & Char(10),
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );
+                              ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                              Notify(reg.Title & ": pedido aguardando informação do solicitante.", NotificationType.Success)
+                          )
+                          )
+                        X: =Parent.TemplateWidth - 318
+                        Y: =116
+                        Width: =124
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =gPodeValidarRadio && ThisItem.Status = "SOLICITADA"
+                  - btnRecusarRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Recusar"
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtMotivoRD.Text)),
+                              Notify("Escreva o motivo da recusa.", NotificationType.Warning),
+                              With(
+                              {id: ThisItem.ID, reg: ThisItem},
+                              Patch(
+                                  Radiointervencoes,
+                                  LookUp(Radiointervencoes, ID = id),
+                                  {
+                                      Status: "RECUSADA", DecididoEm: Now(), DecididoPor: gUsuarioNome, MotivoDecisao: txtMotivoRD.Text,
+                                      Historico: Coalesce(reg.Historico, "") & Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "recusado: " & txtMotivoRD.Text & Char(10),
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );
+                              ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                              Notify(reg.Title & ": pedido recusado.", NotificationType.Success)
+                          )
+                          )
+                        X: =Parent.TemplateWidth - 188
+                        Y: =116
+                        Width: =84
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corVermelho
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corVermelho
+                        BorderColor: =corVermelho
+                        Visible: |-
+                          =gPodeValidarRadio && (ThisItem.Status = "SOLICITADA" || ThisItem.Status = "PENDENTE_INFO")
+                  - btnRealizadaRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Realizada"
+                        OnSelect: |-
+                          =With(
+                              {id: ThisItem.ID, reg: ThisItem},
+                              Patch(
+                                  Radiointervencoes,
+                                  LookUp(Radiointervencoes, ID = id),
+                                  {
+                                      Status: "REALIZADA", RealizadoEm: Now(),
+                                      Historico: Coalesce(reg.Historico, "") & Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "procedimento realizado" & Char(10),
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );
+                              ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                              Notify(reg.Title & ": procedimento realizado.", NotificationType.Success)
+                          )
+                        X: =16
+                        Y: =116
+                        Width: =100
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corVerde
+                        Color: =Color.White
+                        HoverFill: =corVerde
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: |-
+                          =gPodeEditarRadio && ThisItem.Status = "ACEITA"
+                  - dpRemarcarRD:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        DefaultDate: =ThisItem.DataAgendada
+                        X: =124
+                        Y: =116
+                        Width: =140
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Format: =DateTimeFormat.ShortDate
+                        Visible: |-
+                          =gPodeEditarRadio && ThisItem.Status = "ACEITA"
+                  - btnRemarcarRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Remarcar"
+                        OnSelect: |-
+                          =With(
+                              {quando: DateAdd(dpRemarcarRD.SelectedDate, Hour(ThisItem.DataAgendada) * 60 + Minute(ThisItem.DataAgendada), TimeUnit.Minutes), antes: ThisItem.DataAgendada},
+                              If(
+                                  IsBlank(dpRemarcarRD.SelectedDate),
+                                  Notify("Escolha a nova data.", NotificationType.Warning),
+                                  With(
+                              {id: ThisItem.ID, reg: ThisItem},
+                              Patch(
+                                  Radiointervencoes,
+                                  LookUp(Radiointervencoes, ID = id),
+                                  {
+                                      DataAgendada: quando,
+                                      Historico: Coalesce(reg.Historico, "") & Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "remarcado de " & Text(antes, "dd/mm hh:mm") & " para " & Text(quando, "dd/mm hh:mm") & Char(10),
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );
+                              ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                              Notify(reg.Title & ": procedimento remarcado.", NotificationType.Success)
+                          )
+                              )
+                          )
+                        X: =270
+                        Y: =116
+                        Width: =96
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =gPodeEditarRadio && ThisItem.Status = "ACEITA"
+                  - btnCancelarRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Cancelar"
+                        OnSelect: |-
+                          =With(
+                              {id: ThisItem.ID, reg: ThisItem},
+                              Patch(
+                                  Radiointervencoes,
+                                  LookUp(Radiointervencoes, ID = id),
+                                  {
+                                      Status: "CANCELADA",
+                                      Historico: Coalesce(reg.Historico, "") & Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "procedimento cancelado" & Char(10),
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );
+                              ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                              Notify(reg.Title & ": procedimento cancelado.", NotificationType.Success)
+                          )
+                        X: =374
+                        Y: =116
+                        Width: =90
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corVermelho
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corVermelho
+                        BorderColor: =corVermelho
+                        Visible: |-
+                          =gPodeEditarRadio && ThisItem.Status = "ACEITA"
+                  - btnVerRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Ver pedido"
+                        OnSelect: =Set(varRadioVer, ThisItem)
+                        X: =Parent.TemplateWidth - 96
+                        Y: =116
+                        Width: =84
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+            - lblVazioRD:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Nenhum pedido nesta aba."
+                  X: =20
+                  Y: =232
+                  Width: =400
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =corTextoSuave
+                  Visible: =CountRows(galRadioRD.AllItems) = 0
+            - conFormRD:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  X: =(Parent.Width - 800) / 2
+                  Y: =70
+                  Width: =800
+                  Height: =600
+                  Visible: =varFormRadio
+                  Fill: =corCard
+                  BorderColor: =corPrimaria
+                  BorderThickness: =2
+                  DropShadow: =DropShadow.Bold
+                Children:
+                  - lblFormTitRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Novo pedido de radiointervenção"
+                        X: =16
+                        Y: =10
+                        Width: =600
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblFAtRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Nº de atendimento (se internado)"
+                        X: =16
+                        Y: =46
+                        Width: =240
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtAtendRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =64
+                        Width: =240
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFAtInfoRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =With({i: LookUp(colInternados, Title = Trim(txtAtendRD.Text))}, If(IsBlank(i.Title), "", "Internado: " & i.Paciente & " · " & Coalesce(LookUp(colSetores, Codigo = i.SetorCodigo, Sigla), i.SetorCodigo) & " " & i.Leito))
+                        X: =268
+                        Y: =64
+                        Width: =516
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corPrimaria
+                  - lblFPacRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Paciente (vazio = nome do internado)"
+                        X: =16
+                        Y: =106
+                        Width: =420
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtPacRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =124
+                        Width: =420
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFIdadeRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Idade"
+                        X: =448
+                        Y: =106
+                        Width: =100
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtIdadeRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =448
+                        Y: =124
+                        Width: =100
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFLocalRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Localização (se não internado)"
+                        X: =560
+                        Y: =106
+                        Width: =224
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtLocalRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =560
+                        Y: =124
+                        Width: =224
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFProcRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Procedimento solicitado"
+                        X: =16
+                        Y: =166
+                        Width: =420
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtProcRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =184
+                        Width: =420
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        HintText: |-
+                          ="Ex.: drenagem percutânea"
+                  - lblFPrioRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Prioridade"
+                        X: =448
+                        Y: =166
+                        Width: =200
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - drpPrioridadeRD:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: =tblPrioridadesRadio
+                        X: =448
+                        Y: =184
+                        Width: =200
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        ChevronBackground: =corPrimaria
+                        Default: |-
+                          ="Eletiva"
+                  - lblFIndicRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Indicação clínica"
+                        X: =16
+                        Y: =226
+                        Width: =500
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtIndicRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =244
+                        Width: =768
+                        Height: =70
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                  - lblFInfoRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Informações clínicas (anticoagulação, alergia a contraste, exames prévios…)"
+                        X: =16
+                        Y: =320
+                        Width: =700
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtInfoRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =338
+                        Width: =768
+                        Height: =70
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                  - lblFMedRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Médico solicitante"
+                        X: =16
+                        Y: =414
+                        Width: =300
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtMedicoRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =432
+                        Width: =300
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFCrmRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="CRM"
+                        X: =328
+                        Y: =414
+                        Width: =120
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtCrmRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =328
+                        Y: =432
+                        Width: =120
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFEmailRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="E-mail do solicitante (para o aviso da decisão)"
+                        X: =460
+                        Y: =414
+                        Width: =324
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtEmailRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =460
+                        Y: =432
+                        Width: =324
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFDicaRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Os pedidos feitos pelo Forms entram sozinhos (fluxo F5). Use este formulário só para pedidos que chegaram por outro meio."
+                        X: =16
+                        Y: =476
+                        Width: =768
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - btnSalvarRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Incluir pedido"
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtPacRD.Text)) && IsBlank(LookUp(colInternados, Title = Trim(txtAtendRD.Text), Title)),
+                              Notify("Informe o paciente (nome ou nº de atendimento de um internado).", NotificationType.Warning),
+                              IsBlank(Trim(txtProcRD.Text)),
+                              Notify("Informe o procedimento solicitado.", NotificationType.Warning),
+                              With(
+                                  {i: LookUp(colInternados, Title = Trim(txtAtendRD.Text))},
+                                  Patch(
+                                      Radiointervencoes,
+                                      Defaults(Radiointervencoes),
+                                      {
+                                          Title: Coalesce(Trim(txtPacRD.Text), i.Paciente),
+                                          Origem: "MANUAL",
+                                          NrAtendimento: Trim(txtAtendRD.Text),
+                                          Idade: txtIdadeRD.Text,
+                                          Localizacao: Coalesce(txtLocalRD.Text, If(IsBlank(i.Title), "", Coalesce(LookUp(colSetores, Codigo = i.SetorCodigo, Sigla), i.SetorCodigo) & " leito " & i.Leito)),
+                                          Procedimento: Trim(txtProcRD.Text),
+                                          Prioridade: Coalesce(drpPrioridadeRD.Selected.Codigo, "ELETIVA"),
+                                          Indicacao: txtIndicRD.Text,
+                                          InfoClinicas: txtInfoRD.Text,
+                                          MedicoSolicitante: txtMedicoRD.Text,
+                                          CRM: txtCrmRD.Text,
+                                          SolicitanteEmail: Lower(Trim(txtEmailRD.Text)),
+                                          SolicitadoEm: Now(),
+                                          Status: "SOLICITADA",
+                                          Historico: Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · pedido incluído no app" & Char(10),
+                                          AtualizadoPorNome: gUsuarioNome
+                                      }
+                                  )
+                              );
+                              ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                              Set(varFormRadio, false);
+                              Notify("Pedido de radiointervenção incluído.", NotificationType.Success)
+                          )
+                        X: =16
+                        Y: =540
+                        Width: =160
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                  - btnFecharFormRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Fechar"
+                        OnSelect: =Set(varFormRadio, false)
+                        X: =188
+                        Y: =540
+                        Width: =120
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+            - conImportRD:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  X: =(Parent.Width - 920) / 2
+                  Y: =70
+                  Width: =920
+                  Height: =580
+                  Visible: =varImportRadio
+                  Fill: =corCard
+                  BorderColor: =corPrimaria
+                  BorderThickness: =2
+                  DropShadow: =DropShadow.Bold
+                Children:
+                  - lblImpTitRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Importar pedidos da planilha do Forms"
+                        X: =16
+                        Y: =10
+                        Width: =600
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblImpDicaRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Abra a planilha de respostas do Forms no Excel, selecione a tabela com o cabeçalho, Ctrl+C, e cole abaixo. Respostas já importadas (mesmo ID do Forms) são ignoradas, então pode colar a planilha inteira."
+                        X: =16
+                        Y: =38
+                        Width: =888
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                  - txtColarRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =82
+                        Width: =888
+                        Height: =140
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                        HintText: |-
+                          ="Cole aqui (Ctrl+V)"
+                        OnChange: =Set(varImpRadioOk, false)
+                  - btnPreviaRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Pré-visualizar"
+                        OnSelect: |-
+                          =Set(varImpRadioOk, false);
+                          Set(varImpRadioFeita, true);
+                          ClearCollect(colRadioTodos, Filter(Radiointervencoes, SolicitadoEm >= DateAdd(Today(), -400, TimeUnit.Days)));
+                          Set(varTxtRadio, Substitute(txtColarRD.Text, Char(13), ""));
+                          ClearCollect(colLinRTmp, Split(varTxtRadio, Char(10)));
+                          ClearCollect(colLinR, ForAll(Sequence(CountRows(colLinRTmp)) As n, {N: n.Value, Texto: Index(colLinRTmp, n.Value).Value}));
+                          ClearCollect(colSinPacR, Filter(tblMapaRadio, Campo = "Paciente"));
+                          Set(varCabR, First(Filter(colLinR, CountRows(Filter(Split(Lower(Texto), Char(9)), Trim(Value) in colSinPacR.Sinonimo)) > 0)).N);
+                          If(
+                              IsBlank(varCabR),
+                              Notify("Não encontrei o cabeçalho da planilha (coluna do paciente).", NotificationType.Error),
+                              ClearCollect(colCabRTmp, Split(LookUp(colLinR, N = varCabR, Texto), Char(9)));
+                              ClearCollect(colCabR, ForAll(Sequence(CountRows(colCabRTmp)) As i, {I: i.Value, Nome: Lower(Trim(Index(colCabRTmp, i.Value).Value))}));
+                              ClearCollect(colMapaR, ForAll(Distinct(tblMapaRadio, Campo) As m, {Campo: m.Value, I: LookUp(colCabR, Nome in Filter(tblMapaRadio, Campo = m.Value).Sinonimo, I)}));
+                              Set(vrFormsId, LookUp(colMapaR, Campo = "FormsId", I));
+                              Set(vrSolicitadoEm, LookUp(colMapaR, Campo = "SolicitadoEm", I));
+                              Set(vrEmail, LookUp(colMapaR, Campo = "Email", I));
+                              Set(vrMedico, LookUp(colMapaR, Campo = "Medico", I));
+                              Set(vrCRM, LookUp(colMapaR, Campo = "CRM", I));
+                              Set(vrPaciente, LookUp(colMapaR, Campo = "Paciente", I));
+                              Set(vrAtendimento, LookUp(colMapaR, Campo = "Atendimento", I));
+                              Set(vrProntuario, LookUp(colMapaR, Campo = "Prontuario", I));
+                              Set(vrIdade, LookUp(colMapaR, Campo = "Idade", I));
+                              Set(vrLocalizacao, LookUp(colMapaR, Campo = "Localizacao", I));
+                              Set(vrProcedimento, LookUp(colMapaR, Campo = "Procedimento", I));
+                              Set(vrIndicacao, LookUp(colMapaR, Campo = "Indicacao", I));
+                              Set(vrPrioridade, LookUp(colMapaR, Campo = "Prioridade", I));
+                              Set(vrInfoClinicas, LookUp(colMapaR, Campo = "InfoClinicas", I));
+                              ClearCollect(
+                                  colRadioPrev,
+                                  ForAll(
+                                      Filter(colLinR, N > varCabR && !IsBlank(Trim(Texto))) As l,
+                                      With(
+                                          {cel: Split(l.Texto, Char(9))},
+                                          With(
+                                              {
+                                                  fid: Trim(IfError(Index(cel, vrFormsId).Value, "")),
+                                                  pac: Trim(IfError(Index(cel, vrPaciente).Value, "")),
+                                                  quando: IfError(DateTimeValue(Trim(IfError(Index(cel, vrSolicitadoEm).Value, "")), "pt-BR"), Blank()),
+                                                  prio: Lower(Trim(IfError(Index(cel, vrPrioridade).Value, "")))
+                                              },
+                                              {
+                                                  Linha: l.N,
+                                                  FormsId: fid,
+                                                  Paciente: pac,
+                                                  SolicitadoEm: quando,
+                                                  Medico: Trim(IfError(Index(cel, vrMedico).Value, "")),
+                                                  Email: Lower(Trim(IfError(Index(cel, vrEmail).Value, ""))),
+                                                  CRM: Trim(IfError(Index(cel, vrCRM).Value, "")),
+                                                  Atendimento: Substitute(Trim(IfError(Index(cel, vrAtendimento).Value, "")), ".", ""),
+                                                  Prontuario: Trim(IfError(Index(cel, vrProntuario).Value, "")),
+                                                  Idade: Trim(IfError(Index(cel, vrIdade).Value, "")),
+                                                  Localizacao: Trim(IfError(Index(cel, vrLocalizacao).Value, "")),
+                                                  Procedimento: Trim(IfError(Index(cel, vrProcedimento).Value, "")),
+                                                  Indicacao: Trim(IfError(Index(cel, vrIndicacao).Value, "")),
+                                                  InfoClinicas: Trim(IfError(Index(cel, vrInfoClinicas).Value, "")),
+                                                  Prioridade: If(("urg" in prio) || ("emerg" in prio), "URGENTE", "ELETIVA"),
+                                                  Problema: If(
+                                                      IsBlank(pac), "sem paciente",
+                                                      IsBlank(quando), "data da solicitação inválida",
+                                                      !IsBlank(fid) && !IsBlank(LookUp(colRadioTodos, FormsId = fid, ID)), "já importado (mesmo ID do Forms)",
+                                                      IsBlank(fid) && !IsBlank(LookUp(colRadioTodos, Lower(Title) = Lower(pac) && Text(SolicitadoEm, "yyyy-mm-dd hh:mm") = Text(quando, "yyyy-mm-dd hh:mm"), ID)), "já importado",
+                                                      ""
+                                                  )
+                                              }
+                                          )
+                                      )
+                                  )
+                              );
+                              Set(varImpRadioOk, CountRows(Filter(colRadioPrev, IsBlank(Problema))) > 0)
+                          )
+                        X: =16
+                        Y: =232
+                        Width: =160
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                  - btnConfirmaImpRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Incluir pedidos"
+                        OnSelect: |-
+                          =Collect(
+                              Radiointervencoes,
+                              ForAll(
+                                  Filter(colRadioPrev, IsBlank(Problema)) As r,
+                                  {
+                                      Title: r.Paciente,
+                                      FormsId: r.FormsId,
+                                      Origem: "PLANILHA",
+                                      NrAtendimento: r.Atendimento,
+                                      Prontuario: r.Prontuario,
+                                      Idade: r.Idade,
+                                      Localizacao: r.Localizacao,
+                                      Procedimento: r.Procedimento,
+                                      Prioridade: r.Prioridade,
+                                      Indicacao: r.Indicacao,
+                                      InfoClinicas: r.InfoClinicas,
+                                      MedicoSolicitante: r.Medico,
+                                      CRM: r.CRM,
+                                      SolicitanteEmail: r.Email,
+                                      SolicitadoEm: r.SolicitadoEm,
+                                      Status: "SOLICITADA",
+                                      Historico: Text(Now(), "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · importado da planilha do Forms" & Char(10),
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              )
+                          );
+                          Patch(
+                              Importacoes,
+                              Defaults(Importacoes),
+                              {
+                                  Title: varChaveData & "|RADIO|" & Text(Now(), "hhmmss"),
+                                  ChaveData: varChaveData,
+                                  DataRef: varDataRef,
+                                  Janela: varJanela,
+                                  JanelaChave: varJanelaChave,
+                                  TipoGuia: "RADIO",
+                                  SetorCodigo: "",
+                                  Linhas: CountRows(Filter(colRadioPrev, IsBlank(Problema))),
+                                  Status: "PROCESSADO",
+                                  EnviadoPorEmail: gUsuarioEmail,
+                                  EnviadoPorNome: gUsuarioNome,
+                                  ImportadoEm: Now(),
+                                  Observacao: "Pedidos de radiointervenção importados da planilha do Forms"
+                              }
+                          );
+                          Notify(CountRows(Filter(colRadioPrev, IsBlank(Problema))) & " pedido(s) incluídos.", NotificationType.Success);
+                          ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+                          ClearCollect(colRadioHist, Filter(Radiointervencoes, DecididoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
+                          Reset(txtColarRD);
+                          Clear(colRadioPrev);
+                          Set(varImpRadioOk, false);
+                          Set(varImpRadioFeita, false);
+                          Set(varImportRadio, false)
+                        X: =188
+                        Y: =232
+                        Width: =160
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        DisplayMode: =If(varImpRadioOk && gPodeEditarRadio, DisplayMode.Edit, DisplayMode.Disabled)
+                  - btnFecharImpRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Fechar"
+                        OnSelect: =Set(varImportRadio, false)
+                        X: =360
+                        Y: =232
+                        Width: =110
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                  - lblImpResumoRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =CountRows(Filter(colRadioPrev, IsBlank(Problema))) & " para incluir · " & CountRows(Filter(colRadioPrev, !IsBlank(Problema))) & " ignorado(s)"
+                        X: =484
+                        Y: =238
+                        Width: =420
+                        Height: =24
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                        Visible: =varImpRadioFeita
+                  - galImpRD:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: =colRadioPrev
+                        X: =16
+                        Y: =278
+                        Width: =888
+                        Height: =290
+                        TemplateSize: =32
+                        TemplatePadding: =0
+                        ShowScrollbar: =true
+                        Visible: =varImpRadioFeita
+                      Children:
+                        - lblImp1RD:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(ThisItem.SolicitadoEm), "–", Text(ThisItem.SolicitadoEm, "dd/mm hh:mm")) & "  ·  " & ThisItem.Paciente
+                              X: =0
+                              Y: =3
+                              Width: =360
+                              Height: =26
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: =corTexto
+                        - lblImp2RD:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =ThisItem.Procedimento & " · " & LookUp(tblPrioridadesRadio, Codigo = ThisItem.Prioridade, Value)
+                              X: =364
+                              Y: =3
+                              Width: =300
+                              Height: =26
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: =corTextoSuave
+                        - lblImp3RD:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =If(IsBlank(ThisItem.Problema), "ok", ThisItem.Problema)
+                              X: =668
+                              Y: =3
+                              Width: =220
+                              Height: =26
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: =If(IsBlank(ThisItem.Problema), corVerde, corVermelho)
+            - conVerRD:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  X: =(Parent.Width - 820) / 2
+                  Y: =70
+                  Width: =820
+                  Height: =600
+                  Visible: =!IsBlank(varRadioVer)
+                  Fill: =corCard
+                  BorderColor: =corPrimaria
+                  BorderThickness: =2
+                  DropShadow: =DropShadow.Bold
+                Children:
+                  - lblVerTitRD:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Pedido · " & varRadioVer.Title
+                        X: =16
+                        Y: =10
+                        Width: =680
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - btnVerFecharRD:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Fechar"
+                        OnSelect: =Set(varRadioVer, Blank())
+                        X: =716
+                        Y: =10
+                        Width: =88
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                  - txtVerRD:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          ="Paciente: " & varRadioVer.Title & If(IsBlank(varRadioVer.Idade), "", ", " & varRadioVer.Idade) & Char(10) &
+                                  "Atendimento: " & varRadioVer.NrAtendimento & " · Prontuário: " & varRadioVer.Prontuario & Char(10) &
+                                  "Localização: " & varRadioVer.Localizacao & Char(10) &
+                                  "Procedimento: " & varRadioVer.Procedimento & " · Prioridade: " & LookUp(tblPrioridadesRadio, Codigo = varRadioVer.Prioridade, Value) & Char(10) &
+                                  "Solicitante: " & varRadioVer.MedicoSolicitante & " · CRM " & varRadioVer.CRM & " · " & varRadioVer.SolicitanteEmail & Char(10) &
+                                  "Solicitado em: " & Text(varRadioVer.SolicitadoEm, "dd/mm/yyyy hh:mm") & " (origem: " & varRadioVer.Origem & If(IsBlank(varRadioVer.FormsId), "", ", ID do Forms " & varRadioVer.FormsId) & ")" & Char(10) & Char(10) &
+                                  "INDICAÇÃO" & Char(10) & varRadioVer.Indicacao & Char(10) & Char(10) &
+                                  "INFORMAÇÕES CLÍNICAS" & Char(10) & varRadioVer.InfoClinicas & Char(10) & Char(10) &
+                                  "SITUAÇÃO: " & LookUp(tblStatusRadio, Codigo = varRadioVer.Status, Value) & If(IsBlank(varRadioVer.DataAgendada), "", " · agendado para " & Text(varRadioVer.DataAgendada, "dd/mm/yyyy hh:mm")) & Char(10) &
+                                  If(IsBlank(varRadioVer.DecididoPor), "", "Decisão: " & varRadioVer.DecididoPor & " em " & Text(varRadioVer.DecididoEm, "dd/mm/yyyy hh:mm") & If(IsBlank(varRadioVer.MotivoDecisao), "", " · " & varRadioVer.MotivoDecisao) & Char(10)) & Char(10) &
+                                  "HISTÓRICO" & Char(10) & varRadioVer.Historico
+                        X: =16
+                        Y: =50
+                        Width: =788
+                        Height: =534
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                        DisplayMode: =DisplayMode.View
+      - tmrRelogioRD:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =1000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: |-
+              =Set(varRelogio, Now());
+              Set(varOffset, Mod(Hour(varRelogio) - gHoraInicioDia + 24, 24));
+              Set(varDataRef, If(Hour(varRelogio) < gHoraInicioDia, DateAdd(Today(), -1, TimeUnit.Days), Today()));
+              Set(varChaveData, Text(varDataRef, "yyyy-mm-dd"));
+              Set(varJanela, LookUp(tblJanelas, varOffset >= IniOffset && varOffset < FimOffset, Codigo));
+              Set(varJanelaChave, varChaveData & "|" & varJanela)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - tmrAtualizaRD:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: =Select(btnAtualizarRD)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10

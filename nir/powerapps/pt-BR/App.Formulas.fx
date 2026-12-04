@@ -24,6 +24,8 @@ gPerfilPadrao = "SOLICITANTE";; // perfil de quem não está na lista PerfisUsua
 gJanelaReferencia = "MANHA";; // janela usada nas tendências diárias de ocupação
 gHorizontePassagemH = 24;;    // Passagem de Plantão: mostra o que acontece nas próximas N horas  [pendência K5]
 gDiasRecepcao = 7;;           // Previsão de Recepção: quantos dias à frente aparecem  [pendência I6]
+gPrazoAvaliacaoRadioH = 48;;  // Radiointervenção: prazo para a Gerência Médica decidir (horas)  [pendência M4]
+gNirValidaRadio = false;;     // true = a equipe do NIR também pode aceitar/recusar pedidos  [pendência M5]
 
 // ---------------- Identidade visual ----------------
 corPrimaria = ColorValue("#0B4F8A");;
@@ -62,21 +64,24 @@ gSetorDoUsuario = If(IsBlank(gPerfilRegistro); ""; gPerfilRegistro.SetorCodigo);
 gEhNIR = gPerfil = "NIR";;
 gPodeSolicitar = gPerfil = "NIR" || gPerfil = "SOLICITANTE";;
 gPodePermanencia = gPerfil = "NIR" || gPerfil = "PERMANENCIA";;
+gPodeValidarRadio = gPerfil = "GERENCIA_MEDICA" || (gNirValidaRadio && gPerfil = "NIR");;
+gPodeEditarRadio = gPerfil = "GERENCIA_MEDICA" || gPerfil = "NIR";;
 gEspecialidadeUsuario = If(IsBlank(gPerfilRegistro); ""; gPerfilRegistro.Especialidade);;
 
 // ---------------- Menu (o que cada perfil vê) ----------------
 // Disponivel = false → aparece como "em breve" (útil para guias futuras do Command Center)
 tblMenu = Table(
-    {Codigo: "PRINCIPAL"; Rotulo: "Principal"; Disponivel: true; Perfis: "NIR;VISUALIZACAO"};
+    {Codigo: "PRINCIPAL"; Rotulo: "Principal"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;GERENCIA_MEDICA"};
     {Codigo: "ROTINA"; Rotulo: "Rotina de Atualização"; Disponivel: true; Perfis: "NIR"};
-    {Codigo: "VAGAS"; Rotulo: "Gestão de Vagas"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;SOLICITANTE"};
-    {Codigo: "METAS"; Rotulo: "Metas"; Disponivel: true; Perfis: "NIR;VISUALIZACAO"};
-    {Codigo: "PREVISOES"; Rotulo: "Previsões de Alta"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;PERMANENCIA"};
-    {Codigo: "PERMANENCIA"; Rotulo: "Gestão da Permanência"; Disponivel: true; Perfis: "NIR;PERMANENCIA;VISUALIZACAO"};
-    {Codigo: "AMBULANCIAS"; Rotulo: "Ambulâncias"; Disponivel: true; Perfis: "NIR;VISUALIZACAO"};
-    {Codigo: "CATETERISMOS"; Rotulo: "Cateterismos"; Disponivel: true; Perfis: "NIR;VISUALIZACAO"};
+    {Codigo: "VAGAS"; Rotulo: "Gestão de Vagas"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;SOLICITANTE;GERENCIA_MEDICA"};
+    {Codigo: "METAS"; Rotulo: "Metas"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;GERENCIA_MEDICA"};
+    {Codigo: "PREVISOES"; Rotulo: "Previsões de Alta"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;PERMANENCIA;GERENCIA_MEDICA"};
+    {Codigo: "PERMANENCIA"; Rotulo: "Gestão da Permanência"; Disponivel: true; Perfis: "NIR;PERMANENCIA;VISUALIZACAO;GERENCIA_MEDICA"};
+    {Codigo: "AMBULANCIAS"; Rotulo: "Ambulâncias"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;GERENCIA_MEDICA"};
+    {Codigo: "CATETERISMOS"; Rotulo: "Cateterismos"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;GERENCIA_MEDICA"};
     {Codigo: "PASSAGEM"; Rotulo: "Passagem de Plantão"; Disponivel: true; Perfis: "NIR"};
-    {Codigo: "RECEPCAO"; Rotulo: "Previsão de Recepção"; Disponivel: true; Perfis: "NIR;VISUALIZACAO"}
+    {Codigo: "RECEPCAO"; Rotulo: "Previsão de Recepção"; Disponivel: true; Perfis: "NIR;VISUALIZACAO;GERENCIA_MEDICA"};
+    {Codigo: "RADIO"; Rotulo: "Radiointervenção"; Disponivel: true; Perfis: "NIR;GERENCIA_MEDICA;VISUALIZACAO"}
 );;
 tblMenuUsuario = Filter(tblMenu; (";" & gPerfil & ";") in (";" & Perfis & ";"));;
 
@@ -99,6 +104,7 @@ tblTiposGuia = Table(
     {Codigo: "AMBULANCIAS"; Value: "Ambulâncias (arquivar)"; Processa: false; ExigeSetor: false};
     {Codigo: "CATETERISMOS"; Value: "Cateterismos: agenda (arquivar)"; Processa: false; ExigeSetor: false};
     {Codigo: "RECEPCAO"; Value: "Previsão de Recepção: CROSS (arquivar)"; Processa: false; ExigeSetor: false};
+    {Codigo: "RADIO"; Value: "Radiointervenção: planilha do Forms (arquivar)"; Processa: false; ExigeSetor: false};
     {Codigo: "OUTRO"; Value: "Outro documento (arquivar)"; Processa: false; ExigeSetor: false}
 );;
 
@@ -337,4 +343,41 @@ tblMapaMetas = Table(
     {Campo: "Competencia"; Sinonimo: "competência"}; {Campo: "Competencia"; Sinonimo: "competencia"}; {Campo: "Competencia"; Sinonimo: "mês"}; {Campo: "Competencia"; Sinonimo: "mes"}; {Campo: "Competencia"; Sinonimo: "mês/ano"};
     {Campo: "Meta"; Sinonimo: "meta"};
     {Campo: "Realizado"; Sinonimo: "realizado"}; {Campo: "Realizado"; Sinonimo: "resultado"}; {Campo: "Realizado"; Sinonimo: "valor"}
+);;
+
+// ---------------- Radiointervenção ----------------
+tblStatusRadio = Table(
+    {Codigo: "SOLICITADA"; Value: "Aguardando avaliação"; Ativo: true};
+    {Codigo: "PENDENTE_INFO"; Value: "Pendente de informação do solicitante"; Ativo: true};
+    {Codigo: "ACEITA"; Value: "Aceita e agendada"; Ativo: true};
+    {Codigo: "RECUSADA"; Value: "Recusada"; Ativo: false};
+    {Codigo: "REALIZADA"; Value: "Realizada"; Ativo: false};
+    {Codigo: "CANCELADA"; Value: "Cancelada"; Ativo: false}
+);;
+tblPrioridadesRadio = Table(  // [pendência M3]
+    {Codigo: "URGENTE"; Value: "Urgente"; Hex: "#C62828"};
+    {Codigo: "ELETIVA"; Value: "Eletiva"; Hex: "#0B4F8A"}
+);;
+tblProcedimentosRadio = Table(  // exemplos para o formulário do app  [pendência M2]
+    {Value: "Biópsia percutânea guiada"}; {Value: "Drenagem percutânea"}; {Value: "Nefrostomia"};
+    {Value: "Gastrostomia percutânea"}; {Value: "Embolização"}; {Value: "Acesso venoso central / PICC"};
+    {Value: "Paracentese/toracocentese guiada"}; {Value: "Outro"}
+);;
+// cabeçalhos aceitos na planilha do Forms (colunas automáticas do Forms + perguntas)  [pendência M1]
+tblMapaRadio = Table(
+    {Campo: "FormsId"; Sinonimo: "id"};
+    {Campo: "SolicitadoEm"; Sinonimo: "hora de conclusão"}; {Campo: "SolicitadoEm"; Sinonimo: "hora de conclusao"}; {Campo: "SolicitadoEm"; Sinonimo: "completion time"};
+    {Campo: "SolicitadoEm"; Sinonimo: "data da solicitação"}; {Campo: "SolicitadoEm"; Sinonimo: "data da solicitacao"};
+    {Campo: "Email"; Sinonimo: "email"}; {Campo: "Email"; Sinonimo: "e-mail"};
+    {Campo: "Medico"; Sinonimo: "nome"}; {Campo: "Medico"; Sinonimo: "name"}; {Campo: "Medico"; Sinonimo: "médico solicitante"}; {Campo: "Medico"; Sinonimo: "medico solicitante"}; {Campo: "Medico"; Sinonimo: "nome do médico"}; {Campo: "Medico"; Sinonimo: "solicitante"};
+    {Campo: "CRM"; Sinonimo: "crm"}; {Campo: "CRM"; Sinonimo: "crm do solicitante"};
+    {Campo: "Paciente"; Sinonimo: "paciente"}; {Campo: "Paciente"; Sinonimo: "nome do paciente"}; {Campo: "Paciente"; Sinonimo: "nome completo do paciente"};
+    {Campo: "Atendimento"; Sinonimo: "atendimento"}; {Campo: "Atendimento"; Sinonimo: "nº atendimento"}; {Campo: "Atendimento"; Sinonimo: "nr atendimento"}; {Campo: "Atendimento"; Sinonimo: "número do atendimento"}; {Campo: "Atendimento"; Sinonimo: "numero do atendimento"};
+    {Campo: "Prontuario"; Sinonimo: "prontuário"}; {Campo: "Prontuario"; Sinonimo: "prontuario"};
+    {Campo: "Idade"; Sinonimo: "idade"};
+    {Campo: "Localizacao"; Sinonimo: "setor"}; {Campo: "Localizacao"; Sinonimo: "setor/leito"}; {Campo: "Localizacao"; Sinonimo: "leito"}; {Campo: "Localizacao"; Sinonimo: "localização"}; {Campo: "Localizacao"; Sinonimo: "localizacao"};
+    {Campo: "Procedimento"; Sinonimo: "procedimento"}; {Campo: "Procedimento"; Sinonimo: "procedimento solicitado"}; {Campo: "Procedimento"; Sinonimo: "tipo de procedimento"};
+    {Campo: "Indicacao"; Sinonimo: "indicação"}; {Campo: "Indicacao"; Sinonimo: "indicacao"}; {Campo: "Indicacao"; Sinonimo: "indicação clínica"}; {Campo: "Indicacao"; Sinonimo: "indicacao clinica"}; {Campo: "Indicacao"; Sinonimo: "justificativa"};
+    {Campo: "Prioridade"; Sinonimo: "prioridade"}; {Campo: "Prioridade"; Sinonimo: "urgência"}; {Campo: "Prioridade"; Sinonimo: "urgencia"}; {Campo: "Prioridade"; Sinonimo: "caráter"};
+    {Campo: "InfoClinicas"; Sinonimo: "informações clínicas"}; {Campo: "InfoClinicas"; Sinonimo: "informacoes clinicas"}; {Campo: "InfoClinicas"; Sinonimo: "observações"}; {Campo: "InfoClinicas"; Sinonimo: "observacoes"}
 );;

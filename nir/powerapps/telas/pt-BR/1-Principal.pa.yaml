@@ -78,7 +78,8 @@ Screens:
                             "AMBULANCIAS"; Navigate(scrAmbulancias; ScreenTransition.None);
                             "CATETERISMOS"; Navigate(scrCateterismos; ScreenTransition.None);
                             "PASSAGEM"; Navigate(scrPassagem; ScreenTransition.None);
-                            "RECEPCAO"; Navigate(scrRecepcao; ScreenTransition.None)
+                            "RECEPCAO"; Navigate(scrRecepcao; ScreenTransition.None);
+                            "RADIO"; Navigate(scrRadio; ScreenTransition.None)
                         )
                     )
                   X: =0
@@ -263,6 +264,7 @@ Screens:
                               ClearCollect(colRecep; Filter(Recepcoes; Status = "PREVISTO" || Status = "CHEGOU"));;
                               ClearCollect(colCate; Filter(Cateterismos; DataHoraExame >= DateAdd(Today(); -30; TimeUnit.Days)));;
                               ClearCollect(colTransp; Filter(Transportes; Status = "AGENDADO" || Status = "SOLICITADA" || Status = "CONFIRMADA" || Status = "NO_LOCAL" || Status = "SAIU"));;
+                              ClearCollect(colRadio; Filter(Radiointervencoes; Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));;
                               ClearCollect(colMetasCad; Filter(Sort(MetasIndicadores; Ordem); Ativo));;
                           ClearCollect(colMetasVal; MetasValores);;
                           ClearCollect(colInd; Filter(IndicadoresDiarios; SetorCodigo = "TODOS" && DataRef >= DateAdd(Today(); -183; TimeUnit.Days)));;
@@ -937,7 +939,9 @@ Screens:
                                   cAguard: CountRows(Filter(colCate; (Status = "AGENDADO" || Status = "REMARCADO") && (Tipo = "INTERNADO_ELETIVO" || Tipo = "INTERNADO_URGENCIA")));
                                   t24: Filter(colTransp; Status <> "SAIU" && AgendadoPara <= DateAdd(Now(); 24; TimeUnit.Hours));
                                   tRadar: CountRows(Filter(colTransp; Status = "SAIU"));
-                                  mComp: Text(Today(); "yyyy-mm")
+                                  mComp: Text(Today(); "yyyy-mm");
+                                  rdAval: Filter(colRadio; Status = "SOLICITADA");
+                                  rdHoje: CountRows(Filter(colRadio; Status = "ACEITA" && !IsBlank(DataAgendada) && DateDiff(Today(); DataAgendada; TimeUnit.Days) = 0))
                               };
                               With(
                                   {
@@ -976,6 +980,11 @@ Screens:
                                   "<div style='font-size:12px;color:#5A6573'>Metas do mês</div>" &
                                   "<div style='font-size:22px;font-weight:600;color:" & "#1A2330" & "'>" & If(mComDado = 0; "–"; mOk & " / " & mComDado) & "</div>" &
                                   "<div style='font-size:11px;color:#5A6573'>" & "atingidas entre as metas com dado no mês" & "</div>" &
+                              "</div>" &
+                                  "<div style='flex:1 1 170px;min-width:170px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                                  "<div style='font-size:12px;color:#5A6573'>Radiointervenção aguardando avaliação</div>" &
+                                  "<div style='font-size:22px;font-weight:600;color:" & If(CountRows(Filter(rdAval; DateDiff(SolicitadoEm; Now(); TimeUnit.Hours) > gPrazoAvaliacaoRadioH)) > 0; "#C62828"; "#1A2330") & "'>" & CountRows(rdAval) & "</div>" &
+                                  "<div style='font-size:11px;color:#5A6573'>" & CountRows(Filter(rdAval; DateDiff(SolicitadoEm; Now(); TimeUnit.Hours) > gPrazoAvaliacaoRadioH)) & " fora do prazo · " & rdHoje & " agendada(s) hoje" & "</div>" &
                               "</div>" &
                                   "</div>"
                               )

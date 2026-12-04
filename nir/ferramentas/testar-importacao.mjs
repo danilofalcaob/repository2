@@ -217,5 +217,28 @@ teste("meta automática: média ou soma dos indicadores diários do mês; atingi
   assert.equal(NIR.atingiu(70, 80, "MAIOR"), false);
 });
 
+console.log("Radiointervenção (planilha do Forms)");
+teste("sinônimos da planilha do Forms iguais aos do app", () => {
+  assert.deepEqual(paresJs(NIR.MAPA_RADIO), blocoFx("tblMapaRadio"));
+});
+teste("planilha do Forms: colunas automáticas, prioridade e respostas já importadas", () => {
+  const texto = [
+    "ID\tHora de início\tHora de conclusão\tEmail\tNome\tNome do paciente\tNúmero do atendimento\tProcedimento solicitado\tPrioridade\tIndicação clínica",
+    "17\t02/12/2026 09:58\t02/12/2026 10:02\tDR.A@HOSPITAL.ORG\tDr. A. Ramos\tPACIENTE R1\t900301\tDrenagem percutânea\tUrgente\tColeção abdominal",
+    "18\t3/12/26 08:10\t3/12/26 08:15\tdra.b@hospital.org\tDra. B. Lima\tPACIENTE R2\t\tBiópsia guiada\tEletivo\tNódulo pulmonar",
+    "19\t03/12/2026 11:00\t\tx@h.org\tDr. C\tPACIENTE R3\t\tNefrostomia\t\t",
+  ].join("\r\n");
+  const r = NIR.lerPlanilhaRadio(texto, [{ FormsId: "17", Title: "PACIENTE R1", SolicitadoEm: new Date(2026, 11, 2, 10, 2) }]);
+  assert.equal(r.itens.length, 3);
+  assert.equal(r.itens[0].Problema, "já importado (mesmo ID do Forms)");
+  assert.equal(r.itens[0].Prioridade, "URGENTE");
+  assert.equal(r.itens[0].Medico, "Dr. A. Ramos");
+  assert.equal(r.itens[0].Email, "dr.a@hospital.org");
+  assert.equal(r.itens[1].Problema, "");
+  assert.equal(r.itens[1].SolicitadoEm.getFullYear(), 2026, "ano com 2 dígitos vira 20xx");
+  assert.equal(r.itens[1].Prioridade, "ELETIVA");
+  assert.equal(r.itens[2].Problema, "data da solicitação inválida");
+});
+
 console.log(`\n${ok} teste(s) OK, ${falhas} falha(s).`);
 process.exit(falhas ? 1 : 0);
