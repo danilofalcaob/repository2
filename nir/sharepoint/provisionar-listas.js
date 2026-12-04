@@ -354,6 +354,7 @@
         ["ObsPS", "Note"],
         ["ObsRecepcao", "Note"],
         ["ObsCateterismo", "Note"],
+        ["ObsRadio", "Note"],
         ["ObsTransporte", "Note"],
         ["ObsGerais", "Note"],
         ["Snapshot", "Note"],

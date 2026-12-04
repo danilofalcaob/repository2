@@ -186,6 +186,7 @@ Screens:
                           Refresh(Recepcoes);
                           Refresh(Cateterismos);
                           Refresh(Transportes);
+                          Refresh(Radiointervencoes);
                           Refresh(PassagensPlantao);
                           ClearCollect(colInternados, Filter(Internacoes, Status = "INTERNADO"));
                           ClearCollect(colVagasAbertas, Filter(SolicitacoesVaga, Status = "SOLICITADA" || Status = "EM_ANALISE" || Status = "LEITO_CEDIDO"));
@@ -195,6 +196,7 @@ Screens:
                               colTransp,
                               Filter(Transportes, Status = "AGENDADO" || Status = "SOLICITADA" || Status = "CONFIRMADA" || Status = "NO_LOCAL" || Status = "SAIU")
                           );
+                          ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
                           ClearCollect(colPassagens, FirstN(Sort(PassagensPlantao, IniciadaEm, SortOrder.Descending), 30));
                           Set(varTurnoAtual, If(Hour(Now()) >= 7 && Hour(Now()) < 19, "DIURNO", "NOTURNO"));
                           Set(varChaveTurno, Text(If(Hour(Now()) < 7, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd") & "|" & varTurnoAtual);
@@ -246,7 +248,7 @@ Screens:
                                       IsBlank(varPassagemAtual), "passagem ainda não registrada",
                                       varPassagemAtual.Status = "RASCUNHO", "passagem registrada por " & varPassagemAtual.PassadoPorNome & " às " & Text(varPassagemAtual.IniciadaEm, "hh:mm") & " · aguardando quem assume clicar em Recebi",
                                       "passagem concluída: " & varPassagemAtual.PassadoPorNome & " → " & varPassagemAtual.RecebidoPorNome & " às " & Text(varPassagemAtual.RecebidaEm, "hh:mm")
-                                  ) & Char(10) & "Mostra o que acontece nas próximas " & gHorizontePassagemH & " h. Tudo vem das outras guias; aqui você só acrescenta observações."
+                                  ) & Char(10) & "Mostra o que acontece nas próximas " & gHorizontePassagemH & " h (5 seções). Tudo vem das outras guias; aqui você só acrescenta observações."
                         X: =16
                         Y: =6
                         Width: =Parent.Width - 32
@@ -733,6 +735,142 @@ Screens:
                         Size: =11
                         BorderColor: =corBorda
                         Mode: =TextMode.MultiLine
+            - conRadioPP:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  Height: =330
+                  FillPortions: =0
+                  LayoutMinHeight: =330
+                  Fill: =Color.Transparent
+                Children:
+                  - recRadioPP:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =0
+                        Width: =Parent.Width
+                        Height: =330
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - lblSecRadioPP:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="4. Radiointervenções agendadas (" & CountRows(galRadioPP.AllItems) & ")"
+                        X: =16
+                        Y: =8
+                        Width: =640
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblOrigemRadioPP:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Da guia Radiointervenção: procedimentos aceitos pela Gerência Médica (inclui os que já passaram do horário sem registro de realizado)"
+                        X: =16
+                        Y: =32
+                        Width: =640
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - galRadioPP:
+                      Control: Gallery@2.15.0
+                      Variant: Vertical
+                      Properties:
+                        Items: |-
+                          =Sort(Filter(colRadio, Status = "ACEITA" && !IsBlank(DataAgendada) && DataAgendada <= DateAdd(varUltimaAtualizacao, gHorizontePassagemH, TimeUnit.Hours)), DataAgendada)
+                        X: =16
+                        Y: =56
+                        Width: =Parent.Width * 0.62 - 24
+                        Height: =264
+                        TemplateSize: =46
+                        TemplatePadding: =0
+                        ShowScrollbar: =true
+                      Children:
+                        - lblRad1PP:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =Text(ThisItem.DataAgendada, "dd/mm hh:mm") & " · " & ThisItem.Title & " · " & ThisItem.Procedimento
+                              X: =0
+                              Y: =2
+                              Width: =Parent.TemplateWidth
+                              Height: =22
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =10
+                              Color: =If(ThisItem.DataAgendada < Now(), corVermelho, corTexto)
+                              FontWeight: =FontWeight.Semibold
+                        - lblRad2PP:
+                            Control: Label@2.5.1
+                            Properties:
+                              Text: |-
+                                =LookUp(tblPrioridadesRadio, Codigo = ThisItem.Prioridade, Value) & With({i: LookUp(colInternados, Title = ThisItem.NrAtendimento)}, If(IsBlank(i.Title), If(IsBlank(ThisItem.Localizacao), "", " · " & ThisItem.Localizacao), " · " & Coalesce(LookUp(colSetores, Codigo = i.SetorCodigo, Sigla), i.SetorCodigo) & " leito " & i.Leito)) & " · solicitado por " & ThisItem.MedicoSolicitante & If(ThisItem.DataAgendada < Now(), " · horário já passou: marcar realizada ou remarcar", "")
+                              X: =0
+                              Y: =24
+                              Width: =Parent.TemplateWidth
+                              Height: =20
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              Color: |-
+                                =If(ThisItem.Prioridade = "URGENTE", corVermelho, corTextoSuave)
+                        - recSepRadioPP:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              X: =0
+                              Y: =Parent.TemplateHeight - 1
+                              Width: =Parent.TemplateWidth
+                              Height: =1
+                              Fill: =corBorda
+                  - lblVazioRadioPP:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Nada para o próximo plantão nesta seção."
+                        X: =16
+                        Y: =60
+                        Width: =400
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corTextoSuave
+                        Visible: =CountRows(galRadioPP.AllItems) = 0
+                  - lblObsRadioPP:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Observações desta seção"
+                        X: =Parent.Width * 0.62
+                        Y: =56
+                        Width: =300
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtObsRadioPP:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: =varPassagemAtual.ObsRadio
+                        X: =Parent.Width * 0.62
+                        Y: =76
+                        Width: =Parent.Width * 0.38 - 16
+                        Height: =244
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
             - conTranspPP:
                 Control: GroupContainer@1.3.0
                 Variant: ManualLayout
@@ -756,7 +894,7 @@ Screens:
                       Control: Label@2.5.1
                       Properties:
                         Text: |-
-                          ="4. Previsão de transporte (" & CountRows(galTranspPP.AllItems) & ")"
+                          ="5. Previsão de transporte (" & CountRows(galTranspPP.AllItems) & ")"
                         X: =16
                         Y: =8
                         Width: =640
@@ -942,7 +1080,9 @@ Screens:
                           "Obs.: " & txtObsRecepPP.Text & Char(10) & Char(10) &
                           "3. CATETERISMOS (" & CountRows(galCatePP.AllItems) & ")" & Char(10) & Concat(galCatePP.AllItems, "- " & Text(DataHoraExame, "dd/mm hh:mm") & " · " & Title & " · " & LookUp(tblTiposCate, Codigo = Tipo, Value) & If(IsBlank(NrAtendimento), If(IsBlank(ServicoOrigem), "", " · " & ServicoOrigem), " · atend. " & NrAtendimento), Char(10)) & Char(10) &
                           "Obs.: " & txtObsCatePP.Text & Char(10) & Char(10) &
-                          "4. PREVISÃO DE TRANSPORTE (" & CountRows(galTranspPP.AllItems) & ")" & Char(10) & Concat(galTranspPP.AllItems, "- " & Text(AgendadoPara, "dd/mm hh:mm") & " · " & Title & " → " & Destino & " · " & LookUp(tblStatusTransporte, Codigo = Status, Value), Char(10)) & Char(10) &
+                          "4. RADIOINTERVENÇÕES AGENDADAS (" & CountRows(galRadioPP.AllItems) & ")" & Char(10) & Concat(galRadioPP.AllItems, "- " & Text(DataAgendada, "dd/mm hh:mm") & " · " & Title & " · " & Procedimento & " · " & LookUp(tblPrioridadesRadio, Codigo = Prioridade, Value) & If(IsBlank(NrAtendimento), If(IsBlank(Localizacao), "", " · " & Localizacao), " · atend. " & NrAtendimento) & If(DataAgendada < Now(), " · horário já passou", ""), Char(10)) & Char(10) &
+                          "Obs.: " & txtObsRadioPP.Text & Char(10) & Char(10) &
+                          "5. PREVISÃO DE TRANSPORTE (" & CountRows(galTranspPP.AllItems) & ")" & Char(10) & Concat(galTranspPP.AllItems, "- " & Text(AgendadoPara, "dd/mm hh:mm") & " · " & Title & " → " & Destino & " · " & LookUp(tblStatusTransporte, Codigo = Status, Value), Char(10)) & Char(10) &
                           "Obs.: " & txtObsTranspPP.Text & Char(10) & Char(10) &
                           "OBSERVAÇÕES GERAIS: " & txtObsGeraisPP.Text},
                               Patch(
@@ -959,6 +1099,7 @@ Screens:
                                       ObsPS: txtObsPSPP.Text,
                                       ObsRecepcao: txtObsRecepPP.Text,
                                       ObsCateterismo: txtObsCatePP.Text,
+                                      ObsRadio: txtObsRadioPP.Text,
                                       ObsTransporte: txtObsTranspPP.Text,
                                       ObsGerais: txtObsGeraisPP.Text,
                                       Snapshot: snap

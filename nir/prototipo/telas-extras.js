@@ -366,7 +366,7 @@
   }
 
   // ========================================================= PASSAGEM DE PLANTÃO
-  let todosPS = false, obsPP = { ps: "", rec: "", cat: "", tr: "", ger: "" };
+  let todosPS = false, obsPP = { ps: "", rec: "", cat: "", rd: "", tr: "", ger: "" };
   const turnoAtual = () => (new Date().getHours() >= 7 && new Date().getHours() < 19 ? "Diurno (07h–19h)" : "Noturno (19h–07h)");
   function secoesPassagem() {
     const lim = Date.now() + 24 * 36e5;
@@ -375,10 +375,12 @@
     const rec = estado.recepcoes.filter((r) => (r.Status === "PREVISTO" || r.Status === "CHEGOU") && r.PrevistoPara <= lim).sort((a, b) => a.PrevistoPara - b.PrevistoPara);
     const cat = estado.cateterismos.filter((c) => cateAtivo(c) && c.DataHoraExame <= lim).sort((a, b) => a.DataHoraExame - b.DataHoraExame);
     const tr = estado.transportes.filter((t) => ATIVOS_TR.includes(t.Status) && (t.Status === "SAIU" || t.AgendadoPara <= lim)).sort((a, b) => a.AgendadoPara - b.AgendadoPara);
+    const rd = (estado.radio || []).filter((x) => x.Status === "ACEITA" && x.DataAgendada && x.DataAgendada <= lim).sort((a, b) => a.DataAgendada - b.DataAgendada);
     return {
       ps: ps.map(({ i, s }) => `${i.Leito} · ${i.Paciente}${s ? ` → ${sigla(s.SetorDestino)} · ${STATUS[s.Status]} · ${CONDICOES[s.CondicaoTransporte]} · aguardando há ${NX.minutosTexto((Date.now() - s.SolicitadoEm) / 60000)}` : " · sem solicitação de vaga"}`),
       rec: rec.map((r) => `${dataHoraBR(r.PrevistoPara)} · ${r.Title} · ${SECOES[r.Secao]} · ${r.ServicoOrigem} · ${ST_REC[r.Status]}${r.PrecisaCateterismo ? " · cateterismo " + dataHoraBR(r.DataCateterismo) : ""}`),
       cat: cat.map((c) => `${dataHoraBR(c.DataHoraExame)} · ${c.Title} · ${TIPOS_CATE[c.Tipo][0]}${c.NrAtendimento ? " · atend. " + c.NrAtendimento : c.ServicoOrigem ? " · " + c.ServicoOrigem : ""}`),
+      rd: rd.map((x) => { const i = estado.internacoes.find((y) => y.NrAtendimento === x.NrAtendimento && y.Status === "INTERNADO"); return `${dataHoraBR(x.DataAgendada)} · ${x.Title} · ${x.Procedimento} · ${x.Prioridade === "URGENTE" ? "Urgente" : "Eletiva"}${i ? ` · ${sigla(i.SetorCodigo)} leito ${i.Leito}` : x.Localizacao ? " · " + x.Localizacao : ""}${x.DataAgendada < new Date() ? " · horário já passou: marcar realizada ou remarcar" : ""}`; }),
       tr: tr.map((t) => `${dataHoraBR(t.AgendadoPara)} · ${t.Title} → ${t.Destino} · ${ST_TR[t.Status]} · checklist ${chkSoma(t)}/9`),
     };
   }
@@ -393,7 +395,8 @@
     ${sec(1, "ps", "PS com vaga solicitada", "Da Gestão de Vagas: PS Geral, PS Oncologia e Emergência", `<button class="aba" data-x="ppTodos" aria-selected="${todosPS}">${todosPS ? "Mostrando todos do PS" : "Só com vaga solicitada"}</button>`)}
     ${sec(2, "rec", "Previsão de Recepção", "Pacientes aceitos via CROSS previstos para chegar (inclui atrasados)")}
     ${sec(3, "cat", "Cateterismos", "Agenda de cateterismos nas próximas 24 h")}
-    ${sec(4, "tr", "Previsão de transporte", "Da guia Ambulâncias, mais quem está fora do hospital e pode voltar")}
+    ${sec(4, "rd", "Radiointervenções agendadas", "Da guia Radiointervenção: procedimentos aceitos pela Gerência Médica nas próximas 24 h")}
+    ${sec(5, "tr", "Previsão de transporte", "Da guia Ambulâncias, mais quem está fora do hospital e pode voltar")}
     <div class="cartao"><h2>Registro da passagem</h2><div class="campo"><label for="ppger">Observações gerais do plantão</label><textarea id="ppger" data-xc="ppObs" data-v="ger" rows="3">${h(obsPP.ger)}</textarea></div>
       <div class="linha-acoes">${ehNIR() ? `<button class="btn" data-x="ppRegistrar" ${pa && pa.Status === "CONCLUIDA" ? "disabled" : ""}>${pa ? "Atualizar passagem registrada" : "Registrar passagem"}</button>${pa && pa.Status === "RASCUNHO" ? '<button class="btn ok" data-x="ppRecebi">Recebi o plantão</button><span class="suave">(no app, este botão só aparece para quem assume, logado com a própria conta)</span>' : ""}` : ""}</div></div>
     <div class="cartao"><h2>Passagens anteriores</h2><div class="lista">${estado.passagens.slice().sort((a, b) => b.IniciadaEm - a.IniciadaEm).map((p) => `<div class="it"><span>${dataBR(p.IniciadaEm)} · ${p.Turno === "DIURNO" ? "Diurno" : "Noturno"} · ${h(p.PassadoPorNome)}${p.RecebidoPorNome ? " → " + h(p.RecebidoPorNome) + " às " + fmtHora(p.RecebidaEm) : " (não recebida)"}</span><button class="btn sec peq" data-x="ppVer" data-id="${p.ID}">Ver</button></div>`).join("")}</div></div>`;
@@ -535,7 +538,7 @@
     ppTodos: () => (todosPS = !todosPS),
     ppRegistrar: () => {
       const s = secoesPassagem();
-      const snap = `PASSAGEM DE PLANTÃO DO NIR · ${turnoAtual()} · ${new Date().toLocaleString("pt-BR")}\nPassado por: ${eu()}\n\n` + [["ps", "1. PS COM VAGA SOLICITADA"], ["rec", "2. PREVISÃO DE RECEPÇÃO"], ["cat", "3. CATETERISMOS"], ["tr", "4. PREVISÃO DE TRANSPORTE"]].map(([k, t]) => `${t} (${s[k].length})\n${s[k].map((l) => "- " + l).join("\n")}\nObs.: ${obsPP[k]}`).join("\n\n") + `\n\nOBSERVAÇÕES GERAIS: ${obsPP.ger}`;
+      const snap = `PASSAGEM DE PLANTÃO DO NIR · ${turnoAtual()} · ${new Date().toLocaleString("pt-BR")}\nPassado por: ${eu()}\n\n` + [["ps", "1. PS COM VAGA SOLICITADA"], ["rec", "2. PREVISÃO DE RECEPÇÃO"], ["cat", "3. CATETERISMOS"], ["rd", "4. RADIOINTERVENÇÕES AGENDADAS"], ["tr", "5. PREVISÃO DE TRANSPORTE"]].map(([k, t]) => `${t} (${s[k].length})\n${s[k].map((l) => "- " + l).join("\n")}\nObs.: ${obsPP[k]}`).join("\n\n") + `\n\nOBSERVAÇÕES GERAIS: ${obsPP.ger}`;
       estado.passagemAtual = { ID: novoId(), Turno: new Date().getHours() >= 7 && new Date().getHours() < 19 ? "DIURNO" : "NOTURNO", IniciadaEm: new Date(), PassadoPorNome: eu(), Status: "RASCUNHO", Snapshot: snap };
       toast("Passagem registrada. Quem assume deve clicar em Recebi o plantão.");
     },

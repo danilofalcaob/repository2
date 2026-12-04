@@ -10,6 +10,7 @@ Refresh(SolicitacoesVaga);
 Refresh(Recepcoes);
 Refresh(Cateterismos);
 Refresh(Transportes);
+Refresh(Radiointervencoes);
 Refresh(PassagensPlantao);
 ClearCollect(colInternados, Filter(Internacoes, Status = "INTERNADO"));
 ${CARREGA_VAGAS_ABERTAS};
@@ -19,6 +20,7 @@ ClearCollect(
     colTransp,
     Filter(Transportes, Status = "AGENDADO" || Status = "SOLICITADA" || Status = "CONFIRMADA" || Status = "NO_LOCAL" || Status = "SAIU")
 );
+ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
 ClearCollect(colPassagens, FirstN(Sort(PassagensPlantao, IniciadaEm, SortOrder.Descending), 30));
 Set(varTurnoAtual, If(Hour(Now()) >= 7 && Hour(Now()) < 19, "DIURNO", "NOTURNO"));
 Set(varChaveTurno, Text(If(Hour(Now()) < 7, DateAdd(Today(), -1, TimeUnit.Days), Today()), "yyyy-mm-dd") & "|" & varTurnoAtual);
@@ -54,11 +56,13 @@ Sort(
 
 const ITENS_RECEP = `Sort(Filter(colRecep, PrevistoPara <= ${H}), PrevistoPara)`;
 const ITENS_CATE = `Sort(Filter(colCate, (Status = "AGENDADO" || Status = "REMARCADO") && DataHoraExame <= ${H}), DataHoraExame)`;
+const ITENS_RADIO = `Sort(Filter(colRadio, Status = "ACEITA" && !IsBlank(DataAgendada) && DataAgendada <= ${H}), DataAgendada)`;
 const ITENS_TRANSP = `Sort(Filter(colTransp, Status = "SAIU" || AgendadoPara <= ${H}), AgendadoPara)`;
 
 const LINHA_PS = `Leito & " · " & Paciente & If(IsBlank(SolId), " · sem solicitação de vaga", " → " & ${SIGLA("Destino")} & " · " & LookUp(tblStatusVaga, Codigo = StatusSol, Value) & " · " & LookUp(tblCondicoes, Codigo = Condicao, Value) & " · aguardando há " & DateDiff(SolicitadoEm, Now(), TimeUnit.Minutes) & " min")`;
 const LINHA_RECEP = `Text(PrevistoPara, "dd/mm hh:mm") & " · " & Title & " · " & LookUp(tblSecoesRecepcao, Codigo = Secao, Value) & " · " & ServicoOrigem & " · " & LookUp(tblStatusRecepcao, Codigo = Status, Value) & If(PrecisaCateterismo, " · cateterismo " & Text(DataCateterismo, "dd/mm hh:mm"), "")`;
 const LINHA_CATE = `Text(DataHoraExame, "dd/mm hh:mm") & " · " & Title & " · " & LookUp(tblTiposCate, Codigo = Tipo, Value) & If(IsBlank(NrAtendimento), If(IsBlank(ServicoOrigem), "", " · " & ServicoOrigem), " · atend. " & NrAtendimento)`;
+const LINHA_RADIO = `Text(DataAgendada, "dd/mm hh:mm") & " · " & Title & " · " & Procedimento & " · " & LookUp(tblPrioridadesRadio, Codigo = Prioridade, Value) & If(IsBlank(NrAtendimento), If(IsBlank(Localizacao), "", " · " & Localizacao), " · atend. " & NrAtendimento) & If(DataAgendada < Now(), " · horário já passou", "")`;
 const LINHA_TRANSP = `Text(AgendadoPara, "dd/mm hh:mm") & " · " & Title & " → " & Destino & " · " & LookUp(tblStatusTransporte, Codigo = Status, Value)`;
 
 const SNAPSHOT = `
@@ -70,7 +74,9 @@ const SNAPSHOT = `
 "Obs.: " & txtObsRecepPP.Text & Char(10) & Char(10) &
 "3. CATETERISMOS (" & CountRows(galCatePP.AllItems) & ")" & Char(10) & Concat(galCatePP.AllItems, "- " & ${LINHA_CATE}, Char(10)) & Char(10) &
 "Obs.: " & txtObsCatePP.Text & Char(10) & Char(10) &
-"4. PREVISÃO DE TRANSPORTE (" & CountRows(galTranspPP.AllItems) & ")" & Char(10) & Concat(galTranspPP.AllItems, "- " & ${LINHA_TRANSP}, Char(10)) & Char(10) &
+"4. RADIOINTERVENÇÕES AGENDADAS (" & CountRows(galRadioPP.AllItems) & ")" & Char(10) & Concat(galRadioPP.AllItems, "- " & ${LINHA_RADIO}, Char(10)) & Char(10) &
+"Obs.: " & txtObsRadioPP.Text & Char(10) & Char(10) &
+"5. PREVISÃO DE TRANSPORTE (" & CountRows(galTranspPP.AllItems) & ")" & Char(10) & Concat(galTranspPP.AllItems, "- " & ${LINHA_TRANSP}, Char(10)) & Char(10) &
 "Obs.: " & txtObsTranspPP.Text & Char(10) & Char(10) &
 "OBSERVAÇÕES GERAIS: " & txtObsGeraisPP.Text`;
 
@@ -91,6 +97,7 @@ With(
             ObsPS: txtObsPSPP.Text,
             ObsRecepcao: txtObsRecepPP.Text,
             ObsCateterismo: txtObsCatePP.Text,
+            ObsRadio: txtObsRadioPP.Text,
             ObsTransporte: txtObsTranspPP.Text,
             ObsGerais: txtObsGeraisPP.Text,
             Snapshot: snap
@@ -143,7 +150,7 @@ export function telaPassagem() {
             IsBlank(varPassagemAtual), "passagem ainda não registrada",
             varPassagemAtual.Status = "RASCUNHO", "passagem registrada por " & varPassagemAtual.PassadoPorNome & " às " & Text(varPassagemAtual.IniciadaEm, "hh:mm") & " · aguardando quem assume clicar em Recebi",
             "passagem concluída: " & varPassagemAtual.PassadoPorNome & " → " & varPassagemAtual.RecebidoPorNome & " às " & Text(varPassagemAtual.RecebidaEm, "hh:mm")
-        ) & Char(10) & "Mostra o que acontece nas próximas " & gHorizontePassagemH & " h. Tudo vem das outras guias; aqui você só acrescenta observações."`,
+        ) & Char(10) & "Mostra o que acontece nas próximas " & gHorizontePassagemH & " h (5 seções). Tudo vem das outras guias; aqui você só acrescenta observações."`,
         16,
         6,
         "Parent.Width - 32",
@@ -230,8 +237,35 @@ export function telaPassagem() {
       "txtObsCatePP"
     ),
     secao(
-      "Transp",
+      "Radio",
       4,
+      "Radiointervenções agendadas",
+      "Da guia Radiointervenção: procedimentos aceitos pela Gerência Médica (inclui os que já passaram do horário sem registro de realizado)",
+      ITENS_RADIO,
+      46,
+      [
+        lbl("lblRad1PP", `Text(ThisItem.DataAgendada, "dd/mm hh:mm") & " · " & ThisItem.Title & " · " & ThisItem.Procedimento`, 0, 2, "Parent.TemplateWidth", 22, {
+          Size: 10,
+          FontWeight: "FontWeight.Semibold",
+          Color: `If(ThisItem.DataAgendada < Now(), corVermelho, corTexto)`,
+        }),
+        lbl(
+          "lblRad2PP",
+          `LookUp(tblPrioridadesRadio, Codigo = ThisItem.Prioridade, Value) & With({i: LookUp(colInternados, Title = ThisItem.NrAtendimento)}, If(IsBlank(i.Title), If(IsBlank(ThisItem.Localizacao), "", " · " & ThisItem.Localizacao), " · " & ${SIGLA("i.SetorCodigo")} & " leito " & i.Leito)) & " · solicitado por " & ThisItem.MedicoSolicitante & If(ThisItem.DataAgendada < Now(), " · horário já passou: marcar realizada ou remarcar", "")`,
+          0,
+          24,
+          "Parent.TemplateWidth",
+          20,
+          { Size: 9, Color: `If(ThisItem.Prioridade = "URGENTE", corVermelho, corTextoSuave)` }
+        ),
+        sep("Radio"),
+      ],
+      "ObsRadio",
+      "txtObsRadioPP"
+    ),
+    secao(
+      "Transp",
+      5,
       "Previsão de transporte",
       "Da guia Ambulâncias: transportes no horizonte e pacientes fora do hospital que podem voltar",
       ITENS_TRANSP,
