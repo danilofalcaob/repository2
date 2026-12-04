@@ -48,17 +48,17 @@ Tasy (Ctrl+E em cada setor) ──copiar/colar──► Power Apps "NIR – Comm
 Antes de montar no Power Apps, abra o **protótipo visual**:
 **https://claude.ai/artifact/QQGAFStk4wuUNwmejzQgP2** (código em
 [`prototipo/`](prototipo/)).
-- Usa dados fictícios e mostra como ficam as **10 guias**.
+- Usa dados fictícios e mostra como ficam as **11 guias**.
 - Dá para testar os fluxos principais: colar um Ctrl+E de exemplo, solicitar vaga e
   ceder leito, marcar pendências no Kanban, agendar cateterismo pela Recepção,
   importar a agenda e as metas, registrar a passagem de plantão.
 - Também dá para trocar o perfil simulado (NIR, Solicitante, Permanência,
-  Visualização).
+  Gerência Médica, Visualização).
 - Serve para validar o layout com a equipe do NIR antes da montagem.
 
 ---
 
-## As 10 guias
+## As 11 guias
 
 | Guia | O que faz | Quem usa |
 |---|---|---|
@@ -72,6 +72,7 @@ Antes de montar no Power Apps, abra o **protótipo visual**:
 | **Cateterismos** | Agenda por dia com os 4 tipos de paciente, importação da planilha, realizado/remarcado/suspenso/cancelado, atalho para solicitar vaga | NIR, Visualização |
 | **Previsão de Recepção** | Casos aceitos via CROSS (Ambulatoriais e Eletivas), desfechos e check de cateterismo que agenda o exame na guia Cateterismos | NIR, Visualização |
 | **Passagem de Plantão** | PS com vaga, recepções, cateterismos e transportes das próximas 24 h, observações por seção, registro e "Recebi" com histórico | NIR |
+| **Radiointervenção** | Pedidos vindos do Microsoft Forms (fluxo F5), da planilha do Forms ou do app. A Gerência Médica aceita com data, recusa ou pede informação; o app acompanha o prazo de avaliação, a agenda e o histórico; o fluxo F6 avisa o solicitante por e-mail | NIR, Gerência Médica, Visualização |
 
 Os setores cadastrados são 14:
 - PS Geral, PS Oncologia, Emergência e UTI.
@@ -98,11 +99,11 @@ leito e higienização, e integração direta com o Tasy quando a TI puder. Veja
 nir/
   README.md                          este arquivo
   docs/                              guias passo a passo (00 a 07)
-  sharepoint/provisionar-listas.js   cria as 18 listas, colunas, índices, os 14 setores, as metas iniciais e o seu perfil NIR
+  sharepoint/provisionar-listas.js   cria as 19 listas, colunas, índices, os 14 setores, as metas iniciais e o seu perfil NIR
   powerapps/App.Formulas.fx          fórmulas globais (sintaxe com vírgula — Power Apps em inglês)
   powerapps/App.OnStart.fx           inicialização do app
   powerapps/pt-BR/                   os mesmos arquivos na sintaxe com ponto e vírgula (Power Apps em português)
-  powerapps/telas/*.pa.yaml          as 10 telas prontas para colar no Power Apps Studio (e a cópia pt-BR)
+  powerapps/telas/*.pa.yaml          as 11 telas prontas para colar no Power Apps Studio (e a cópia pt-BR)
   exemplos/*.tsv                     censos fictícios para testar a importação
   prototipo/                         protótipo visual navegável (dados fictícios)
   ferramentas/                       gerador das telas (pa/: uma guia por arquivo), conversor pt-BR e testes

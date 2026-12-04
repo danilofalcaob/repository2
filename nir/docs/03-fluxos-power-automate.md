@@ -9,6 +9,8 @@ Office 365 Outlook. Nenhum exige licença premium.
 | **F2 · Alerta de SLA** | A cada 15 minutos | Avisa no Teams quando uma solicitação atinge 80% do SLA e quando estoura (uma vez cada) |
 | **F3 · Fechamento diário** | Todo dia às 00:10 | Grava os indicadores do dia anterior em `IndicadoresDiarios`, a base das metas automáticas |
 | **F4 · Checklist de transporte** (opcional) | Todo dia às 16:30 | Avisa no Teams os transportes de amanhã com checklist incompleto |
+| **F5 · Forms → Radiointervenção** | A cada resposta do Forms | Grava o pedido na lista `Radiointervencoes` e avisa a Gerência Médica no Teams |
+| **F6 · Aviso ao solicitante** (opcional) | Quando a Gerência decide | Envia e-mail ao médico solicitante: aceito (com data), recusado (com motivo), informação pendente ou remarcado |
 
 **Antes de começar:**
 1. Crie no Teams do NIR um canal para os avisos, por exemplo **"Alertas NIR"**. Pode
@@ -230,6 +232,83 @@ e a coluna `Agregacao` diz se o mês é a **média** ou a **soma** dos dias.
        `concat(item()?['Title'], ' → ', item()?['Destino'])`.
      - **Teams · Postar mensagem**:
        `🚑 Transportes de amanhã com checklist incompleto (@{length(body('Incompletos'))}): @{join(body('Linhas'), '; ')}`
+
+---
+
+## F5 · Forms → Radiointervenção
+
+**Antes:**
+- O formulário precisa ser **seu** ou ter você como **coautor**: no Forms, use
+  **Compartilhar > Compartilhar para colaborar**. Sem isso, o Power Automate não
+  enxerga o formulário.
+- No Forms, em **Configurações**, deixe **"Somente pessoas da minha organização
+  podem responder"** e **"Registrar nome"** ligados. Assim o e-mail do médico vem
+  junto, e o F6 consegue responder a ele.
+
+**Criar:** **+ Criar > Fluxo da nuvem automatizado**, nome
+`NIR F5 - Forms Radiointervencao`, gatilho **Microsoft Forms · Quando uma nova
+resposta é enviada** (escolha o formulário).
+
+1. **Microsoft Forms · Obter detalhes da resposta**: mesmo formulário; ID da resposta =
+   `List of response notifications Response Id` (conteúdo dinâmico).
+2. **SharePoint · Obter itens** **`JaExiste`**: lista `Radiointervencoes` · filtro
+   `FormsId eq '{ID da resposta}'` · Contagem superior `1`.
+3. **Condição**: `length(body('JaExiste')?['value'])` **é igual a** `0` (evita
+   duplicar se o fluxo rodar duas vezes).
+4. **Se sim → SharePoint · Criar item** em `Radiointervencoes`. Nas colunas, use o
+   conteúdo dinâmico das perguntas do seu formulário:
+
+   | Coluna | Valor |
+   |---|---|
+   | Title | pergunta "Nome do paciente" |
+   | FormsId | ID da resposta |
+   | Origem | `FORMS` |
+   | NrAtendimento · Idade · Localizacao | perguntas correspondentes (se existirem) |
+   | Procedimento · Indicacao · InfoClinicas | perguntas correspondentes |
+   | Prioridade | `if(contains(toLower(<pergunta Prioridade>), 'urg'), 'URGENTE', 'ELETIVA')` |
+   | MedicoSolicitante · CRM | perguntas correspondentes (ou "E-mail do respondente") |
+   | SolicitanteEmail | `toLower(<E-mail do respondente>)` |
+   | SolicitadoEm | **Hora do envio** (Submission time) |
+   | Status | `SOLICITADA` |
+   | Historico | `concat(formatDateTime(convertFromUtc(utcNow(), 'E. South America Standard Time'), 'dd/MM/yyyy HH:mm'), ' · pedido recebido pelo Forms', decodeUriComponent('%0A'))` |
+5. Ainda em **Se sim → Teams · Postar mensagem em um chat ou canal**:
+   - Postar como **Flow bot**, em **Chat com o Flow bot**.
+   - Destinatário: o e-mail da Gerente Médica.
+   - Mensagem: `🩻 Novo pedido de radiointervenção: <paciente> · <procedimento> · <prioridade>. Avalie no app NIR › Radiointervenção.`
+
+**Teste:** responda o formulário. Em até 1 minuto o pedido aparece na aba
+"Aguardando avaliação".
+
+> **Pedidos que já estão na planilha** (antes do F5 existir): use **Importar planilha
+> do Forms** na própria guia. A coluna **ID** do Forms impede duplicar, então dá para
+> colar a planilha inteira quantas vezes quiser.
+
+---
+
+## F6 · Aviso ao solicitante (opcional)
+
+**Criar:** fluxo automatizado `NIR F6 - Aviso Radiointervencao`, gatilho
+**SharePoint · Quando um item é criado ou modificado**, lista `Radiointervencoes`.
+
+1. **Compor** **`Chave`**:
+   `concat(triggerOutputs()?['body/Status'], '|', triggerOutputs()?['body/DataAgendada'])`
+2. **Condição** (modo avançado):
+   `@and(contains(createArray('ACEITA','RECUSADA','PENDENTE_INFO'), triggerOutputs()?['body/Status']), not(equals(outputs('Chave'), triggerOutputs()?['body/NotificadoStatus'])), not(empty(triggerOutputs()?['body/SolicitanteEmail'])))`
+3. **Se sim:**
+   - **Office 365 Outlook · Enviar um email (V2)** para `SolicitanteEmail`:
+     - Assunto: `Radiointervenção · <Title> · <Status>`
+     - Corpo, conforme o status:
+       - **ACEITA**: "agendado para <DataAgendada>".
+       - **RECUSADA**: "motivo: <MotivoDecisao>".
+       - **PENDENTE_INFO**: "falta: <MotivoDecisao>".
+     - Use uma **Condição** ou um **Switch** sobre o Status para montar o texto.
+   - **SharePoint · Atualizar item**:
+     - Id = `ID` do gatilho.
+     - Title = `Title` do gatilho.
+     - **NotificadoStatus** = `outputs('Chave')`.
+
+   Essa atualização dispara o fluxo de novo, mas a condição dá "não" e ele para, sem
+   enviar e-mail repetido. Uma **remarcação** muda a data e gera um novo aviso.
 
 ---
 

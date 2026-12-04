@@ -1,6 +1,6 @@
 # 01 · Modelo de dados e criação das listas
 
-Os dados do NIR ficam em **18 listas do SharePoint** no site "NIR – Command Center".
+Os dados do NIR ficam em **19 listas do SharePoint** no site "NIR – Command Center".
 
 ## Como as listas foram pensadas
 
@@ -257,7 +257,7 @@ configurável em `App.Formulas`.
 
 ## Listas das demais guias
 
-O mesmo script cria estas 9 listas (são 18 no total). Estes são os campos principais;
+O mesmo script cria estas 10 listas (são 19 no total). Estes são os campos principais;
 a lista completa de colunas está em `sharepoint/provisionar-listas.js`.
 
 | Lista | Guia | Chave / colunas principais |
@@ -269,6 +269,7 @@ a lista completa de colunas está em `sharepoint/provisionar-listas.js`.
 | `Cateterismos` | Cateterismos | Title = paciente · NrAtendimento (internados) · DataHoraExame · ChaveData · Tipo (`EXTERNO_ELETIVO`, `EXTERNO_URGENCIA_RELATIVA`, `INTERNADO_ELETIVO`, `INTERNADO_URGENCIA`) · Procedimento · MedicoSolicitante · ServicoOrigem · Status (`AGENDADO`, `REALIZADO`, `REMARCADO`, `SUSPENSO`, `CANCELADO`) · DestinoPosExame · Origem (`PLANILHA`, `RECEPCAO`, `MANUAL`) · RecepcaoId |
 | `Recepcoes` | Previsão de Recepção | Title = paciente · NrFichaCROSS · Secao (`AMBULATORIAL`, `ELETIVA`) · ServicoOrigem · MunicipioOrigem · Especialidade · Motivo · PrevistoPara · SetorPrevisto · PrecisaCateterismo · DataCateterismo · TipoCateterismo · CateterismoId · Status (`PREVISTO`, `CHEGOU`, `INTERNADO`, `RETORNOU_ORIGEM`, `NAO_COMPARECEU`, `CANCELADO`) · ChegadaEm · DesfechoEm · NrAtendimento |
 | `PassagensPlantao` | Passagem de Plantão | Title = `AAAA-MM-DD\|TURNO` · Turno · Status (`RASCUNHO`, `CONCLUIDA`) · PassadoPor · RecebidoPor · IniciadaEm · RecebidaEm · observações por seção · **Snapshot** (cópia em texto de tudo o que foi passado) |
+| `Radiointervencoes` | Radiointervenção | Title = paciente · FormsId (ID da resposta do Forms, evita duplicar) · Origem (`FORMS`, `PLANILHA`, `MANUAL`) · NrAtendimento · Localizacao · Procedimento · Prioridade (`URGENTE`/`ELETIVA`) · Indicacao · InfoClinicas · MedicoSolicitante · CRM · SolicitanteEmail · SolicitadoEm · Status (`SOLICITADA`, `PENDENTE_INFO`, `ACEITA`, `RECUSADA`, `REALIZADA`, `CANCELADA`) · DataAgendada · DecididoEm/Por · MotivoDecisao · RealizadoEm · **Historico** (texto com cada ação) · NotificadoStatus (usado pelo fluxo F6) |
 | `MetasIndicadores` | Metas | Codigo (único) · Title = nome da meta · Unidade · Sentido (`MAIOR`/`MENOR` é melhor) · MetaPadrao · Fonte (`AUTOMATICA`/`PLANILHA`) · IndicadorDiario e Agregacao (`MEDIA`/`SOMA`) para as automáticas · Ordem · Ativo |
 | `MetasValores` | Metas | Title = `codigo\|AAAA-MM` · Codigo · Competencia · Meta · Realizado (metas de planilha) |
 
@@ -297,5 +298,6 @@ Recepcoes.CateterismoId ──► Cateterismos.ID        Cateterismos.RecepcaoId
 Recepcoes.NrAtendimento ─┐
 Cateterismos.NrAtendimento ─┼──► Internacoes.Title (setor e leito atuais vêm do censo)
 Transportes.NrAtendimento ─┤
+Radiointervencoes.NrAtendimento ─┤
 PermanenciaAcompanhamento.Title / PermanenciaTopicos.NrAtendimento / PrevisoesAlta.Title ─┘
 ```

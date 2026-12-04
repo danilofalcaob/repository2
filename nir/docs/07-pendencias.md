@@ -48,7 +48,27 @@ telas) ou se precisa de um ajuste no código, que eu faço.
 | K2 | PS na passagem | Só com vaga solicitada, com botão para mostrar todos | — |
 | K3/K4 | Registro e observações | Registrar + "Recebi" + histórico com cópia; observações por seção e gerais | — |
 | K5 | Horizonte da passagem | 24 h | `App.Formulas` → `gHorizontePassagemH` |
+| M1 | Perguntas do Forms / colunas da planilha | Reconhece as colunas automáticas do Forms (ID, Hora de conclusão, Email, Nome) e perguntas como "Nome do paciente", "Número do atendimento", "Procedimento solicitado", "Prioridade", "Indicação clínica" | `App.Formulas` → `tblMapaRadio` (acrescente sinônimos) e o mapeamento do F5 |
+| M3 | Prioridade | Urgente (se o texto tiver "urg" ou "emerg") ou Eletiva | `tblPrioridadesRadio` |
+| M4 | Prazo para a Gerência decidir | 48 h | `App.Formulas` → `gPrazoAvaliacaoRadioH` |
+| M5 | Quem decide | Só o perfil `GERENCIA_MEDICA`; o NIR marca realizada/remarca/cancela | `App.Formulas` → `gNirValidaRadio` (true = NIR também decide) |
+| M7 | Aviso ao solicitante | Por e-mail, a cada decisão e remarcação (F6, opcional) | Fluxo F6 |
 | L2 | Ordem do menu | As 7 originais e as 3 novas no fim | `App.Formulas` → `tblMenu` (a ordem da tabela é a do menu) |
+
+## M. Nova guia · Radiointervenção
+
+| # | Pendência | Destrava |
+|---|---|---|
+| M1 | [ ] Print das **perguntas do Forms** (ou do cabeçalho da planilha de respostas), sem dados de paciente | Radiointervenção (F5 e importação) |
+| M2 | [ ] Lista dos **procedimentos** oferecidos | Radiointervenção |
+| M3 | [ ] **Prioridades** usadas (urgente/eletiva ou outra classificação) | Radiointervenção |
+| M4 | [ ] **Prazo** para a Gerência Médica decidir | Radiointervenção |
+| M5 | [ ] Só a Gerente Médica decide, ou também o NIR? | Radiointervenção |
+| M6 | [ ] Quem **substitui** a Gerente Médica (férias, plantão)? Receberá o mesmo perfil | Uso |
+| M7 | [ ] Ligar o **aviso por e-mail** ao solicitante (F6)? | Uso |
+| M8 | [ ] De quem é o **formulário** (conta dona)? Você precisa ser dono ou coautor para criar o F5 | F5 |
+| M9 | [ ] O Forms está **restrito à organização** e registra o nome? (Necessário para saber o e-mail do solicitante) | F5/F6 |
+| M10 | [ ] Mostrar as radiointervenções agendadas na **Passagem de Plantão** (como os cateterismos)? | Passagem |
 
 **Ainda não implementado** (precisa de definição):
 - **C7**: cadastro manual, na Gestão de Vagas, de paciente que ainda não apareceu no

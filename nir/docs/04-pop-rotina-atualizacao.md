@@ -213,3 +213,25 @@ pode mudar ([07-pendencias.md](07-pendencias.md)).
    dias ou mais, cancelamentos) se atualizam sozinhas, todo dia, pelo fluxo F3.
 3. Para mudar o valor da meta, o nome ou o sentido (maior ou menor é melhor), edite a
    lista **MetasIndicadores** (botão **Cadastro das metas**).
+
+## Radiointervenção
+
+| Quem | O que fazer |
+|---|---|
+| **Médico solicitante** | Responde o **Microsoft Forms** de radiointervenção. Não precisa abrir o app. O pedido entra sozinho (fluxo F5) |
+| **Gerente Médica** | Recebe o aviso no Teams e abre o app, que já abre na guia **Radiointervenção**. Em **Aguardando avaliação**, para cada pedido, faz uma das três ações abaixo |
+| **NIR** | Acompanha os pedidos **fora do prazo** de avaliação (48 h ❓) e cobra a decisão. Depois do aceite, marca **Realizada**, **Remarcar** ou **Cancelar** |
+
+Ações da Gerente Médica em cada pedido:
+- **Aceitar e agendar**: escolhe a data e a hora. A observação é opcional.
+- **Pedir informação**: escreve o que falta. O pedido vai para "Pendente de
+  informação" até chegar a resposta. A decisão pode ser tomada direto nessa aba.
+- **Recusar**: o motivo é obrigatório.
+
+- Toda ação fica no **histórico** do pedido (botão **Ver pedido**), com data, hora e
+  autor.
+- Com o fluxo F6 ligado, o solicitante recebe um e-mail a cada decisão e a cada
+  remarcação.
+- Pedidos que chegaram por outro meio (telefone, papel): **+ Novo pedido**.
+- Pedidos antigos da planilha do Forms: **Importar planilha do Forms**. Os já
+  importados são ignorados pelo ID.

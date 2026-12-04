@@ -251,6 +251,31 @@ a seção fica como "em breve" ou recebe um registro simples de transportes ❓.
 
 ---
 
+## Radiointervenção ✅
+
+```
+Médico solicitante ──Forms──► F5 (Power Automate) ──► lista Radiointervencoes ──► app: guia Radiointervenção
+                                    │                                                   │
+                                    └─► aviso no Teams para a Gerente Médica            ├─ Gerente Médica: aceitar (data) · recusar · pedir informação
+                                                                                        ├─ NIR: prazo de avaliação · realizada · remarcar · cancelar
+                                    F6 ◄── mudança de status ◄──────────────────────────┘
+                                    └─► e-mail ao solicitante (aceito / recusado / pendente / remarcado)
+```
+
+- **Origem dos pedidos:** Forms (F5), a planilha do Forms colada na guia (migração e
+  reserva, sem duplicar pelo ID da resposta) ou **+ Novo pedido** no app.
+- **Perfil novo `GERENCIA_MEDICA`:** decide os pedidos. Nas demais guias, vê como a
+  Visualização. O NIR também pode decidir se `gNirValidaRadio = true` ❓.
+- **Indicadores:**
+  - aguardando avaliação, com o pedido mais antigo e os fora do prazo;
+  - pendentes de informação;
+  - agendadas (hoje e 7 dias);
+  - tempo médio até a decisão;
+  - % de recusas.
+- **Principal:** card "Radiointervenção aguardando avaliação".
+
+---
+
 ## Como ficou a implementação (diferenças em relação ao desenho)
 
 - **Metas:** a importação do modelo de metas é feita por **colagem** na Rotina de

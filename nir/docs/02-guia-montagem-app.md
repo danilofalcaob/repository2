@@ -8,9 +8,9 @@
 
 **Tempo estimado:** 3 a 4 horas na primeira vez.
 
-O app tem **10 telas prontas**: `scrPrincipal`, `scrRotina`, `scrVagas`,
+O app tem **11 telas prontas**: `scrPrincipal`, `scrRotina`, `scrVagas`,
 `scrPrevisoes`, `scrPermanencia`, `scrAmbulancias`, `scrCateterismos`,
-`scrRecepcao`, `scrPassagem` e `scrMetas`. Você vai colar o código e ligar os dados.
+`scrRecepcao`, `scrPassagem`, `scrMetas` e `scrRadio`. Você vai colar o código e ligar os dados.
 Nada precisa ser desenhado à mão, com exceção dos dois formulários de anexo
 (passo 9).
 
@@ -37,11 +37,11 @@ Na barra superior do Studio, clique em **⚙ Configurações**:
    **+ Adicionar dados**.
 2. Procure **SharePoint** e escolha a conexão com a sua conta.
 3. Cole o endereço do site do NIR e clique em **Conectar**.
-4. Marque as **18 listas** e clique em **Conectar**:
+4. Marque as **19 listas** e clique em **Conectar**:
    - `Setores`, `Importacoes`, `Internacoes`, `Movimentacoes`, `CensoResumo`;
    - `SolicitacoesVaga`, `EventosVaga`, `IndicadoresDiarios`, `PerfisUsuarios`;
    - `PrevisoesAlta`, `PermanenciaAcompanhamento`, `PermanenciaTopicos`;
-   - `Transportes`, `Cateterismos`, `Recepcoes`, `PassagensPlantao`;
+   - `Transportes`, `Cateterismos`, `Recepcoes`, `PassagensPlantao`, `Radiointervencoes`;
    - `MetasIndicadores`, `MetasValores`.
 
 ## Passo 4 · Descobrir a sintaxe do seu Power Apps (vírgula ou ponto e vírgula)
@@ -83,9 +83,10 @@ Faça uma tela por vez, **na ordem dos números** dos arquivos em `powerapps/tel
 8. `8-PrevisaoRecepcao.pa.yaml`
 9. `9-PassagemPlantao.pa.yaml`
 10. `10-Metas.pa.yaml`
+11. `11-Radiointervencao.pa.yaml`
 
 Enquanto nem todas as telas estiverem coladas, o menu lateral mostra erro nas
-telas que ainda faltam. Isso some quando as 10 estiverem no app.
+telas que ainda faltam. Isso some quando as 11 estiverem no app.
 
 Para cada uma:
 1. Abra o arquivo, selecione tudo (Ctrl+A) e copie (Ctrl+C).
@@ -108,8 +109,8 @@ Para cada uma:
 
 1. Clique em **App** e escolha a propriedade **StartScreen**.
 2. Cole a fórmula correspondente à sua sintaxe:
-   - Com vírgulas: `If(gPerfil = "NIR" || gPerfil = "VISUALIZACAO", scrPrincipal, gPerfil = "PERMANENCIA", scrPermanencia, scrVagas)`
-   - Com ponto e vírgula: `If(gPerfil = "NIR" || gPerfil = "VISUALIZACAO"; scrPrincipal; gPerfil = "PERMANENCIA"; scrPermanencia; scrVagas)`
+   - Com vírgulas: `If(gPerfil = "NIR" || gPerfil = "VISUALIZACAO", scrPrincipal, gPerfil = "PERMANENCIA", scrPermanencia, gPerfil = "GERENCIA_MEDICA", scrRadio, scrVagas)`
+   - Com ponto e vírgula: `If(gPerfil = "NIR" || gPerfil = "VISUALIZACAO"; scrPrincipal; gPerfil = "PERMANENCIA"; scrPermanencia; gPerfil = "GERENCIA_MEDICA"; scrRadio; scrVagas)`
 3. Apague a **Screen1**: botão direito > **Excluir**.
 
 ## Passo 9 · Formulários de anexo (Rotina de Atualização)
@@ -147,7 +148,7 @@ Depois disso, os erros vermelhos que citam `frmAnexo` e `frmAnexoMetas` desapare
    `CountRows` e `FirstN`. O app foi desenhado para trabalhar com até 2.000 linhas
    nessas consultas, e as listas grandes são sempre filtradas antes.
 4. **Aviso de desempenho** ("o app tem muitos controles") também é esperado. São
-   cerca de 700 controles nas 10 telas. Se o app abrir devagar nos computadores do
+   cerca de 780 controles nas 11 telas. Se o app abrir devagar nos computadores do
    hospital, dá para separar em dois apps que usam as mesmas listas (ex.: "NIR" e
    "Permanência").
 
@@ -202,6 +203,8 @@ tabulação: abra no Excel e use Ctrl+A, Ctrl+C.
 | 12 | Recepção → Cateterismos | No mesmo paciente, informar um atendimento e clicar em **Internado** | Na agenda, o tipo muda para "Internado Eletivo" |
 | 13 | Cateterismos | **Importar planilha**, colar 3 linhas da agenda atual, **Pré-visualizar** e **Incluir na agenda** | Os exames aparecem nos dias certos. Linhas repetidas são ignoradas |
 | 14 | Passagem de Plantão | Escrever uma observação geral e **Registrar passagem**. Entrar com outro usuário NIR e clicar em **Recebi o plantão** | Em "Passagens anteriores" aparece a passagem; **Ver** mostra a cópia completa |
+| 16 | Radiointervenção | Com um usuário de perfil `GERENCIA_MEDICA`: em "Aguardando avaliação", escolher data e hora e clicar em **Aceitar e agendar**; em outro pedido, escrever o motivo e clicar em **Recusar** | O primeiro vai para "Agendadas"; o segundo para "Encerradas". **Ver pedido** mostra o histórico com quem decidiu. Com o F6 ligado, o solicitante recebe o e-mail |
+| 17 | Forms → Radiointervenção | Responder o Forms de teste | Em até 1 min o pedido aparece em "Aguardando avaliação" (fluxo F5) |
 | 15 | Rotina → Metas | Na seção b, colar o modelo de metas (Indicador, Competência, Meta, Realizado) com uma linha de `GIRO_LEITO`, **Pré-visualizar** e **Gravar valores** | Na guia Metas, o card "Giro de leito" mostra o valor no mês da linha |
 
 Depois dos testes:

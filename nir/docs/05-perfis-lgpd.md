@@ -19,6 +19,7 @@ Os dois precisam estar coerentes.
 | `NIR` | Equipe do NIR | As 10 guias e todos os botões (inclusive Passagem de Plantão) |
 | `SOLICITANTE` | Médicos assistentes e enfermeiros dos setores | **Só a Gestão de Vagas**: lista de pacientes, solicitar vaga, mudar a condição de transporte e cancelar **os próprios** pedidos |
 | `PERMANENCIA` | Enfermeiros supervisores e seniores, Serviço Social, coordenadores médicos, fisioterapeutas supervisores | Gestão da Permanência e Previsões de Alta (registra previsões, flags e tópicos do Kanban) |
+| `GERENCIA_MEDICA` | Gerente Médica da instituição (e quem a substitui) | **Radiointervenção**: aceita (com data), recusa ou pede informação. Nas demais guias, vê o mesmo que a Visualização |
 | `VISUALIZACAO` | Diretoria, coordenações, qualidade | Principal, Vagas, Metas, Previsões, Permanência, Ambulâncias, Cateterismos e Recepção, só leitura |
 
 Quem não está cadastrado entra como `SOLICITANTE`. O padrão pode ser trocado em
@@ -36,6 +37,7 @@ O proprietário do site cria e gerencia os grupos sem precisar da TI.
    - `NIR – Solicitantes`
    - `NIR – Permanência`
    - `NIR – Visualização`
+   - `NIR – Gerência Médica`
 
 **Quebrar a herança de permissões em cada lista:**
 1. Na lista, vá em **⚙ > Configurações da lista > Permissões para esta lista**.
@@ -51,6 +53,13 @@ O proprietário do site cria e gerencia os grupos sem precisar da TI.
 | `PrevisoesAlta` · `PermanenciaAcompanhamento` · `PermanenciaTopicos` | Editar | — | **Colaborar** | Ler |
 | `Transportes` · `Cateterismos` · `Recepcoes` · `PassagensPlantao` | Editar | — | — | Ler |
 | `MetasIndicadores` · `MetasValores` | Editar | — | — | Ler |
+| `Radiointervencoes` | Editar | — | — | Ler |
+
+O grupo **NIR – Gerência Médica** recebe **Ler** em todas as listas, como a
+Visualização, e **Colaborar** em `Radiointervencoes`.
+
+O médico solicitante **não precisa** de acesso ao app nem às listas: ele só responde
+o Forms. Quem grava o pedido na lista é o fluxo F5, com a conta de quem o criou.
 
 ¹ A equipe da Permanência precisa gravar a **previsão de alta** em `Internacoes`. O
 app só altera as colunas de previsão. Se a coordenação preferir que esse grupo não
