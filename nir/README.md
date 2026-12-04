@@ -71,7 +71,7 @@ Antes de montar no Power Apps, abra o **protótipo visual**:
 | **Ambulâncias** | Próximas 24 h e 24–48 h, etapas com horário, checklist de 9 itens, radar de quem está fora e pode voltar | NIR, Visualização |
 | **Cateterismos** | Agenda por dia com os 4 tipos de paciente, importação da planilha, realizado/remarcado/suspenso/cancelado, atalho para solicitar vaga | NIR, Visualização |
 | **Previsão de Recepção** | Casos aceitos via CROSS (Ambulatoriais e Eletivas), desfechos e check de cateterismo que agenda o exame na guia Cateterismos | NIR, Visualização |
-| **Passagem de Plantão** | PS com vaga, recepções, cateterismos e transportes das próximas 24 h, observações por seção, registro e "Recebi" com histórico | NIR |
+| **Passagem de Plantão** | PS com vaga, recepções, cateterismos, radiointervenções agendadas e transportes das próximas 24 h, observações por seção, registro e "Recebi" com histórico | NIR |
 | **Radiointervenção** | Pedidos vindos do Microsoft Forms (fluxo F5), da planilha do Forms ou do app. A Gerência Médica aceita com data, recusa ou pede informação; o app acompanha o prazo de avaliação, a agenda e o histórico; o fluxo F6 avisa o solicitante por e-mail | NIR, Gerência Médica, Visualização |
 
 Os setores cadastrados são 14:

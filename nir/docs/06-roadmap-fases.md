@@ -232,7 +232,8 @@ pacientes.
 | **1. PS com vaga solicitada** | Gestão de Vagas, apenas PS Geral, PS Oncologia e Emergência | Paciente, leito, setor de destino, status da solicitação, condição de transporte e cronômetro do SLA ❓ (todos os pacientes do PS ou só os com vaga) |
 | **2. Previsão de Recepção** | Previsão de Recepção | Quem deve chegar até o fim do próximo plantão, mais os atrasados ❓ (horizonte) |
 | **3. Cateterismos** | Cateterismos | Agenda do próximo plantão e internados aguardando o exame |
-| **4. Previsão de transporte** | Ambulâncias | Transportes nas próximas 24 h e pacientes fora do hospital que podem voltar |
+| **4. Radiointervenções agendadas** | Radiointervenção | Procedimentos aceitos pela Gerência Médica no horizonte, incluindo os que passaram do horário sem registro de realizado |
+| **5. Previsão de transporte** | Ambulâncias | Transportes nas próximas 24 h e pacientes fora do hospital que podem voltar |
 
 **Registro da passagem**, para o histórico:
 - quem passou e quem recebeu;
@@ -246,7 +247,7 @@ pacientes.
 - IniciadaEm · RecebidaEm · Status (`RASCUNHO` / `CONCLUIDA`)
 - ObservacoesGerais · ObsSecoes · Snapshot (cópia em texto)
 
-**Dependência:** a seção 4 depende da guia Ambulâncias. Se a Passagem vier antes,
+**Dependência:** a seção 5 depende da guia Ambulâncias. Se a Passagem vier antes,
 a seção fica como "em breve" ou recebe um registro simples de transportes ❓.
 
 ---
@@ -273,6 +274,7 @@ Médico solicitante ──Forms──► F5 (Power Automate) ──► lista Rad
   - tempo médio até a decisão;
   - % de recusas.
 - **Principal:** card "Radiointervenção aguardando avaliação".
+- **Passagem de Plantão:** seção 4, "Radiointervenções agendadas", com as aceitas nas próximas 24 h.
 
 ---
 

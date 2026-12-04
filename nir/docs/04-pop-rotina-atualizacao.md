@@ -115,8 +115,8 @@ pode mudar ([07-pendencias.md](07-pendencias.md)).
 
 1. **Quem passa**, uns 15 minutos antes da troca:
    1. Abrir **Passagem de Plantão** e clicar em **Atualizar**.
-   2. Revisar as 4 seções: PS com vaga, Recepção, Cateterismos e Transportes. Elas se
-      montam sozinhas a partir das outras guias.
+   2. Revisar as 5 seções: PS com vaga, Recepção, Cateterismos, Radiointervenções
+      agendadas e Transportes. Elas se montam sozinhas a partir das outras guias.
    3. Escrever as **observações** de cada seção e as **gerais**.
    4. Clicar em **Registrar passagem**.
 2. **Quem assume**, logado com a própria conta:

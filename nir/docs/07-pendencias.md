@@ -68,7 +68,7 @@ telas) ou se precisa de um ajuste no código, que eu faço.
 | M7 | [ ] Ligar o **aviso por e-mail** ao solicitante (F6)? | Uso |
 | M8 | [ ] De quem é o **formulário** (conta dona)? Você precisa ser dono ou coautor para criar o F5 | F5 |
 | M9 | [ ] O Forms está **restrito à organização** e registra o nome? (Necessário para saber o e-mail do solicitante) | F5/F6 |
-| M10 | [ ] Mostrar as radiointervenções agendadas na **Passagem de Plantão** (como os cateterismos)? | Passagem |
+| M10 | [x] Mostrar as radiointervenções agendadas na **Passagem de Plantão**: incluído como seção 4 | Passagem |
 
 **Ainda não implementado** (precisa de definição):
 - **C7**: cadastro manual, na Gestão de Vagas, de paciente que ainda não apareceu no
