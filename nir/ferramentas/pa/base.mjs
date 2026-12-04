@@ -399,7 +399,8 @@ export function lateral(sfx, codigoAtual) {
                   "CATETERISMOS", Navigate(scrCateterismos, ScreenTransition.None),
                   "PASSAGEM", Navigate(scrPassagem, ScreenTransition.None),
                   "RECEPCAO", Navigate(scrRecepcao, ScreenTransition.None),
-                  "RADIO", Navigate(scrRadio, ScreenTransition.None)
+                  "RADIO", Navigate(scrRadio, ScreenTransition.None),
+                  "REDEHEBE", Navigate(scrRedeHebe, ScreenTransition.None)
               )
           )`,
           0,
@@ -546,6 +547,22 @@ export function alternador(nome, texto, ligado, onSelect, x, y, w, h, extra = {}
     HoverFill: `If(${ligado}, corPrimariaEscura, corPrimariaClara)`,
     HoverColor: `If(${ligado}, Color.White, corPrimaria)`,
     BorderColor: "corPrimaria",
+    BorderThickness: 1,
+    ...extra,
+  });
+}
+
+// botão com aparência de caixa de seleção (☑/☐), para múltipla escolha
+export function caixa(nome, texto, marcado, onSelect, x, y, w, h, extra = {}) {
+  return botao(nome, `If(${marcado}, "☑ ", "☐ ") & ${texto}`, onSelect, x, y, w, h, {
+    Size: 10,
+    Align: "Align.Left",
+    PaddingLeft: 10,
+    Fill: `If(${marcado}, corPrimariaClara, Color.White)`,
+    Color: "corTexto",
+    HoverFill: "corPrimariaClara",
+    HoverColor: "corTexto",
+    BorderColor: `If(${marcado}, corPrimaria, corBorda)`,
     BorderThickness: 1,
     ...extra,
   });

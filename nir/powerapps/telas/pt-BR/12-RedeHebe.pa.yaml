@@ -1,0 +1,2318 @@
+Screens:
+  scrRedeHebe:
+    Properties:
+      Fill: =corFundo
+      OnVisible: |-
+        =If(IsBlank(varAbaHebe); Set(varAbaHebe; "PREPARO"));; Set(varFormHebe; false);; Set(varProtHebe; false);; Set(varHebeVer; Blank());; Set(varHebeEdit; Blank());;
+        Select(btnAtualizarRH)
+    Children:
+      - recLateralRH:
+          Control: Rectangle@2.3.0
+          Properties:
+            X: =0
+            Y: =0
+            Width: =200
+            Height: =Parent.Height
+            Fill: =corPrimariaEscura
+            BorderColor: =corBorda
+            BorderThickness: =0
+            Visible: =!varModoTV
+      - lblMarcaRH:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              ="NIR · Command Center"
+            X: =16
+            Y: =14
+            Width: =176
+            Height: =30
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =14
+            Color: =Color.White
+            FontWeight: =FontWeight.Semibold
+            Visible: =!varModoTV
+      - lblHospitalRH:
+          Control: Label@2.5.1
+          Properties:
+            Text: =gNomeHospital
+            X: =16
+            Y: =42
+            Width: =176
+            Height: =22
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =RGBA(255; 255; 255; 0,75)
+            Visible: =!varModoTV
+      - galMenuRH:
+          Control: Gallery@2.15.0
+          Variant: Vertical
+          Properties:
+            Items: =tblMenuUsuario
+            X: =8
+            Y: =80
+            Width: =184
+            Height: =Parent.Height - 170
+            TemplateSize: =46
+            TemplatePadding: =0
+            ShowScrollbar: =false
+            Visible: =!varModoTV
+          Children:
+            - btnMenuItemRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    =ThisItem.Rotulo & If(ThisItem.Disponivel; ""; "  ·  em breve")
+                  OnSelect: |-
+                    =If(
+                        !ThisItem.Disponivel;
+                        Notify(ThisItem.Rotulo & " chega nas próximas fases do projeto."; NotificationType.Information);
+                        Switch(
+                            ThisItem.Codigo;
+                            "PRINCIPAL"; Navigate(scrPrincipal; ScreenTransition.None);
+                            "ROTINA"; Navigate(scrRotina; ScreenTransition.None);
+                            "VAGAS"; Navigate(scrVagas; ScreenTransition.None);
+                            "METAS"; Navigate(scrMetas; ScreenTransition.None);
+                            "PREVISOES"; Navigate(scrPrevisoes; ScreenTransition.None);
+                            "PERMANENCIA"; Navigate(scrPermanencia; ScreenTransition.None);
+                            "AMBULANCIAS"; Navigate(scrAmbulancias; ScreenTransition.None);
+                            "CATETERISMOS"; Navigate(scrCateterismos; ScreenTransition.None);
+                            "PASSAGEM"; Navigate(scrPassagem; ScreenTransition.None);
+                            "RECEPCAO"; Navigate(scrRecepcao; ScreenTransition.None);
+                            "RADIO"; Navigate(scrRadio; ScreenTransition.None);
+                            "REDEHEBE"; Navigate(scrRedeHebe; ScreenTransition.None)
+                        )
+                    )
+                  X: =0
+                  Y: =2
+                  Width: =Parent.TemplateWidth
+                  Height: =40
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(ThisItem.Codigo = "REDEHEBE"; corPrimaria; Color.Transparent)
+                  Color: |-
+                    =If(ThisItem.Disponivel; Color.White; RGBA(255; 255; 255; 0,55))
+                  HoverFill: |-
+                    =RGBA(255; 255; 255; 0,12)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Align: =Align.Left
+                  PaddingLeft: =12
+                  HoverColor: =Color.White
+      - lblUsuarioRH:
+          Control: Label@2.5.1
+          Properties:
+            Text: |-
+              =gUsuarioNome & Char(10) & "Perfil: " & gPerfil
+            X: =16
+            Y: =Parent.Height - 72
+            Width: =176
+            Height: =56
+            Font: |-
+              =Font.'Segoe UI'
+            Size: =9
+            Color: |-
+              =RGBA(255; 255; 255; 0,85)
+            Visible: =!varModoTV
+            VerticalAlign: =VerticalAlign.Bottom
+      - conRH:
+          Control: GroupContainer@1.3.0
+          Variant: ManualLayout
+          Properties:
+            X: |-
+              =If(varModoTV; 0; 200)
+            Y: =0
+            Width: =Parent.Width - Self.X
+            Height: =Parent.Height
+            Fill: =corFundo
+          Children:
+            - lblTituloRH:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Rede Hebe · oncologia ambulatorial (CROSS)"
+                  X: =20
+                  Y: =10
+                  Width: =560
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =18
+                  Color: =corTexto
+                  FontWeight: =FontWeight.Semibold
+            - lblRelogioRH:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    =Text(varRelogio; "dddd, dd/mm/yyyy · hh:mm:ss") & "   ·   atualizado às " & Text(varUltimaAtualizacao; "hh:mm")
+                  X: =20
+                  Y: =40
+                  Width: =620
+                  Height: =20
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =10
+                  Color: =corTextoSuave
+            - btnAtualizarRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Atualizar"
+                  OnSelect: |-
+                    =Refresh(RedeHebe);;
+                    Refresh(Internacoes);;
+                    ClearCollect(colInternados; Filter(Internacoes; Status = "INTERNADO"));;
+                    ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                    ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                    Set(varUltimaAtualizacao; Now())
+                  X: =Parent.Width - 140
+                  Y: =16
+                  Width: =120
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =corPrimaria
+                  Color: =Color.White
+                  HoverFill: =corPrimariaEscura
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+            - htmlKpisRH:
+                Control: HtmlViewer@2.1.0
+                Properties:
+                  HtmlText: |-
+                    =With(
+                        {
+                            prep: Filter(colHebe; Status = "EM_PREPARO");
+                            dev: Filter(colHebe; Status = "DEVOLVIDO");
+                            ins: Filter(colHebe; Status = "INSERIDO");
+                            ag: Filter(colHebe; Status = "AGENDADO");
+                            agds: Filter(colHebeHist; !IsBlank(InseridoEm) && !IsBlank(AgendadoEm))
+                        };
+                        With(
+                            {
+                                aptos: CountRows(Filter(prep; Elegibilidade = "ELEGIVEL"));
+                                atras: CountRows(Filter(ins; DateDiff(InseridoEm; Now(); TimeUnit.Days) > gHebeAlertaDias));
+                                maisAntigo: Max(ins; DateDiff(InseridoEm; Now(); TimeUnit.Days));
+                                semana: CountRows(Filter(ag; DataConsulta >= Today() && DataConsulta < DateAdd(Today(); 7; TimeUnit.Days)));
+                                espera: IfError(Round(Average(agds; DateDiff(InseridoEm; AgendadoEm; TimeUnit.Days)); 0); Blank());
+                                atend: CountRows(Filter(colHebeHist; Status = "ATENDIDO"))
+                            };
+                            "<div style='display:flex;flex-wrap:wrap;gap:12px;font-family:Segoe UI,Arial,sans-serif'>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Em preparo</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexTexto & "'>" & CountRows(prep) & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & aptos & " apto(s) para inserir · " & (CountRows(prep) - aptos) & " com pendência ou fora do protocolo" & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Devolvidos pela regulação</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(CountRows(dev) > 0; hexVermelho; hexVerde) & "'>" & CountRows(dev) & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & "complementar e reinserir" & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Aguardando vaga no CROSS</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & If(atras > 0; hexVermelho; hexPrimaria) & "'>" & CountRows(ins) & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & If(CountRows(ins) = 0; "nenhum caso"; "mais antigo há " & maisAntigo & " dias · " & atras & " há mais de " & gHebeAlertaDias & " dias") & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Consultas agendadas</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexPrimaria & "'>" & CountRows(ag) & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & "próximos 7 dias: " & semana & "</div>" &
+                        "</div>" &
+                            "<div style='flex:1 1 150px;min-width:150px;background:#FFFFFF;border:1px solid #D8DEE6;border-radius:12px;padding:10px 14px;box-sizing:border-box'>" &
+                            "<div style='font-size:12px;color:#5A6573'>Inserção → agendamento (90 d)</div>" &
+                            "<div style='font-size:26px;font-weight:600;line-height:1.25;color:" & hexTexto & "'>" & If(IsBlank(espera); "–"; espera & " dias") & "</div>" &
+                            "<div style='font-size:11px;color:#5A6573'>" & CountRows(agds) & " caso(s) agendado(s) · " & atend & " atendido(s)" & "</div>" &
+                        "</div>" &
+                            "</div>"
+                        )
+                    )
+                  X: =20
+                  Y: =66
+                  Width: =Parent.Width - 40
+                  Height: =96
+                  PaddingTop: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+            - btnAbaPREPARORH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Em preparo"
+                  OnSelect: |-
+                    =Set(varAbaHebe; "PREPARO")
+                  X: =20
+                  Y: =172
+                  Width: =122
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaHebe = "PREPARO"; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varAbaHebe = "PREPARO"; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaHebe = "PREPARO"; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaHebe = "PREPARO"; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaDEVOLVIDOSRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Devolvidos"
+                  OnSelect: |-
+                    =Set(varAbaHebe; "DEVOLVIDOS")
+                  X: =148
+                  Y: =172
+                  Width: =122
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaHebe = "DEVOLVIDOS"; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varAbaHebe = "DEVOLVIDOS"; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaHebe = "DEVOLVIDOS"; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaHebe = "DEVOLVIDOS"; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaINSERIDOSRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Aguardando vaga"
+                  OnSelect: |-
+                    =Set(varAbaHebe; "INSERIDOS")
+                  X: =276
+                  Y: =172
+                  Width: =122
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaHebe = "INSERIDOS"; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varAbaHebe = "INSERIDOS"; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaHebe = "INSERIDOS"; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaHebe = "INSERIDOS"; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaAGENDADOSRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Agendados"
+                  OnSelect: |-
+                    =Set(varAbaHebe; "AGENDADOS")
+                  X: =404
+                  Y: =172
+                  Width: =122
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaHebe = "AGENDADOS"; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varAbaHebe = "AGENDADOS"; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaHebe = "AGENDADOS"; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaHebe = "AGENDADOS"; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaENCERRADOSRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Encerrados (90 d)"
+                  OnSelect: |-
+                    =Set(varAbaHebe; "ENCERRADOS")
+                  X: =532
+                  Y: =172
+                  Width: =122
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaHebe = "ENCERRADOS"; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varAbaHebe = "ENCERRADOS"; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaHebe = "ENCERRADOS"; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaHebe = "ENCERRADOS"; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnAbaTODOSRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Todos em aberto"
+                  OnSelect: |-
+                    =Set(varAbaHebe; "TODOS")
+                  X: =660
+                  Y: =172
+                  Width: =122
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =9
+                  FontWeight: =FontWeight.Semibold
+                  Fill: |-
+                    =If(varAbaHebe = "TODOS"; corPrimaria; Color.White)
+                  Color: |-
+                    =If(varAbaHebe = "TODOS"; Color.White; corPrimaria)
+                  HoverFill: |-
+                    =If(varAbaHebe = "TODOS"; corPrimariaEscura; corPrimariaClara)
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: |-
+                    =If(varAbaHebe = "TODOS"; Color.White; corPrimaria)
+                  BorderColor: =corPrimaria
+            - btnNovoRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="+ Novo caso"
+                  OnSelect: |-
+                    =Set(varHebeEdit; Blank());;
+                    Set(varHebeSitio; false);;
+                    Set(varHebeConf; "");;
+                    Set(varHebeReq; false);;
+                    Set(varHebeFicha; false);;
+                    Set(varHebeDoc; false);;
+                    Reset(txtAtendRH);;
+                    Reset(txtPacRH);;
+                    Reset(txtProntRH);;
+                    Reset(drpOrigemRH);;
+                    Reset(txtMedicoRH);;
+                    Reset(txtCidRH);;
+                    Reset(txtDiagRH);;
+                    Reset(drpEspRH);;
+                    Reset(drpCritRH);;
+                    Reset(txtObsRH);;
+                    Set(varFormHebe; true)
+                  X: =Parent.Width - 330
+                  Y: =172
+                  Width: =150
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =corPrimaria
+                  Color: =Color.White
+                  HoverFill: =corPrimariaEscura
+                  PressedFill: =corPrimariaEscura
+                  BorderThickness: =0
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  Visible: =gPodeEditarHebe
+            - btnProtocoloRH:
+                Control: Classic/Button@2.2.0
+                Properties:
+                  Text: |-
+                    ="Consultar protocolo"
+                  OnSelect: |-
+                    =Set(varProtHebe; true)
+                  X: =Parent.Width - 172
+                  Y: =172
+                  Width: =152
+                  Height: =36
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  FontWeight: =FontWeight.Semibold
+                  Fill: =Color.White
+                  Color: =corPrimaria
+                  HoverFill: =corPrimariaClara
+                  PressedFill: =corPrimariaClara
+                  BorderThickness: =1
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  DisabledFill: =corBorda
+                  DisabledColor: =corTextoSuave
+                  HoverColor: =corPrimaria
+                  BorderColor: =corPrimaria
+            - galHebeRH:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  Items: |-
+                    =Sort(
+                        Filter(
+                            If(varAbaHebe = "ENCERRADOS"; colHebeHist; colHebe);
+                            Switch(
+                                varAbaHebe;
+                                "PREPARO"; Status = "EM_PREPARO";
+                                "DEVOLVIDOS"; Status = "DEVOLVIDO";
+                                "INSERIDOS"; Status = "INSERIDO";
+                                "AGENDADOS"; Status = "AGENDADO";
+                                "ENCERRADOS"; Status = "ATENDIDO" || Status = "NAO_INSERIDO" || Status = "CANCELADO";
+                                true
+                            )
+                        );
+                        Switch(varAbaHebe; "AGENDADOS"; DataConsulta; "INSERIDOS"; InseridoEm; "ENCERRADOS"; EncerradoEm; CriadoEm);
+                        If(varAbaHebe = "ENCERRADOS"; SortOrder.Descending; SortOrder.Ascending)
+                    )
+                  X: =20
+                  Y: =218
+                  Width: =Parent.Width - 40
+                  Height: =Parent.Height - 238
+                  TemplateSize: =160
+                  TemplatePadding: =0
+                  ShowScrollbar: =true
+                Children:
+                  - recCardRH:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =3
+                        Width: =Parent.TemplateWidth
+                        Height: =Parent.TemplateHeight - 6
+                        Fill: =corCard
+                        BorderColor: =corBorda
+                        BorderThickness: =1
+                  - recFaixaRH:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =0
+                        Y: =3
+                        Width: =6
+                        Height: =Parent.TemplateHeight - 6
+                        Fill: |-
+                          =If((ThisItem.Status = "INSERIDO" && DateDiff(ThisItem.InseridoEm; Now(); TimeUnit.Days) > gHebeAlertaDias); corVermelho; ColorValue(Coalesce(LookUp(tblStatusHebe; Codigo = ThisItem.Status; Hex); hexCinza)))
+                  - lblPacRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =ThisItem.Title & If(IsBlank(ThisItem.NrAtendimento); ""; "  ·  atend. " & ThisItem.NrAtendimento) & If(IsBlank(ThisItem.Prontuario); ""; "  ·  pront. " & ThisItem.Prontuario)
+                        X: =16
+                        Y: =6
+                        Width: =Parent.TemplateWidth - 330
+                        Height: =24
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblCidRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =ThisItem.CID & If(IsBlank(ThisItem.Diagnostico); ""; " · " & ThisItem.Diagnostico) & "  ·  " & Coalesce(LookUp(tblHebeEspecialidades; Codigo = ThisItem.Especialidade; Value); "especialidade não escolhida")
+                        X: =16
+                        Y: =30
+                        Width: =Parent.TemplateWidth - 330
+                        Height: =22
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: =corPrimaria
+                        FontWeight: =FontWeight.Semibold
+                  - lblOrigemRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =With(
+                                    {i: LookUp(colInternados; Title = ThisItem.NrAtendimento)};
+                                    If(!IsBlank(i.Title); "Internado em " & Coalesce(LookUp(colSetores; Codigo = i.SetorCodigo; Sigla); i.SetorCodigo) & " leito " & i.Leito; LookUp(tblHebeOrigens; Codigo = ThisItem.Origem; Value))
+                                ) & If(IsBlank(ThisItem.MedicoSolicitante); ""; "  ·  médico " & ThisItem.MedicoSolicitante) & "  ·  cadastrado em " & Text(ThisItem.CriadoEm; "dd/mm") & " por " & ThisItem.CriadoPorNome
+                        X: =16
+                        Y: =52
+                        Width: =Parent.TemplateWidth - 330
+                        Height: =20
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - lblElegRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Protocolo: " & LookUp(tblHebeResultados; Codigo = ThisItem.Elegibilidade; Value) & If(ThisItem.Elegibilidade = "PENDENTE" && !IsBlank(ThisItem.Pendencias); " · falta: " & ThisItem.Pendencias; "") & If(IsBlank(ThisItem.CriterioTexto); ""; " · regra especial: " & ThisItem.CriterioTexto)
+                        X: =16
+                        Y: =72
+                        Width: =Parent.TemplateWidth - 330
+                        Height: =38
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: |-
+                          =ColorValue(Coalesce(LookUp(tblHebeResultados; Codigo = ThisItem.Elegibilidade; Hex); hexTextoSuave))
+                  - lblStatusRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =LookUp(tblStatusHebe; Codigo = ThisItem.Status; Value) & Char(10) &
+                                Switch(
+                                    ThisItem.Status;
+                                    "EM_PREPARO"; "há " & DateDiff(ThisItem.CriadoEm; Now(); TimeUnit.Days) & " dia(s)";
+                                    "INSERIDO"; "nº " & ThisItem.NrSolicitacaoCross & " · há " & DateDiff(ThisItem.InseridoEm; Now(); TimeUnit.Days) & " dia(s)";
+                                    "DEVOLVIDO"; "em " & Text(ThisItem.DevolvidoEm; "dd/mm") & " · nº " & ThisItem.NrSolicitacaoCross;
+                                    "AGENDADO"; Text(ThisItem.DataConsulta; "ddd dd/mm/yyyy") & " · " & ThisItem.UnidadeDestino;
+                                    Text(ThisItem.EncerradoEm; "dd/mm/yyyy")
+                                )
+                        X: =Parent.TemplateWidth - 300
+                        Y: =6
+                        Width: =288
+                        Height: =44
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Color: |-
+                          =If((ThisItem.Status = "INSERIDO" && DateDiff(ThisItem.InseridoEm; Now(); TimeUnit.Days) > gHebeAlertaDias) || ThisItem.Status = "DEVOLVIDO"; corVermelho; ThisItem.Status = "AGENDADO"; corPrimaria; corTexto)
+                        Align: =Align.Right
+                        FontWeight: =FontWeight.Semibold
+                  - lblDetRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(
+                                    ThisItem.Status = "DEVOLVIDO"; "Motivo: " & ThisItem.MotivoDevolucao;
+                                    !IsBlank(ThisItem.MotivoEncerramento) && !(ThisItem.Status = "EM_PREPARO" || ThisItem.Status = "INSERIDO" || ThisItem.Status = "DEVOLVIDO" || ThisItem.Status = "AGENDADO"); "Motivo: " & ThisItem.MotivoEncerramento;
+                                    (ThisItem.Status = "INSERIDO" && DateDiff(ThisItem.InseridoEm; Now(); TimeUnit.Days) > gHebeAlertaDias); "Acima de " & gHebeAlertaDias & " dias sem agendamento: cobrar a regulação";
+                                    Coalesce(ThisItem.NDevolucoes; 0) > 0; ThisItem.NDevolucoes & " devolução(ões) anterior(es)";
+                                    ""
+                                )
+                        X: =Parent.TemplateWidth - 300
+                        Y: =52
+                        Width: =288
+                        Height: =56
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: |-
+                          =If((ThisItem.Status = "INSERIDO" && DateDiff(ThisItem.InseridoEm; Now(); TimeUnit.Days) > gHebeAlertaDias); corVermelho; corTextoSuave)
+                        Align: =Align.Right
+                  - txtNumRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =16
+                        Y: =116
+                        Width: =170
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        BorderColor: =corBorda
+                        HintText: |-
+                          ="Nº da solicitação no CROSS"
+                        Visible: |-
+                          =gPodeEditarHebe && (ThisItem.Status = "EM_PREPARO" || ThisItem.Status = "DEVOLVIDO")
+                  - btnInserirRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(ThisItem.Status = "DEVOLVIDO"; "Reinserido no CROSS"; "Inserido no CROSS")
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtNumRH.Text));
+                              Notify("Informe o nº da solicitação no CROSS."; NotificationType.Warning);
+                              With(
+                              {id: ThisItem.ID; reg: ThisItem};
+                              Patch(
+                                  RedeHebe;
+                                  LookUp(RedeHebe; ID = id);
+                                  {
+                                      Status: "INSERIDO"; NrSolicitacaoCross: Trim(txtNumRH.Text); InseridoEm: Coalesce(reg.InseridoEm; Now()); UltimaInsercaoEm: Now(); InseridoPorNome: gUsuarioNome;
+                                      Historico: Coalesce(reg.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & If(reg.Status = "DEVOLVIDO"; "reinserido"; "inserido") & " no CROSS (nº " & Trim(txtNumRH.Text) & ")" & Char(10);
+                                      AtualizadoEm: Now();
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );;
+                              ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                              Notify(reg.Title & ": inserido no CROSS."; NotificationType.Success)
+                          )
+                          )
+                        X: =192
+                        Y: =116
+                        Width: =150
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: |-
+                          =gPodeEditarHebe && (ThisItem.Status = "EM_PREPARO" || ThisItem.Status = "DEVOLVIDO")
+                        DisplayMode: |-
+                          =If(ThisItem.Elegibilidade = "ELEGIVEL"; DisplayMode.Edit; DisplayMode.Disabled)
+                        Tooltip: |-
+                          =If(ThisItem.Elegibilidade = "ELEGIVEL"; "Registre o nº da solicitação gerada no Portal CROSS"; "Só depois que a avaliação pelo protocolo estiver apta (use Reavaliar)")
+                  - btnReavaliarRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Reavaliar"
+                        OnSelect: |-
+                          =Set(varHebeEdit; ThisItem);;
+                          Set(varHebeSitio; Coalesce(ThisItem.SitioPrimario; false));;
+                          Set(varHebeConf; Coalesce(ThisItem.Confirmacao; ""));;
+                          Set(varHebeReq; Coalesce(ThisItem.RequisitoOk; false));;
+                          Set(varHebeFicha; Coalesce(ThisItem.FichaCross; false));;
+                          Set(varHebeDoc; Coalesce(ThisItem.DocConfirmacao; false));;
+                          Reset(txtAtendRH);;
+                          Reset(txtPacRH);;
+                          Reset(txtProntRH);;
+                          Reset(drpOrigemRH);;
+                          Reset(txtMedicoRH);;
+                          Reset(txtCidRH);;
+                          Reset(txtDiagRH);;
+                          Reset(drpEspRH);;
+                          Reset(drpCritRH);;
+                          Reset(txtObsRH);;
+                          Set(varFormHebe; true)
+                        X: =348
+                        Y: =116
+                        Width: =110
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =gPodeEditarHebe && (ThisItem.Status = "EM_PREPARO" || ThisItem.Status = "DEVOLVIDO")
+                  - dpConsultaRH:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        DefaultDate: =Today()
+                        X: =16
+                        Y: =116
+                        Width: =140
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Format: =DateTimeFormat.ShortDate
+                        Visible: |-
+                          =gPodeEditarHebe && ThisItem.Status = "INSERIDO"
+                  - txtUnidadeRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =162
+                        Y: =116
+                        Width: =180
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        BorderColor: =corBorda
+                        HintText: |-
+                          ="Unidade de destino"
+                        Visible: |-
+                          =gPodeEditarHebe && ThisItem.Status = "INSERIDO"
+                  - btnAgendadoRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Agendado"
+                        OnSelect: |-
+                          =If(
+                              IsBlank(dpConsultaRH.SelectedDate);
+                              Notify("Escolha a data da consulta."; NotificationType.Warning);
+                              IsBlank(Trim(txtUnidadeRH.Text));
+                              Notify("Informe a unidade de destino (onde será a consulta)."; NotificationType.Warning);
+                              With(
+                              {id: ThisItem.ID; reg: ThisItem};
+                              Patch(
+                                  RedeHebe;
+                                  LookUp(RedeHebe; ID = id);
+                                  {
+                                      Status: "AGENDADO"; DataConsulta: dpConsultaRH.SelectedDate; UnidadeDestino: Trim(txtUnidadeRH.Text); AgendadoEm: Now();
+                                      Historico: Coalesce(reg.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "consulta agendada para " & Text(dpConsultaRH.SelectedDate; "dd/mm/yyyy") & " em " & Trim(txtUnidadeRH.Text) & Char(10);
+                                      AtualizadoEm: Now();
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );;
+                              ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                              Notify(reg.Title & ": consulta agendada."; NotificationType.Success)
+                          )
+                          )
+                        X: =348
+                        Y: =116
+                        Width: =110
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: |-
+                          =gPodeEditarHebe && ThisItem.Status = "INSERIDO"
+                  - btnAtendidoRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Atendido"
+                        OnSelect: |-
+                          =With(
+                              {id: ThisItem.ID; reg: ThisItem};
+                              Patch(
+                                  RedeHebe;
+                                  LookUp(RedeHebe; ID = id);
+                                  {
+                                      Status: "ATENDIDO"; AtendidoEm: Now(); EncerradoEm: Now();
+                                      Historico: Coalesce(reg.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "atendido na consulta" & Char(10);
+                                      AtualizadoEm: Now();
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );;
+                              ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                              Notify(reg.Title & ": atendimento registrado."; NotificationType.Success)
+                          )
+                        X: =16
+                        Y: =116
+                        Width: =100
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corVerde
+                        Color: =Color.White
+                        HoverFill: =corVerde
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: |-
+                          =gPodeEditarHebe && ThisItem.Status = "AGENDADO"
+                  - dpRemarcarRH:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        DefaultDate: =ThisItem.DataConsulta
+                        X: =124
+                        Y: =116
+                        Width: =140
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Format: =DateTimeFormat.ShortDate
+                        Visible: |-
+                          =gPodeEditarHebe && ThisItem.Status = "AGENDADO"
+                  - btnRemarcarRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Remarcar"
+                        OnSelect: |-
+                          =If(
+                              IsBlank(dpRemarcarRH.SelectedDate);
+                              Notify("Escolha a nova data."; NotificationType.Warning);
+                              With(
+                              {id: ThisItem.ID; reg: ThisItem};
+                              Patch(
+                                  RedeHebe;
+                                  LookUp(RedeHebe; ID = id);
+                                  {
+                                      DataConsulta: dpRemarcarRH.SelectedDate;
+                                      Historico: Coalesce(reg.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "consulta remarcada de " & Text(reg.DataConsulta; "dd/mm/yyyy") & " para " & Text(dpRemarcarRH.SelectedDate; "dd/mm/yyyy") & Char(10);
+                                      AtualizadoEm: Now();
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );;
+                              ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                              Notify(reg.Title & ": consulta remarcada."; NotificationType.Success)
+                          )
+                          )
+                        X: =270
+                        Y: =116
+                        Width: =96
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =gPodeEditarHebe && ThisItem.Status = "AGENDADO"
+                  - txtMotivoRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =""
+                        X: =Parent.TemplateWidth - 512
+                        Y: =116
+                        Width: =200
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        BorderColor: =corBorda
+                        HintText: |-
+                          ="Motivo / observação"
+                        Visible: |-
+                          =gPodeEditarHebe && (ThisItem.Status = "EM_PREPARO" || ThisItem.Status = "INSERIDO" || ThisItem.Status = "DEVOLVIDO" || ThisItem.Status = "AGENDADO")
+                  - btnDevolvidoRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Devolvido"
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtMotivoRH.Text));
+                              Notify("Escreva o motivo da devolução (o que a regulação pediu)."; NotificationType.Warning);
+                              With(
+                              {id: ThisItem.ID; reg: ThisItem};
+                              Patch(
+                                  RedeHebe;
+                                  LookUp(RedeHebe; ID = id);
+                                  {
+                                      Status: "DEVOLVIDO"; DevolvidoEm: Now(); MotivoDevolucao: Trim(txtMotivoRH.Text); NDevolucoes: Coalesce(reg.NDevolucoes; 0) + 1; Elegibilidade: "PENDENTE"; Pendencias: "Devolvido pela regulação: " & Trim(txtMotivoRH.Text);
+                                      Historico: Coalesce(reg.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "devolvido pela regulação: " & Trim(txtMotivoRH.Text) & Char(10);
+                                      AtualizadoEm: Now();
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );;
+                              ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                              Notify(reg.Title & ": devolvido pela regulação. Reavalie e complemente antes de reinserir."; NotificationType.Success)
+                          )
+                          )
+                        X: =Parent.TemplateWidth - 306
+                        Y: =116
+                        Width: =104
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =gPodeEditarHebe && ThisItem.Status = "INSERIDO"
+                  - btnNaoInserirRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Não inserir"
+                        OnSelect: |-
+                          =With(
+                              {id: ThisItem.ID; reg: ThisItem};
+                              Patch(
+                                  RedeHebe;
+                                  LookUp(RedeHebe; ID = id);
+                                  {
+                                      Status: "NAO_INSERIDO"; EncerradoEm: Now(); MotivoEncerramento: Coalesce(Trim(txtMotivoRH.Text); LookUp(tblHebeResultados; Codigo = reg.Elegibilidade; Value));
+                                      Historico: Coalesce(reg.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "não inserido: " & Coalesce(Trim(txtMotivoRH.Text); LookUp(tblHebeResultados; Codigo = reg.Elegibilidade; Value)) & Char(10);
+                                      AtualizadoEm: Now();
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );;
+                              ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                              Notify(reg.Title & ": encerrado sem inserção na Rede Hebe."; NotificationType.Success)
+                          )
+                        X: =Parent.TemplateWidth - 306
+                        Y: =116
+                        Width: =104
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                        Visible: |-
+                          =gPodeEditarHebe && (ThisItem.Status = "EM_PREPARO" || ThisItem.Status = "DEVOLVIDO")
+                        Tooltip: |-
+                          ="Encerra o caso sem inserção (serviço secundário, completar investigação, CID não oncológico…)"
+                  - btnCancelarRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Cancelar"
+                        OnSelect: |-
+                          =If(
+                              IsBlank(Trim(txtMotivoRH.Text));
+                              Notify("Escreva o motivo do cancelamento (ex.: óbito, desistência, seguimento em outro serviço)."; NotificationType.Warning);
+                              With(
+                              {id: ThisItem.ID; reg: ThisItem};
+                              Patch(
+                                  RedeHebe;
+                                  LookUp(RedeHebe; ID = id);
+                                  {
+                                      Status: "CANCELADO"; EncerradoEm: Now(); MotivoEncerramento: Trim(txtMotivoRH.Text);
+                                      Historico: Coalesce(reg.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · " & "cancelado: " & Trim(txtMotivoRH.Text) & Char(10);
+                                      AtualizadoEm: Now();
+                                      AtualizadoPorNome: gUsuarioNome
+                                  }
+                              );;
+                              ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                              Notify(reg.Title & ": caso cancelado."; NotificationType.Success)
+                          )
+                          )
+                        X: =Parent.TemplateWidth - 196
+                        Y: =116
+                        Width: =92
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corVermelho
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corVermelho
+                        BorderColor: =corVermelho
+                        Visible: |-
+                          =gPodeEditarHebe && (ThisItem.Status = "EM_PREPARO" || ThisItem.Status = "INSERIDO" || ThisItem.Status = "DEVOLVIDO" || ThisItem.Status = "AGENDADO")
+                  - btnVerRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Ver caso"
+                        OnSelect: |-
+                          =Set(varHebeVer; ThisItem)
+                        X: =Parent.TemplateWidth - 98
+                        Y: =116
+                        Width: =86
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+            - lblVazioRH:
+                Control: Label@2.5.1
+                Properties:
+                  Text: |-
+                    ="Nenhum caso nesta aba."
+                  X: =20
+                  Y: =232
+                  Width: =400
+                  Height: =30
+                  Font: |-
+                    =Font.'Segoe UI'
+                  Size: =11
+                  Color: =corTextoSuave
+                  Visible: =CountRows(galHebeRH.AllItems) = 0
+            - conFormRH:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  X: =(Parent.Width - 980) / 2
+                  Y: =70
+                  Width: =980
+                  Height: =650
+                  Visible: =varFormHebe
+                  Fill: =corCard
+                  BorderColor: =corPrimaria
+                  BorderThickness: =2
+                  DropShadow: =DropShadow.Bold
+                Children:
+                  - lblFormTitRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(IsBlank(varHebeEdit); "Novo caso para a Rede Hebe"; "Reavaliar caso · " & varHebeEdit.Title)
+                        X: =16
+                        Y: =10
+                        Width: =700
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - lblFormSubRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Avaliação pelo protocolo de encaminhamento em oncologia (SES / Portal CROSS). O resultado atualiza enquanto você preenche."
+                        X: =16
+                        Y: =34
+                        Width: =948
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - lblFAtRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Nº de atendimento (se internado)"
+                        X: =16
+                        Y: =58
+                        Width: =220
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtAtendRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =Coalesce(varHebeEdit.NrAtendimento; "")
+                        X: =16
+                        Y: =76
+                        Width: =200
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFAtInfoRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =With({i: LookUp(colInternados; Title = Trim(txtAtendRH.Text))}; If(IsBlank(i.Title); ""; "Internado: " & i.Paciente & " · " & Coalesce(LookUp(colSetores; Codigo = i.SetorCodigo; Sigla); i.SetorCodigo) & " " & i.Leito))
+                        X: =224
+                        Y: =76
+                        Width: =252
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corPrimaria
+                  - lblFPacRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Paciente (vazio = nome do internado)"
+                        X: =16
+                        Y: =118
+                        Width: =300
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtPacRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =Coalesce(varHebeEdit.Title; "")
+                        X: =16
+                        Y: =136
+                        Width: =300
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFProntRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Prontuário"
+                        X: =324
+                        Y: =118
+                        Width: =152
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtProntRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =Coalesce(varHebeEdit.Prontuario; "")
+                        X: =324
+                        Y: =136
+                        Width: =152
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFOrigemRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Origem do paciente"
+                        X: =16
+                        Y: =178
+                        Width: =200
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - drpOrigemRH:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: =tblHebeOrigens
+                        X: =16
+                        Y: =196
+                        Width: =200
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        ChevronBackground: =corPrimaria
+                        Default: |-
+                          =Coalesce(LookUp(tblHebeOrigens; Codigo = varHebeEdit.Origem; Value); "Internado")
+                  - lblFMedRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Médico solicitante"
+                        X: =224
+                        Y: =178
+                        Width: =252
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtMedicoRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =Coalesce(varHebeEdit.MedicoSolicitante; "")
+                        X: =224
+                        Y: =196
+                        Width: =252
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                  - lblFCidRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="CID-10 com 4 dígitos"
+                        X: =16
+                        Y: =238
+                        Width: =140
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtCidRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =Coalesce(varHebeEdit.CID; "")
+                        X: =16
+                        Y: =256
+                        Width: =140
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        HintText: |-
+                          ="Ex.: C50.9"
+                  - lblFDiagRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Diagnóstico / sítio primário"
+                        X: =164
+                        Y: =238
+                        Width: =312
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtDiagRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =Coalesce(varHebeEdit.Diagnostico; "")
+                        X: =164
+                        Y: =256
+                        Width: =312
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        HintText: |-
+                          ="Ex.: neoplasia de mama esquerda"
+                  - chkSitioRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(varHebeSitio; "☑ "; "☐ ") & "O CID é do sítio primário do tumor (não é metástase)"
+                        OnSelect: |-
+                          =Set(varHebeSitio; !varHebeSitio)
+                        X: =16
+                        Y: =300
+                        Width: =460
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varHebeSitio; corPrimariaClara; Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If(varHebeSitio; corPrimaria; corBorda)
+                  - lblFEspRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Especialidade (agenda do CROSS)"
+                        X: =16
+                        Y: =342
+                        Width: =300
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - drpEspRH:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: |-
+                          =Sort(tblHebeEspecialidades; Ordem)
+                        X: =16
+                        Y: =360
+                        Width: =460
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        ChevronBackground: =corPrimaria
+                        AllowEmptySelection: =true
+                        Default: |-
+                          =LookUp(tblHebeEspecialidades; Codigo = varHebeEdit.Especialidade; Value)
+                  - lblFEspCidsRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(IsBlank(drpEspRH.Selected.Codigo); ""; "CID aceitos: " & drpEspRH.Selected.Cids & If(IsBlank(drpEspRH.Selected.Nota); ""; Char(10) & drpEspRH.Selected.Nota))
+                        X: =16
+                        Y: =400
+                        Width: =460
+                        Height: =58
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                        VerticalAlign: =VerticalAlign.Top
+                  - lblFObsRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Observação"
+                        X: =16
+                        Y: =462
+                        Width: =300
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - txtObsRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          =Coalesce(varHebeEdit.Observacao; "")
+                        X: =16
+                        Y: =480
+                        Width: =460
+                        Height: =90
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                  - lblFConfRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Como o diagnóstico foi confirmado?"
+                        X: =500
+                        Y: =58
+                        Width: =400
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - btnConfAPRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Anatomopatológico"
+                        OnSelect: |-
+                          =Set(varHebeConf; "AP")
+                        X: =500
+                        Y: =76
+                        Width: =140
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varHebeConf = "AP"; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varHebeConf = "AP"; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varHebeConf = "AP"; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varHebeConf = "AP"; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnConfIMAGEM_LABRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Imagem / laboratório"
+                        OnSelect: |-
+                          =Set(varHebeConf; "IMAGEM_LAB")
+                        X: =646
+                        Y: =76
+                        Width: =172
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varHebeConf = "IMAGEM_LAB"; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varHebeConf = "IMAGEM_LAB"; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varHebeConf = "IMAGEM_LAB"; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varHebeConf = "IMAGEM_LAB"; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
+                  - btnConfSEMRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Sem confirmação"
+                        OnSelect: |-
+                          =Set(varHebeConf; "SEM")
+                        X: =824
+                        Y: =76
+                        Width: =140
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varHebeConf = "SEM"; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varHebeConf = "SEM"; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varHebeConf = "SEM"; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varHebeConf = "SEM"; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
+                  - lblFRegraRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(
+                                    IsBlank(drpEspRH.Selected.Codigo); "Escolha a especialidade para ver a regra especial.";
+                                    !drpEspRH.Selected.TemRegra; "Esta especialidade não tem regra especial: o protocolo exige anatomopatológico.";
+                                    "Regra especial" & If(drpEspRH.Selected.Pagina > 0; " (p. " & drpEspRH.Selected.Pagina & " do protocolo)"; "") & If(IsBlank(drpEspRH.Selected.ExameBase); ""; " · exame base: " & drpEspRH.Selected.ExameBase) & ". Escolha o critério atendido:"
+                                )
+                        X: =500
+                        Y: =118
+                        Width: =464
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                        Visible: |-
+                          =varHebeConf = "IMAGEM_LAB"
+                  - drpCritRH:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: |-
+                          =Filter(tblHebeCriterios; Esp = drpEspRH.Selected.Codigo)
+                        X: =500
+                        Y: =154
+                        Width: =464
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        ChevronBackground: =corPrimaria
+                        AllowEmptySelection: =true
+                        Default: |-
+                          =LookUp(tblHebeCriterios; Codigo = varHebeEdit.Criterio; Value)
+                        Visible: |-
+                          =varHebeConf = "IMAGEM_LAB" && drpEspRH.Selected.TemRegra
+                  - lblFCritTxtRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: =drpCritRH.Selected.Criterio
+                        X: =500
+                        Y: =192
+                        Width: =464
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTexto
+                        Visible: |-
+                          =varHebeConf = "IMAGEM_LAB" && drpEspRH.Selected.TemRegra && !IsBlank(drpCritRH.Selected.Codigo)
+                  - chkReqRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(varHebeReq; "☑ "; "☐ ") & "Obrigatório: " & drpEspRH.Selected.Requisito
+                        OnSelect: |-
+                          =Set(varHebeReq; !varHebeReq)
+                        X: =500
+                        Y: =230
+                        Width: =464
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varHebeReq; corPrimariaClara; Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If(varHebeReq; corPrimaria; corBorda)
+                        Visible: |-
+                          =varHebeConf = "IMAGEM_LAB" && !IsBlank(drpEspRH.Selected.Requisito)
+                  - lblFDocsRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Documentação para o CROSS"
+                        X: =500
+                        Y: =270
+                        Width: =400
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - chkFichaRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(varHebeFicha; "☑ "; "☐ ") & "Ficha de solicitação preenchida no Portal CROSS (Ambulatorial > Regulação)"
+                        OnSelect: |-
+                          =Set(varHebeFicha; !varHebeFicha)
+                        X: =500
+                        Y: =288
+                        Width: =464
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varHebeFicha; corPrimariaClara; Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If(varHebeFicha; corPrimaria; corBorda)
+                  - chkDocRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(varHebeDoc; "☑ "; "☐ ") & If(varHebeConf = "IMAGEM_LAB"; "Exames de imagem/laboratoriais que comprovam o critério anexados"; "Laudo anatomopatológico (biópsia ou cirurgia) anexado")
+                        OnSelect: |-
+                          =Set(varHebeDoc; !varHebeDoc)
+                        X: =500
+                        Y: =326
+                        Width: =464
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varHebeDoc; corPrimariaClara; Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If(varHebeDoc; corPrimaria; corBorda)
+                  - htmlResRH:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: |-
+                          =With(
+                              {a: With(
+                              {
+                                  cidN: Upper(Substitute(Substitute(Trim(txtCidRH.Text); "."; ""); " "; ""));
+                                  esp: drpEspRH.Selected;
+                                  conf: varHebeConf
+                              };
+                              With(
+                                  {okC: IsMatch(cidN; "[A-Z][0-9]{2}[0-9]?"); quatro: Len(cidN) = 4};
+                                  With(
+                                      {
+                                          ini: If(okC; Find(Left(cidN; 1); "ABCDEFGHIJKLMNOPQRSTUVWXYZ") * 1000 + Value(Mid(cidN; 2; 2)) * 10 + If(quatro; Value(Right(cidN; 1)); 0); -100);
+                                          crit: If(conf = "IMAGEM_LAB" && !IsBlank(esp.Codigo); LookUp(tblHebeCriterios; Codigo = drpCritRH.Selected.Codigo && Esp = esp.Codigo))
+                                      };
+                                      With(
+                                          {
+                                              fim: If(okC && !quatro; ini + 9; ini);
+                                              completo: okC && (quatro || cidN in tblHebeCidSemSub.Value)
+                                          };
+                                          With(
+                                              {
+                                                  compat: Filter(tblHebeCid; okC && Ini <= fim && Fim >= ini);
+                                                  onco: okC && CountRows(Filter(tblHebeOnco; Ini <= fim && Fim >= ini)) > 0
+                                              };
+                                              With(
+                                                  {
+                                                      pend: Filter(
+                                                          Table(
+                                                              {T: "Informe o CID com 4 dígitos (ex.: C50.9)"; On: !completo};
+                                                              {T: "Confirme que o CID é do sítio primário (as regras não valem para metástases)"; On: !varHebeSitio};
+                                                              {T: "Escolha a especialidade"; On: IsBlank(esp.Codigo)};
+                                                              {T: "O CID não consta da agenda desta especialidade no CROSS"; On: !IsBlank(esp.Codigo) && okC && !(esp.Codigo in compat.Esp)};
+                                                              {T: "Informe como o diagnóstico foi confirmado"; On: IsBlank(conf)};
+                                                              {T: "Escolha o critério da regra especial"; On: conf = "IMAGEM_LAB" && esp.TemRegra && IsBlank(crit.Codigo)};
+                                                              {T: "Obrigatório: " & esp.Requisito; On: conf = "IMAGEM_LAB" && !IsBlank(esp.Requisito) && !varHebeReq};
+                                                              {T: "Preencher a ficha de solicitação no Portal CROSS (Ambulatorial > Regulação)"; On: !varHebeFicha};
+                                                              {T: If(conf = "IMAGEM_LAB"; "Anexar os exames de imagem/laboratoriais do critério"; "Anexar o laudo anatomopatológico"); On: !varHebeDoc}
+                                                          );
+                                                          On
+                                                      )
+                                                  };
+                                                  {
+                                                      Cid: If(okC; If(quatro; Left(cidN; 3) & "." & Right(cidN; 1); cidN); Trim(txtCidRH.Text));
+                                                      Res: If(
+                                                          !okC; "PENDENTE";
+                                                          !onco; "NAO_ONCOLOGICO";
+                                                          crit.Resultado = "SECUNDARIO"; "SECUNDARIO";
+                                                          conf = "SEM"; "INVESTIGAR";
+                                                          conf = "IMAGEM_LAB" && !IsBlank(esp.Codigo) && !esp.TemRegra; "INVESTIGAR";
+                                                          CountRows(pend) = 0; "ELEGIVEL";
+                                                          "PENDENTE"
+                                                      );
+                                                      PendT: pend;
+                                                      Pend: Concat(pend; T; "; ");
+                                                      Compat: Concat(Filter(tblHebeEspecialidades; Codigo in compat.Esp); Value; " · ");
+                                                      CritOrient: crit.Orientacao
+                                                  }
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          )};
+                              With(
+                                  {r: LookUp(tblHebeResultados; Codigo = a.Res)};
+                                  "<div style='font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#1A2330'>" &
+                                  "<div style='padding:8px 10px;border-radius:8px;background:" & r.Fundo & ";border-left:5px solid " & r.Hex & "'>" &
+                                  "<div style='font-size:14px;font-weight:600;color:" & r.Hex & "'>" & r.Value & "</div>" &
+                                  "<div style='margin-top:2px'>" & Switch(
+                              a.Res;
+                              "ELEGIVEL"; "Inserir no Portal CROSS (Ambulatorial > Regulação) com a ficha, o CID " & a.Cid & " e " & If(varHebeConf = "AP"; "o laudo anatomopatológico"; "os exames do critério da regra especial") & ".";
+                              "PENDENTE"; "Ainda não inserir: resolva as pendências abaixo.";
+                              "SECUNDARIO"; a.CritOrient;
+                              "INVESTIGAR"; If(varHebeConf = "SEM"; "Sem confirmação diagnóstica: não inserir. Completar a investigação (biópsia) e reavaliar."; "Esta especialidade não tem regra especial: sem anatomopatológico, não inserir. Completar a investigação (biópsia).");
+                              "CID fora dos grupos oncológicos (C00–C97, D00–D09, D37–D48): o caso não é da Rede Hebe."
+                          ) & "</div></div>" &
+                                  If(
+                                      a.Res = "PENDENTE" && CountRows(a.PendT) > 0;
+                                      "<ul style='margin:6px 0 0 18px;padding:0'>" & Concat(a.PendT; "<li>" & T & "</li>") & "</ul>";
+                                      ""
+                                  ) &
+                                  "<div style='margin-top:6px;color:#5A6573'>CID " & Substitute(a.Cid; "<"; "&lt;") & " · especialidades que aceitam este CID no CROSS: " & If(IsBlank(a.Compat); "nenhuma"; a.Compat) & "</div>" &
+                                  "</div>"
+                              )
+                          )
+                        X: =500
+                        Y: =368
+                        Width: =464
+                        Height: =214
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                  - btnSalvarRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If(IsBlank(varHebeEdit); "Salvar caso"; "Salvar reavaliação")
+                        OnSelect: |-
+                          =With(
+                              {a: With(
+                              {
+                                  cidN: Upper(Substitute(Substitute(Trim(txtCidRH.Text); "."; ""); " "; ""));
+                                  esp: drpEspRH.Selected;
+                                  conf: varHebeConf
+                              };
+                              With(
+                                  {okC: IsMatch(cidN; "[A-Z][0-9]{2}[0-9]?"); quatro: Len(cidN) = 4};
+                                  With(
+                                      {
+                                          ini: If(okC; Find(Left(cidN; 1); "ABCDEFGHIJKLMNOPQRSTUVWXYZ") * 1000 + Value(Mid(cidN; 2; 2)) * 10 + If(quatro; Value(Right(cidN; 1)); 0); -100);
+                                          crit: If(conf = "IMAGEM_LAB" && !IsBlank(esp.Codigo); LookUp(tblHebeCriterios; Codigo = drpCritRH.Selected.Codigo && Esp = esp.Codigo))
+                                      };
+                                      With(
+                                          {
+                                              fim: If(okC && !quatro; ini + 9; ini);
+                                              completo: okC && (quatro || cidN in tblHebeCidSemSub.Value)
+                                          };
+                                          With(
+                                              {
+                                                  compat: Filter(tblHebeCid; okC && Ini <= fim && Fim >= ini);
+                                                  onco: okC && CountRows(Filter(tblHebeOnco; Ini <= fim && Fim >= ini)) > 0
+                                              };
+                                              With(
+                                                  {
+                                                      pend: Filter(
+                                                          Table(
+                                                              {T: "Informe o CID com 4 dígitos (ex.: C50.9)"; On: !completo};
+                                                              {T: "Confirme que o CID é do sítio primário (as regras não valem para metástases)"; On: !varHebeSitio};
+                                                              {T: "Escolha a especialidade"; On: IsBlank(esp.Codigo)};
+                                                              {T: "O CID não consta da agenda desta especialidade no CROSS"; On: !IsBlank(esp.Codigo) && okC && !(esp.Codigo in compat.Esp)};
+                                                              {T: "Informe como o diagnóstico foi confirmado"; On: IsBlank(conf)};
+                                                              {T: "Escolha o critério da regra especial"; On: conf = "IMAGEM_LAB" && esp.TemRegra && IsBlank(crit.Codigo)};
+                                                              {T: "Obrigatório: " & esp.Requisito; On: conf = "IMAGEM_LAB" && !IsBlank(esp.Requisito) && !varHebeReq};
+                                                              {T: "Preencher a ficha de solicitação no Portal CROSS (Ambulatorial > Regulação)"; On: !varHebeFicha};
+                                                              {T: If(conf = "IMAGEM_LAB"; "Anexar os exames de imagem/laboratoriais do critério"; "Anexar o laudo anatomopatológico"); On: !varHebeDoc}
+                                                          );
+                                                          On
+                                                      )
+                                                  };
+                                                  {
+                                                      Cid: If(okC; If(quatro; Left(cidN; 3) & "." & Right(cidN; 1); cidN); Trim(txtCidRH.Text));
+                                                      Res: If(
+                                                          !okC; "PENDENTE";
+                                                          !onco; "NAO_ONCOLOGICO";
+                                                          crit.Resultado = "SECUNDARIO"; "SECUNDARIO";
+                                                          conf = "SEM"; "INVESTIGAR";
+                                                          conf = "IMAGEM_LAB" && !IsBlank(esp.Codigo) && !esp.TemRegra; "INVESTIGAR";
+                                                          CountRows(pend) = 0; "ELEGIVEL";
+                                                          "PENDENTE"
+                                                      );
+                                                      PendT: pend;
+                                                      Pend: Concat(pend; T; "; ");
+                                                      Compat: Concat(Filter(tblHebeEspecialidades; Codigo in compat.Esp); Value; " · ");
+                                                      CritOrient: crit.Orientacao
+                                                  }
+                                              )
+                                          )
+                                      )
+                                  )
+                              )
+                          ); i: LookUp(colInternados; Title = Trim(txtAtendRH.Text))};
+                              If(
+                                  IsBlank(Trim(txtPacRH.Text)) && IsBlank(i.Title);
+                                  Notify("Informe o paciente (nome ou nº de atendimento de um internado)."; NotificationType.Warning);
+                                  IsBlank(Trim(txtCidRH.Text));
+                                  Notify("Informe o CID."; NotificationType.Warning);
+                                  With(
+                                      {
+                                          dados: {
+                                              Title: Coalesce(Trim(txtPacRH.Text); i.Paciente);
+                                              NrAtendimento: Trim(txtAtendRH.Text);
+                                              Prontuario: Coalesce(Trim(txtProntRH.Text); i.Prontuario);
+                                              SetorCodigo: i.SetorCodigo;
+                                              Leito: i.Leito;
+                                              Origem: Coalesce(drpOrigemRH.Selected.Codigo; "OUTRO");
+                                              MedicoSolicitante: Trim(txtMedicoRH.Text);
+                                              CID: a.Cid;
+                                              Diagnostico: Trim(txtDiagRH.Text);
+                                              SitioPrimario: varHebeSitio;
+                                              Especialidade: drpEspRH.Selected.Codigo;
+                                              Confirmacao: varHebeConf;
+                                              Criterio: If(varHebeConf = "IMAGEM_LAB"; drpCritRH.Selected.Codigo; "");
+                                              CriterioTexto: If(varHebeConf = "IMAGEM_LAB"; drpCritRH.Selected.Value; "");
+                                              RequisitoOk: varHebeReq;
+                                              FichaCross: varHebeFicha;
+                                              DocConfirmacao: varHebeDoc;
+                                              Elegibilidade: a.Res;
+                                              Pendencias: a.Pend;
+                                              Observacao: txtObsRH.Text;
+                                              AtualizadoEm: Now();
+                                              AtualizadoPorNome: gUsuarioNome
+                                          };
+                                          rot: LookUp(tblHebeResultados; Codigo = a.Res; Value)
+                                      };
+                                      If(
+                                          IsBlank(varHebeEdit);
+                                          Patch(
+                                              RedeHebe;
+                                              Defaults(RedeHebe);
+                                              dados;
+                                              {
+                                                  Status: "EM_PREPARO";
+                                                  NDevolucoes: 0;
+                                                  CriadoEm: Now();
+                                                  CriadoPorNome: gUsuarioNome;
+                                                  Historico: Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · caso cadastrado · avaliação: " & rot & Char(10)
+                                              }
+                                          );
+                                          Patch(
+                                              RedeHebe;
+                                              LookUp(RedeHebe; ID = varHebeEdit.ID);
+                                              dados;
+                                              {Historico: Coalesce(varHebeEdit.Historico; "") & Text(Now(); "dd/mm/yyyy hh:mm") & " · " & gUsuarioNome & " · reavaliado · avaliação: " & rot & Char(10)}
+                                          )
+                                      );;
+                                      ClearCollect(colHebe; Filter(RedeHebe; Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));;
+                          ClearCollect(colHebeHist; Filter(RedeHebe; AtualizadoEm >= DateAdd(Today(); -90; TimeUnit.Days)));;
+                                      Set(varFormHebe; false);;
+                                      Set(varAbaHebe; If(IsBlank(varHebeEdit); "PREPARO"; varAbaHebe));;
+                                      Notify("Caso salvo · " & rot; If(a.Res = "ELEGIVEL"; NotificationType.Success; NotificationType.Information))
+                                  )
+                              )
+                          )
+                        X: =16
+                        Y: =594
+                        Width: =180
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: =gPodeEditarHebe
+                  - btnFecharFormRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Fechar"
+                        OnSelect: |-
+                          =Set(varFormHebe; false)
+                        X: =204
+                        Y: =594
+                        Width: =120
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                  - lblFDicaRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Fluxo ambulatorial e eletivo, feito só pelo Portal CROSS. Documentação incompleta é devolvida pela regulação."
+                        X: =340
+                        Y: =594
+                        Width: =624
+                        Height: =40
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+            - conVerRH:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  X: =(Parent.Width - 820) / 2
+                  Y: =70
+                  Width: =820
+                  Height: =600
+                  Visible: =!IsBlank(varHebeVer)
+                  Fill: =corCard
+                  BorderColor: =corPrimaria
+                  BorderThickness: =2
+                  DropShadow: =DropShadow.Bold
+                Children:
+                  - lblVerTitRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Caso · " & varHebeVer.Title
+                        X: =16
+                        Y: =10
+                        Width: =680
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - btnVerFecharRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Fechar"
+                        OnSelect: |-
+                          =Set(varHebeVer; Blank())
+                        X: =716
+                        Y: =10
+                        Width: =88
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                  - txtVerRH:
+                      Control: Classic/TextInput@2.3.2
+                      Properties:
+                        Default: |-
+                          ="Paciente: " & varHebeVer.Title & Char(10) &
+                                  "Atendimento: " & varHebeVer.NrAtendimento & " · Prontuário: " & varHebeVer.Prontuario & " · Origem: " & LookUp(tblHebeOrigens; Codigo = varHebeVer.Origem; Value) & Char(10) &
+                                  "Médico solicitante: " & varHebeVer.MedicoSolicitante & Char(10) & Char(10) &
+                                  "CID: " & varHebeVer.CID & " · " & varHebeVer.Diagnostico & If(varHebeVer.SitioPrimario; " (sítio primário)"; " (sítio primário NÃO confirmado)") & Char(10) &
+                                  "Especialidade: " & LookUp(tblHebeEspecialidades; Codigo = varHebeVer.Especialidade; Value) & Char(10) &
+                                  "Confirmação diagnóstica: " & LookUp(tblHebeConfirmacao; Codigo = varHebeVer.Confirmacao; Value) & If(IsBlank(varHebeVer.CriterioTexto); ""; " · " & varHebeVer.CriterioTexto) & Char(10) &
+                                  "Ficha CROSS: " & If(varHebeVer.FichaCross; "sim"; "não") & " · Documento de confirmação: " & If(varHebeVer.DocConfirmacao; "sim"; "não") & Char(10) &
+                                  "Avaliação pelo protocolo: " & LookUp(tblHebeResultados; Codigo = varHebeVer.Elegibilidade; Value) & If(IsBlank(varHebeVer.Pendencias); ""; " · " & varHebeVer.Pendencias) & Char(10) & Char(10) &
+                                  "SITUAÇÃO: " & LookUp(tblStatusHebe; Codigo = varHebeVer.Status; Value) & Char(10) &
+                                  If(IsBlank(varHebeVer.NrSolicitacaoCross); ""; "Nº da solicitação no CROSS: " & varHebeVer.NrSolicitacaoCross & " · inserido em " & Text(varHebeVer.InseridoEm; "dd/mm/yyyy") & Char(10)) &
+                                  If(IsBlank(varHebeVer.DataConsulta); ""; "Consulta: " & Text(varHebeVer.DataConsulta; "dd/mm/yyyy") & " · " & varHebeVer.UnidadeDestino & Char(10)) &
+                                  If(IsBlank(varHebeVer.Observacao); ""; Char(10) & "OBSERVAÇÃO" & Char(10) & varHebeVer.Observacao & Char(10)) & Char(10) &
+                                  "HISTÓRICO" & Char(10) & varHebeVer.Historico
+                        X: =16
+                        Y: =50
+                        Width: =788
+                        Height: =534
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        BorderColor: =corBorda
+                        Mode: =TextMode.MultiLine
+                        DisplayMode: =DisplayMode.View
+            - conProtRH:
+                Control: GroupContainer@1.3.0
+                Variant: ManualLayout
+                Properties:
+                  X: =(Parent.Width - 940) / 2
+                  Y: =70
+                  Width: =940
+                  Height: =620
+                  Visible: =varProtHebe
+                  Fill: =corCard
+                  BorderColor: =corPrimaria
+                  BorderThickness: =2
+                  DropShadow: =DropShadow.Bold
+                Children:
+                  - lblProtTitRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Protocolo da Rede Hebe · consulta rápida"
+                        X: =16
+                        Y: =10
+                        Width: =700
+                        Height: =26
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =13
+                        Color: =corTexto
+                        FontWeight: =FontWeight.Semibold
+                  - btnProtFecharRH:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Fechar"
+                        OnSelect: |-
+                          =Set(varProtHebe; false)
+                        X: =836
+                        Y: =10
+                        Width: =88
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =Color.White
+                        Color: =corPrimaria
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaClara
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: =corPrimaria
+                        BorderColor: =corPrimaria
+                  - htmlProtGeralRH:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: |-
+                          ="<div style='font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#1A2330'><b>Documentação necessária</b><ol style='margin:4px 0 8px 18px;padding:0'><li>Ficha de solicitação de vaga em oncologia preenchida no Portal CROSS (Portal CROSS &gt; módulo Ambulatorial &gt; Regulação)</li><li>Confirmação do diagnóstico por uma das opções<ul style='margin:2px 0 0 16px;padding:0'><li>Exame anatomopatológico obtido por biópsia ou procedimento cirúrgico</li><li>Exames de imagem e laboratoriais, somente para tumores com alta suspeita clínica listados nas regras especiais</li></ul></li></ol><b>Observações gerais</b><ul style='margin:4px 0 0 18px;padding:0'><li>Fluxo ambulatorial e eletivo, realizado exclusivamente pelo Portal CROSS.</li><li>Regras referem-se ao sítio primário da neoplasia, não a metástases.</li><li>Informar sempre o CID com 4 dígitos na solicitação.</li><li>CID oncológicos: todo o Grupo C + Grupo D00-D09 e D37-D48.</li><li>Documentação incompleta é devolvida à unidade solicitante para complementação.</li></ul></div>"
+                        X: =16
+                        Y: =48
+                        Width: =420
+                        Height: =556
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                  - lblProtEspRH:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Especialidade"
+                        X: =452
+                        Y: =48
+                        Width: =300
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - drpProtEspRH:
+                      Control: Classic/DropDown@2.3.1
+                      Properties:
+                        Items: |-
+                          =Sort(tblHebeEspecialidades; Ordem)
+                        X: =452
+                        Y: =66
+                        Width: =472
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        BorderColor: =corBorda
+                        ChevronBackground: =corPrimaria
+                  - htmlProtEspRH:
+                      Control: HtmlViewer@2.1.0
+                      Properties:
+                        HtmlText: |-
+                          =With(
+                                    {e: drpProtEspRH.Selected};
+                                    "<div style='font-family:Segoe UI,Arial,sans-serif;font-size:12px;color:#1A2330'>" &
+                                    "<div style='color:#5A6573'>Grupo: " & e.Grupo & "</div>" &
+                                    "<div style='margin-top:6px'><b>CID aceitos na agenda</b><br>" & e.Cids & "</div>" &
+                                    If(
+                                        e.TemRegra;
+                                        "<div style='margin-top:8px'><b>Regra especial" & If(e.Pagina > 0; " (p. " & e.Pagina & ")"; "") & "</b>: imagem/laboratório no lugar do anatomopatológico" &
+                                        If(IsBlank(e.ExameBase); ""; "<br>Exame base: " & e.ExameBase) &
+                                        "<ul style='margin:4px 0 0 18px;padding:0'>" & Concat(Filter(tblHebeCriterios; Esp = e.Codigo && Resultado = "ELEGIVEL"); "<li><b>" & Condicao & "</b>: " & Criterio & "</li>") & "</ul>" &
+                                        If(IsBlank(e.Requisito); ""; "<div style='color:#C62828'>Obrigatório: " & e.Requisito & "</div>") &
+                                        Concat(Filter(tblHebeCriterios; Esp = e.Codigo && Resultado = "SECUNDARIO"); "<div style='color:#C62828;margin-top:4px'>⚠ " & Criterio & ": " & Orientacao & "</div>") &
+                                        "</div>";
+                                        "<div style='margin-top:8px'><b>Sem regra especial</b>: exige anatomopatológico (biópsia ou cirurgia).</div>"
+                                    ) &
+                                    If(IsBlank(e.Nota); ""; "<div style='margin-top:8px;color:#B7791F'>" & e.Nota & "</div>") &
+                                    "</div>"
+                                )
+                        X: =452
+                        Y: =110
+                        Width: =472
+                        Height: =494
+                        PaddingTop: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+      - tmrRelogioRH:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =1000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: |-
+              =Set(varRelogio; Now());;
+              Set(varOffset; Mod(Hour(varRelogio) - gHoraInicioDia + 24; 24));;
+              Set(varDataRef; If(Hour(varRelogio) < gHoraInicioDia; DateAdd(Today(); -1; TimeUnit.Days); Today()));;
+              Set(varChaveData; Text(varDataRef; "yyyy-mm-dd"));;
+              Set(varJanela; LookUp(tblJanelas; varOffset >= IniOffset && varOffset < FimOffset; Codigo));;
+              Set(varJanelaChave; varChaveData & "|" & varJanela)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10
+      - tmrAtualizaRH:
+          Control: Timer@2.1.0
+          Properties:
+            Duration: =60000
+            Repeat: =true
+            AutoStart: =true
+            Visible: =false
+            OnTimerEnd: =Select(btnAtualizarRH)
+            X: =0
+            Y: =0
+            Width: =10
+            Height: =10

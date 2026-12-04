@@ -3,7 +3,7 @@ Screens:
     Properties:
       Fill: =corFundo
       OnVisible: |-
-        =If(IsBlank(varFiltroSetorPM), Set(varFiltroSetorPM, "TODOS")); If(IsBlank(varEspPM), Set(varEspPM, If(IsBlank(gEspecialidadeUsuario), "MEDICO", gEspecialidadeUsuario)));
+        =If(IsBlank(varFiltroSetorPM), Set(varFiltroSetorPM, "TODOS")); If(IsBlank(varEspPM), Set(varEspPM, If(IsBlank(gEspecialidadeUsuario), "MEDICO", gEspecialidadeUsuario))); ClearCollect(colEnvPM, {Codigo: varEspPM});
         Select(btnAtualizarPM)
     Children:
       - recLateralPM:
@@ -80,7 +80,8 @@ Screens:
                             "CATETERISMOS", Navigate(scrCateterismos, ScreenTransition.None),
                             "PASSAGEM", Navigate(scrPassagem, ScreenTransition.None),
                             "RECEPCAO", Navigate(scrRecepcao, ScreenTransition.None),
-                            "RADIO", Navigate(scrRadio, ScreenTransition.None)
+                            "RADIO", Navigate(scrRadio, ScreenTransition.None),
+                            "REDEHEBE", Navigate(scrRedeHebe, ScreenTransition.None)
                         )
                     )
                   X: =0
@@ -221,9 +222,8 @@ Screens:
                                           nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                           PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                           nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                          DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                          PlanoTerapeutico: a.PlanoTerapeutico,
-                                          ObsAcomp: a.Observacao,
+                                          PendNutricao: Coalesce(a.PendNutricao, false),
+                                          nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                           UltimaRevisaoEm: a.UltimaRevisaoEm,
                                           UltimaRevisaoPor: a.UltimaRevisaoPor
                                       }
@@ -254,9 +254,9 @@ Screens:
                 Control: GroupContainer@1.3.0
                 Variant: ManualLayout
                 Properties:
-                  Height: =236
+                  Height: =260
                   FillPortions: =0
-                  LayoutMinHeight: =236
+                  LayoutMinHeight: =260
                   Fill: =Color.Transparent
                 Children:
                   - lblSecDashPM:
@@ -321,12 +321,13 @@ Screens:
                               "<tr style='border-bottom:1px solid #EEF1F4'><td>Enfermagem</td><td>" & CountRows(Filter(colPermView, PendEnfermagem)) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "ENFERMAGEM" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "ENFERMAGEM" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "ENFERMAGEM" && Status = "CONCLUIDO")) & "</td></tr>" &
                               "<tr style='border-bottom:1px solid #EEF1F4'><td>Serviço Social</td><td>" & CountRows(Filter(colPermView, PendServicoSocial)) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "SERVICO_SOCIAL" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "SERVICO_SOCIAL" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "SERVICO_SOCIAL" && Status = "CONCLUIDO")) & "</td></tr>" &
                               "<tr style='border-bottom:1px solid #EEF1F4'><td>Fisioterapia</td><td>" & CountRows(Filter(colPermView, PendFisioterapia)) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "FISIOTERAPIA" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "FISIOTERAPIA" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "FISIOTERAPIA" && Status = "CONCLUIDO")) & "</td></tr>" &
+                              "<tr style='border-bottom:1px solid #EEF1F4'><td>Nutrição</td><td>" & CountRows(Filter(colPermView, PendNutricao)) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "NUTRICAO" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "NUTRICAO" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos, Especialidade = "NUTRICAO" && Status = "CONCLUIDO")) & "</td></tr>" &
                               "</table></div>"
                           )
                         X: =0
                         Y: =28
                         Width: =Parent.Width
-                        Height: =206
+                        Height: =230
                         PaddingTop: =0
                         PaddingBottom: =0
                         PaddingLeft: =0
@@ -424,7 +425,7 @@ Screens:
                         TemplatePadding: =0
                         ShowScrollbar: =true
                         OnSelect: |-
-                          =Set(varPacPM, ThisItem.Title); If(IsBlank(varEspPM), Set(varEspPM, "MEDICO"))
+                          =Set(varPacPM, ThisItem.Title); If(IsBlank(varEspPM), Set(varEspPM, "MEDICO"); ClearCollect(colEnvPM, {Codigo: "MEDICO"}))
                       Children:
                         - recSelPM:
                             Control: Rectangle@2.3.0
@@ -454,7 +455,7 @@ Screens:
                               Text: =ThisItem.Paciente
                               X: =78
                               Y: =4
-                              Width: =300
+                              Width: =220
                               Height: =24
                               Font: |-
                                 =Font.'Segoe UI'
@@ -468,7 +469,7 @@ Screens:
                                 =Coalesce(LookUp(colSetores, Codigo = ThisItem.SetorCodigo, Sigla), ThisItem.SetorCodigo) & " · " & ThisItem.Dias & " dias · " & ThisItem.Medico
                               X: =78
                               Y: =28
-                              Width: =300
+                              Width: =220
                               Height: =20
                               Font: |-
                                 =Font.'Segoe UI'
@@ -479,9 +480,9 @@ Screens:
                             Properties:
                               Text: |-
                                 =If(IsBlank(ThisItem.PrevisaoAlta), "Sem previsão de alta", "Alta prevista " & Text(ThisItem.PrevisaoAlta, "dd/mm"))
-                              X: =384
+                              X: =304
                               Y: =16
-                              Width: =170
+                              Width: =150
                               Height: =24
                               Font: |-
                                 =Font.'Segoe UI'
@@ -508,6 +509,7 @@ Screens:
                                                 PendEnfermagem: false,
                                                 PendServicoSocial: false,
                                                 PendFisioterapia: false,
+                                                PendNutricao: false,
                                                 UltimaRevisaoEm: Now(),
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -544,9 +546,8 @@ Screens:
                                                 nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                 PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                 nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                PlanoTerapeutico: a.PlanoTerapeutico,
-                                                ObsAcomp: a.Observacao,
+                                                PendNutricao: Coalesce(a.PendNutricao, false),
+                                                nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -554,11 +555,11 @@ Screens:
                                     )
                                 );
                                     Set(varPacPM, p.Title);
-                                    If(novo, Set(varEspPM, "MEDICO"))
+                                    If(novo, Set(varEspPM, "MEDICO"); ClearCollect(colEnvPM, {Codigo: "MEDICO"}))
                                 )
-                              X: =560 + 0 * 150
+                              X: =Parent.TemplateWidth - 5 * 122
                               Y: =12
-                              Width: =144
+                              Width: =116
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -599,6 +600,7 @@ Screens:
                                                 PendEnfermagem: novo,
                                                 PendServicoSocial: false,
                                                 PendFisioterapia: false,
+                                                PendNutricao: false,
                                                 UltimaRevisaoEm: Now(),
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -635,9 +637,8 @@ Screens:
                                                 nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                 PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                 nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                PlanoTerapeutico: a.PlanoTerapeutico,
-                                                ObsAcomp: a.Observacao,
+                                                PendNutricao: Coalesce(a.PendNutricao, false),
+                                                nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -645,11 +646,11 @@ Screens:
                                     )
                                 );
                                     Set(varPacPM, p.Title);
-                                    If(novo, Set(varEspPM, "ENFERMAGEM"))
+                                    If(novo, Set(varEspPM, "ENFERMAGEM"); ClearCollect(colEnvPM, {Codigo: "ENFERMAGEM"}))
                                 )
-                              X: =560 + 1 * 150
+                              X: =Parent.TemplateWidth - 4 * 122
                               Y: =12
-                              Width: =144
+                              Width: =116
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -690,6 +691,7 @@ Screens:
                                                 PendEnfermagem: false,
                                                 PendServicoSocial: novo,
                                                 PendFisioterapia: false,
+                                                PendNutricao: false,
                                                 UltimaRevisaoEm: Now(),
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -726,9 +728,8 @@ Screens:
                                                 nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                 PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                 nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                PlanoTerapeutico: a.PlanoTerapeutico,
-                                                ObsAcomp: a.Observacao,
+                                                PendNutricao: Coalesce(a.PendNutricao, false),
+                                                nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -736,11 +737,11 @@ Screens:
                                     )
                                 );
                                     Set(varPacPM, p.Title);
-                                    If(novo, Set(varEspPM, "SERVICO_SOCIAL"))
+                                    If(novo, Set(varEspPM, "SERVICO_SOCIAL"); ClearCollect(colEnvPM, {Codigo: "SERVICO_SOCIAL"}))
                                 )
-                              X: =560 + 2 * 150
+                              X: =Parent.TemplateWidth - 3 * 122
                               Y: =12
-                              Width: =144
+                              Width: =116
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -781,6 +782,7 @@ Screens:
                                                 PendEnfermagem: false,
                                                 PendServicoSocial: false,
                                                 PendFisioterapia: novo,
+                                                PendNutricao: false,
                                                 UltimaRevisaoEm: Now(),
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -817,9 +819,8 @@ Screens:
                                                 nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                 PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                 nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                PlanoTerapeutico: a.PlanoTerapeutico,
-                                                ObsAcomp: a.Observacao,
+                                                PendNutricao: Coalesce(a.PendNutricao, false),
+                                                nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -827,11 +828,11 @@ Screens:
                                     )
                                 );
                                     Set(varPacPM, p.Title);
-                                    If(novo, Set(varEspPM, "FISIOTERAPIA"))
+                                    If(novo, Set(varEspPM, "FISIOTERAPIA"); ClearCollect(colEnvPM, {Codigo: "FISIOTERAPIA"}))
                                 )
-                              X: =560 + 3 * 150
+                              X: =Parent.TemplateWidth - 2 * 122
                               Y: =12
-                              Width: =144
+                              Width: =116
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -851,6 +852,97 @@ Screens:
                               HoverColor: =If(ThisItem.PendFisioterapia, Color.White, corPrimaria)
                               BorderColor: =corPrimaria
                               DisplayMode: =If(gPodePermanencia, DisplayMode.Edit, DisplayMode.View)
+                        - btnFlagNutPM:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: |-
+                                =If(ThisItem.PendNutricao, "✓ ", "") & "Nutrição" & If(ThisItem.nNut > 0, " (" & ThisItem.nNut & ")", "")
+                              OnSelect: |-
+                                =With(
+                                    {p: ThisItem, novo: !ThisItem.PendNutricao},
+                                    If(
+                                        IsBlank(p.AcId),
+                                        Patch(
+                                            PermanenciaAcompanhamento,
+                                            Defaults(PermanenciaAcompanhamento),
+                                            {
+                                                Title: p.Title,
+                                                Paciente: p.Paciente,
+                                                SetorCodigo: p.SetorCodigo,
+                                                PendMedico: false,
+                                                PendEnfermagem: false,
+                                                PendServicoSocial: false,
+                                                PendFisioterapia: false,
+                                                PendNutricao: novo,
+                                                UltimaRevisaoEm: Now(),
+                                                UltimaRevisaoPor: gUsuarioNome
+                                            }
+                                        ),
+                                        Patch(
+                                            PermanenciaAcompanhamento,
+                                            LookUp(PermanenciaAcompanhamento, ID = p.AcId),
+                                            {PendNutricao: novo, SetorCodigo: p.SetorCodigo, UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome}
+                                        )
+                                    );
+                                    ClearCollect(colAcomp, PermanenciaAcompanhamento);
+                                    ClearCollect(
+                                    colPermView,
+                                    ForAll(
+                                        colPerm As p,
+                                        With(
+                                            {a: LookUp(colAcomp, Title = p.Title)},
+                                            {
+                                                ID: p.ID,
+                                                Title: p.Title,
+                                                Paciente: p.Paciente,
+                                                Leito: p.Leito,
+                                                SetorCodigo: p.SetorCodigo,
+                                                Medico: p.Medico,
+                                                Dias: p.Dias,
+                                                PrevisaoAlta: p.PrevisaoAlta,
+                                                OrdemSetor: LookUp(colSetores, Codigo = p.SetorCodigo, Ordem),
+                                                AcId: a.ID,
+                                                PendMedico: Coalesce(a.PendMedico, false),
+                                                nMed: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "MEDICO" && Status <> "CONCLUIDO")),
+                                                PendEnfermagem: Coalesce(a.PendEnfermagem, false),
+                                                nEnf: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "ENFERMAGEM" && Status <> "CONCLUIDO")),
+                                                PendServicoSocial: Coalesce(a.PendServicoSocial, false),
+                                                nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
+                                                PendFisioterapia: Coalesce(a.PendFisioterapia, false),
+                                                nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
+                                                PendNutricao: Coalesce(a.PendNutricao, false),
+                                                nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
+                                                UltimaRevisaoEm: a.UltimaRevisaoEm,
+                                                UltimaRevisaoPor: a.UltimaRevisaoPor
+                                            }
+                                        )
+                                    )
+                                );
+                                    Set(varPacPM, p.Title);
+                                    If(novo, Set(varEspPM, "NUTRICAO"); ClearCollect(colEnvPM, {Codigo: "NUTRICAO"}))
+                                )
+                              X: =Parent.TemplateWidth - 1 * 122
+                              Y: =12
+                              Width: =116
+                              Height: =34
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Fill: =If(ThisItem.PendNutricao, corPrimaria, Color.White)
+                              Color: =If(ThisItem.PendNutricao, Color.White, corPrimaria)
+                              HoverFill: =If(ThisItem.PendNutricao, corPrimariaEscura, corPrimariaClara)
+                              PressedFill: =corPrimariaEscura
+                              BorderThickness: =1
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              DisabledFill: =corBorda
+                              DisabledColor: =corTextoSuave
+                              HoverColor: =If(ThisItem.PendNutricao, Color.White, corPrimaria)
+                              BorderColor: =corPrimaria
+                              DisplayMode: =If(gPodePermanencia, DisplayMode.Edit, DisplayMode.View)
                         - recSepPM:
                             Control: Rectangle@2.3.0
                             Properties:
@@ -863,9 +955,9 @@ Screens:
                 Control: GroupContainer@1.3.0
                 Variant: ManualLayout
                 Properties:
-                  Height: =480
+                  Height: =620
                   FillPortions: =0
-                  LayoutMinHeight: =480
+                  LayoutMinHeight: =620
                   Fill: =Color.Transparent
                   Visible: =!IsBlank(varPacPM) && !IsBlank(LookUp(colPermView, Title = varPacPM, Title))
                 Children:
@@ -875,7 +967,7 @@ Screens:
                         X: =0
                         Y: =0
                         Width: =Parent.Width
-                        Height: =480
+                        Height: =620
                         Fill: =corCard
                         BorderColor: =corBorda
                         BorderThickness: =1
@@ -893,228 +985,14 @@ Screens:
                         Size: =13
                         Color: =corTexto
                         FontWeight: =FontWeight.Semibold
-                  - lblPrevDetPM:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: |-
-                          ="Previsão de alta"
-                        X: =16
-                        Y: =42
-                        Width: =200
-                        Height: =18
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =9
-                        Color: =corTextoSuave
-                  - dpPrevPM:
-                      Control: Classic/DatePicker@2.6.0
-                      Properties:
-                        DefaultDate: =LookUp(colPermView, Title = varPacPM).PrevisaoAlta
-                        X: =16
-                        Y: =60
-                        Width: =200
-                        Height: =36
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =10
-                        Format: =DateTimeFormat.ShortDate
-                  - lblDestinoPM:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: |-
-                          ="Destino de alta previsto"
-                        X: =16
-                        Y: =104
-                        Width: =330
-                        Height: =18
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =9
-                        Color: =corTextoSuave
-                  - drpDestinoPM:
-                      Control: Classic/DropDown@2.3.1
-                      Properties:
-                        Items: =tblDestinosAlta
-                        X: =16
-                        Y: =122
-                        Width: =330
-                        Height: =36
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =11
-                        BorderColor: =corBorda
-                        ChevronBackground: =corPrimaria
-                        AllowEmptySelection: =true
-                        Default: =LookUp(colPermView, Title = varPacPM).DestinoAltaPrevisto
-                  - lblPlanoPM:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: |-
-                          ="Plano terapêutico / o que falta para a alta"
-                        X: =16
-                        Y: =166
-                        Width: =330
-                        Height: =18
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =9
-                        Color: =corTextoSuave
-                  - txtPlanoPM:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        Default: =LookUp(colPermView, Title = varPacPM).PlanoTerapeutico
-                        X: =16
-                        Y: =184
-                        Width: =330
-                        Height: =120
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =11
-                        BorderColor: =corBorda
-                        Mode: =TextMode.MultiLine
-                  - lblObsPM:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: |-
-                          ="Observações"
-                        X: =16
-                        Y: =310
-                        Width: =330
-                        Height: =18
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =9
-                        Color: =corTextoSuave
-                  - txtObsPM:
-                      Control: Classic/TextInput@2.3.2
-                      Properties:
-                        Default: =LookUp(colPermView, Title = varPacPM).ObsAcomp
-                        X: =16
-                        Y: =328
-                        Width: =330
-                        Height: =80
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =11
-                        BorderColor: =corBorda
-                        Mode: =TextMode.MultiLine
-                  - btnSalvarPlanoPM:
-                      Control: Classic/Button@2.2.0
-                      Properties:
-                        Text: |-
-                          ="Salvar plano"
-                        OnSelect: |-
-                          =With(
-                              {p: LookUp(colPermView, Title = varPacPM)},
-                              If(
-                                  IsBlank(p.AcId),
-                                  Patch(
-                                      PermanenciaAcompanhamento,
-                                      Defaults(PermanenciaAcompanhamento),
-                                      {
-                                          Title: p.Title, Paciente: p.Paciente, SetorCodigo: p.SetorCodigo,
-                                          PendMedico: false, PendEnfermagem: false, PendServicoSocial: false, PendFisioterapia: false,
-                                          DestinoAltaPrevisto: drpDestinoPM.Selected.Value, PlanoTerapeutico: txtPlanoPM.Text, Observacao: txtObsPM.Text,
-                                          UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome
-                                      }
-                                  ),
-                                  Patch(
-                                      PermanenciaAcompanhamento,
-                                      LookUp(PermanenciaAcompanhamento, ID = p.AcId),
-                                      {DestinoAltaPrevisto: drpDestinoPM.Selected.Value, PlanoTerapeutico: txtPlanoPM.Text, Observacao: txtObsPM.Text, UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome}
-                                  )
-                              );
-                              If(
-                                  !IsBlank(dpPrevPM.SelectedDate) && dpPrevPM.SelectedDate <> p.PrevisaoAlta,
-                                  Patch(Internacoes, LookUp(Internacoes, ID = p.ID), {PrevisaoAlta: dpPrevPM.SelectedDate, PrevisaoAltaOrigem: "EQUIPE", PrevisaoAltaEm: Now(), PrevisaoAltaPor: gUsuarioNome});
-                                  Patch(
-                                      PrevisoesAlta,
-                                      Defaults(PrevisoesAlta),
-                                      {
-                                          Title: p.Title, Paciente: p.Paciente, SetorCodigo: p.SetorCodigo, DataPrevista: dpPrevPM.SelectedDate, DataAnterior: p.PrevisaoAlta,
-                                          Motivo: "Gestão da Permanência", RegistradoEm: Now(), RegistradoPorEmail: gUsuarioEmail, RegistradoPorNome: gUsuarioNome
-                                      }
-                                  );
-                                  Patch(colPerm, LookUp(colPerm, ID = p.ID), {PrevisaoAlta: dpPrevPM.SelectedDate})
-                              );
-                              ClearCollect(colAcomp, PermanenciaAcompanhamento);
-                              ClearCollect(
-                              colPermView,
-                              ForAll(
-                                  colPerm As p,
-                                  With(
-                                      {a: LookUp(colAcomp, Title = p.Title)},
-                                      {
-                                          ID: p.ID,
-                                          Title: p.Title,
-                                          Paciente: p.Paciente,
-                                          Leito: p.Leito,
-                                          SetorCodigo: p.SetorCodigo,
-                                          Medico: p.Medico,
-                                          Dias: p.Dias,
-                                          PrevisaoAlta: p.PrevisaoAlta,
-                                          OrdemSetor: LookUp(colSetores, Codigo = p.SetorCodigo, Ordem),
-                                          AcId: a.ID,
-                                          PendMedico: Coalesce(a.PendMedico, false),
-                                          nMed: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "MEDICO" && Status <> "CONCLUIDO")),
-                                          PendEnfermagem: Coalesce(a.PendEnfermagem, false),
-                                          nEnf: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "ENFERMAGEM" && Status <> "CONCLUIDO")),
-                                          PendServicoSocial: Coalesce(a.PendServicoSocial, false),
-                                          nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
-                                          PendFisioterapia: Coalesce(a.PendFisioterapia, false),
-                                          nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                          DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                          PlanoTerapeutico: a.PlanoTerapeutico,
-                                          ObsAcomp: a.Observacao,
-                                          UltimaRevisaoEm: a.UltimaRevisaoEm,
-                                          UltimaRevisaoPor: a.UltimaRevisaoPor
-                                      }
-                                  )
-                              )
-                          );
-                              Notify("Plano do paciente salvo.", NotificationType.Success)
-                          )
-                        X: =16
-                        Y: =418
-                        Width: =160
-                        Height: =36
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =11
-                        FontWeight: =FontWeight.Semibold
-                        Fill: =corPrimaria
-                        Color: =Color.White
-                        HoverFill: =corPrimariaEscura
-                        PressedFill: =corPrimariaEscura
-                        BorderThickness: =0
-                        RadiusTopLeft: =8
-                        RadiusTopRight: =8
-                        RadiusBottomLeft: =8
-                        RadiusBottomRight: =8
-                        DisabledFill: =corBorda
-                        DisabledColor: =corTextoSuave
-                        Visible: =gPodePermanencia
-                  - lblRevisaoPM:
-                      Control: Label@2.5.1
-                      Properties:
-                        Text: |-
-                          =If(IsBlank(LookUp(colPermView, Title = varPacPM).UltimaRevisaoEm), "Ainda não revisado", "Revisado em " & Text(LookUp(colPermView, Title = varPacPM).UltimaRevisaoEm, "dd/mm hh:mm") & " por " & LookUp(colPermView, Title = varPacPM).UltimaRevisaoPor)
-                        X: =186
-                        Y: =418
-                        Width: =170
-                        Height: =36
-                        Font: |-
-                          =Font.'Segoe UI'
-                        Size: =9
-                        Color: =corTextoSuave
                   - btnEspMEDICOPM:
                       Control: Classic/Button@2.2.0
                       Properties:
                         Text: |-
                           ="Médico" & If(LookUp(colPermView, Title = varPacPM).PendMedico, " ✓", "")
                         OnSelect: |-
-                          =Set(varEspPM, "MEDICO")
-                        X: =366 + 0 * 150
+                          =Set(varEspPM, "MEDICO"); ClearCollect(colEnvPM, {Codigo: "MEDICO"})
+                        X: =16 + 0 * 150
                         Y: =42
                         Width: =144
                         Height: =34
@@ -1145,8 +1023,8 @@ Screens:
                         Text: |-
                           ="Enfermagem" & If(LookUp(colPermView, Title = varPacPM).PendEnfermagem, " ✓", "")
                         OnSelect: |-
-                          =Set(varEspPM, "ENFERMAGEM")
-                        X: =366 + 1 * 150
+                          =Set(varEspPM, "ENFERMAGEM"); ClearCollect(colEnvPM, {Codigo: "ENFERMAGEM"})
+                        X: =16 + 1 * 150
                         Y: =42
                         Width: =144
                         Height: =34
@@ -1177,8 +1055,8 @@ Screens:
                         Text: |-
                           ="Serviço Social" & If(LookUp(colPermView, Title = varPacPM).PendServicoSocial, " ✓", "")
                         OnSelect: |-
-                          =Set(varEspPM, "SERVICO_SOCIAL")
-                        X: =366 + 2 * 150
+                          =Set(varEspPM, "SERVICO_SOCIAL"); ClearCollect(colEnvPM, {Codigo: "SERVICO_SOCIAL"})
+                        X: =16 + 2 * 150
                         Y: =42
                         Width: =144
                         Height: =34
@@ -1209,8 +1087,8 @@ Screens:
                         Text: |-
                           ="Fisioterapia" & If(LookUp(colPermView, Title = varPacPM).PendFisioterapia, " ✓", "")
                         OnSelect: |-
-                          =Set(varEspPM, "FISIOTERAPIA")
-                        X: =366 + 3 * 150
+                          =Set(varEspPM, "FISIOTERAPIA"); ClearCollect(colEnvPM, {Codigo: "FISIOTERAPIA"})
+                        X: =16 + 3 * 150
                         Y: =42
                         Width: =144
                         Height: =34
@@ -1235,69 +1113,114 @@ Screens:
                         HoverColor: |-
                           =If(varEspPM = "FISIOTERAPIA", Color.White, corPrimaria)
                         BorderColor: =corPrimaria
+                  - btnEspNUTRICAOPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Nutrição" & If(LookUp(colPermView, Title = varPacPM).PendNutricao, " ✓", "")
+                        OnSelect: |-
+                          =Set(varEspPM, "NUTRICAO"); ClearCollect(colEnvPM, {Codigo: "NUTRICAO"})
+                        X: =16 + 4 * 150
+                        Y: =42
+                        Width: =144
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varEspPM = "NUTRICAO", corPrimaria, Color.White)
+                        Color: |-
+                          =If(varEspPM = "NUTRICAO", Color.White, corPrimaria)
+                        HoverFill: |-
+                          =If(varEspPM = "NUTRICAO", corPrimariaEscura, corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varEspPM = "NUTRICAO", Color.White, corPrimaria)
+                        BorderColor: =corPrimaria
                   - lblSemFlagPM:
                       Control: Label@2.5.1
                       Properties:
                         Text: |-
                           ="Esta especialidade não está marcada com pendência para o paciente. Marque a especialidade na lista acima para abrir o Kanban."
-                        X: =366
+                        X: =16
                         Y: =90
-                        Width: =Parent.Width - 382
+                        Width: =Parent.Width - 32
                         Height: =40
                         Font: |-
                           =Font.'Segoe UI'
                         Size: =10
                         Color: =corTextoSuave
                         Visible: |-
-                          =!(Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, false))
+                          =!(Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false))
+                  - lblTopicoPM:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Novo tópico"
+                        X: =16
+                        Y: =84
+                        Width: =300
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                        Visible: |-
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
                   - txtTopicoPM:
                       Control: Classic/TextInput@2.3.2
                       Properties:
                         Default: |-
                           =""
-                        X: =366
-                        Y: =86
-                        Width: =Parent.Width - 822
+                        X: =16
+                        Y: =102
+                        Width: =Parent.Width - 370
                         Height: =36
                         Font: |-
                           =Font.'Segoe UI'
                         Size: =11
                         BorderColor: =corBorda
                         HintText: |-
-                          ="Novo tópico (ex.: aguarda vaga em ILPI)"
+                          ="Ex.: aguarda vaga em ILPI"
                         Visible: |-
-                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, false) && gPodePermanencia
-                  - txtRespPM:
-                      Control: Classic/TextInput@2.3.2
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
+                  - lblPrazoPM:
+                      Control: Label@2.5.1
                       Properties:
-                        Default: |-
-                          =""
-                        X: =Parent.Width - 448
-                        Y: =86
-                        Width: =150
-                        Height: =36
+                        Text: |-
+                          ="Prazo"
+                        X: =Parent.Width - 342
+                        Y: =84
+                        Width: =160
+                        Height: =18
                         Font: |-
                           =Font.'Segoe UI'
-                        Size: =11
-                        BorderColor: =corBorda
-                        HintText: |-
-                          ="Responsável"
+                        Size: =9
+                        Color: =corTextoSuave
                         Visible: |-
-                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, false) && gPodePermanencia
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
                   - dpPrazoPM:
                       Control: Classic/DatePicker@2.6.0
                       Properties:
                         DefaultDate: =Blank()
-                        X: =Parent.Width - 290
-                        Y: =86
-                        Width: =140
+                        X: =Parent.Width - 342
+                        Y: =102
+                        Width: =180
                         Height: =36
                         Font: |-
                           =Font.'Segoe UI'
                         Size: =10
                         Format: =DateTimeFormat.ShortDate
                         Visible: |-
-                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, false) && gPodePermanencia
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
                   - btnNovoTopicoPM:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1307,6 +1230,8 @@ Screens:
                           =If(
                               IsBlank(Trim(txtTopicoPM.Text)),
                               Notify("Descreva a pendência (tópico).", NotificationType.Warning),
+                              CountRows(colEnvPM) = 0,
+                              Notify("Marque ao menos um envolvido.", NotificationType.Warning),
                               Patch(
                                   PermanenciaTopicos,
                                   Defaults(PermanenciaTopicos),
@@ -1316,7 +1241,7 @@ Screens:
                                       Paciente: LookUp(colPermView, Title = varPacPM).Paciente,
                                       Especialidade: varEspPM,
                                       Status: "PLANEJADO",
-                                      Responsavel: txtRespPM.Text,
+                                      Envolvidos: Concat(colEnvPM, Codigo, ";"),
                                       Prazo: dpPrazoPM.SelectedDate,
                                       CriadoEm: Now(),
                                       CriadoPorNome: gUsuarioNome,
@@ -1350,9 +1275,8 @@ Screens:
                                           nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                           PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                           nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                          DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                          PlanoTerapeutico: a.PlanoTerapeutico,
-                                          ObsAcomp: a.Observacao,
+                                          PendNutricao: Coalesce(a.PendNutricao, false),
+                                          nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                           UltimaRevisaoEm: a.UltimaRevisaoEm,
                                           UltimaRevisaoPor: a.UltimaRevisaoPor
                                       }
@@ -1360,13 +1284,13 @@ Screens:
                               )
                           );
                               Reset(txtTopicoPM);
-                              Reset(txtRespPM);
+                              ClearCollect(colEnvPM, {Codigo: varEspPM});
                               Reset(dpPrazoPM);
                               Notify("Tópico incluído em Planejado.", NotificationType.Success)
                           )
-                        X: =Parent.Width - 142
-                        Y: =86
-                        Width: =126
+                        X: =Parent.Width - 146
+                        Y: =102
+                        Width: =130
                         Height: =36
                         Font: |-
                           =Font.'Segoe UI'
@@ -1384,17 +1308,202 @@ Screens:
                         DisabledFill: =corBorda
                         DisabledColor: =corTextoSuave
                         Visible: |-
-                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, false) && gPodePermanencia
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
+                  - lblEnvPM:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Envolvidos (marque um ou mais)"
+                        X: =16
+                        Y: =146
+                        Width: =400
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                        Visible: |-
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
+                  - chkEnvMedPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If("MEDICO" in colEnvPM.Codigo, "☑ ", "☐ ") & "Médico"
+                        OnSelect: |-
+                          =If("MEDICO" in colEnvPM.Codigo, Remove(colEnvPM, LookUp(colEnvPM, Codigo = "MEDICO")), Collect(colEnvPM, {Codigo: "MEDICO"}))
+                        X: =16 + 0 * 150
+                        Y: =164
+                        Width: =144
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If("MEDICO" in colEnvPM.Codigo, corPrimariaClara, Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If("MEDICO" in colEnvPM.Codigo, corPrimaria, corBorda)
+                        Visible: |-
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
+                  - chkEnvEnfPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If("ENFERMAGEM" in colEnvPM.Codigo, "☑ ", "☐ ") & "Enfermagem"
+                        OnSelect: |-
+                          =If("ENFERMAGEM" in colEnvPM.Codigo, Remove(colEnvPM, LookUp(colEnvPM, Codigo = "ENFERMAGEM")), Collect(colEnvPM, {Codigo: "ENFERMAGEM"}))
+                        X: =16 + 1 * 150
+                        Y: =164
+                        Width: =144
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If("ENFERMAGEM" in colEnvPM.Codigo, corPrimariaClara, Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If("ENFERMAGEM" in colEnvPM.Codigo, corPrimaria, corBorda)
+                        Visible: |-
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
+                  - chkEnvSSPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If("SERVICO_SOCIAL" in colEnvPM.Codigo, "☑ ", "☐ ") & "Serviço Social"
+                        OnSelect: |-
+                          =If("SERVICO_SOCIAL" in colEnvPM.Codigo, Remove(colEnvPM, LookUp(colEnvPM, Codigo = "SERVICO_SOCIAL")), Collect(colEnvPM, {Codigo: "SERVICO_SOCIAL"}))
+                        X: =16 + 2 * 150
+                        Y: =164
+                        Width: =144
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If("SERVICO_SOCIAL" in colEnvPM.Codigo, corPrimariaClara, Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If("SERVICO_SOCIAL" in colEnvPM.Codigo, corPrimaria, corBorda)
+                        Visible: |-
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
+                  - chkEnvFisioPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If("FISIOTERAPIA" in colEnvPM.Codigo, "☑ ", "☐ ") & "Fisioterapia"
+                        OnSelect: |-
+                          =If("FISIOTERAPIA" in colEnvPM.Codigo, Remove(colEnvPM, LookUp(colEnvPM, Codigo = "FISIOTERAPIA")), Collect(colEnvPM, {Codigo: "FISIOTERAPIA"}))
+                        X: =16 + 3 * 150
+                        Y: =164
+                        Width: =144
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If("FISIOTERAPIA" in colEnvPM.Codigo, corPrimariaClara, Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If("FISIOTERAPIA" in colEnvPM.Codigo, corPrimaria, corBorda)
+                        Visible: |-
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
+                  - chkEnvNutPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If("NUTRICAO" in colEnvPM.Codigo, "☑ ", "☐ ") & "Nutrição"
+                        OnSelect: |-
+                          =If("NUTRICAO" in colEnvPM.Codigo, Remove(colEnvPM, LookUp(colEnvPM, Codigo = "NUTRICAO")), Collect(colEnvPM, {Codigo: "NUTRICAO"}))
+                        X: =16 + 4 * 150
+                        Y: =164
+                        Width: =144
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If("NUTRICAO" in colEnvPM.Codigo, corPrimariaClara, Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If("NUTRICAO" in colEnvPM.Codigo, corPrimaria, corBorda)
+                        Visible: |-
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false) && gPodePermanencia
                   - conKanbanPM:
                       Control: GroupContainer@1.3.0
                       Variant: ManualLayout
                       Properties:
-                        X: =366
-                        Y: =132
-                        Width: =Parent.Width - 382
-                        Height: =340
+                        X: =16
+                        Y: =208
+                        Width: =Parent.Width - 32
+                        Height: =300
                         Visible: |-
-                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, false)
+                          =Switch(varEspPM, "MEDICO", LookUp(colPermView, Title = varPacPM).PendMedico, "ENFERMAGEM", LookUp(colPermView, Title = varPacPM).PendEnfermagem, "SERVICO_SOCIAL", LookUp(colPermView, Title = varPacPM).PendServicoSocial, "FISIOTERAPIA", LookUp(colPermView, Title = varPacPM).PendFisioterapia, "NUTRICAO", LookUp(colPermView, Title = varPacPM).PendNutricao, false)
                         Fill: =Color.Transparent
                       Children:
                         - lblKanPLANEJADOPM:
@@ -1422,7 +1531,7 @@ Screens:
                               Y: =26
                               Width: =Parent.Width / 3 - 8
                               Height: =Parent.Height - 26
-                              TemplateSize: =96
+                              TemplateSize: =112
                               TemplatePadding: =0
                               ShowScrollbar: =true
                             Children:
@@ -1453,11 +1562,14 @@ Screens:
                                   Control: Label@2.5.1
                                   Properties:
                                     Text: |-
-                                      =If(IsBlank(ThisItem.Responsavel), "sem responsável", ThisItem.Responsavel) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))
+                                      =With(
+                                          {e: Concat(Filter(tblEspecialidades, Codigo in Split(Coalesce(ThisItem.Envolvidos, ""), ";").Value), Value, ", ")},
+                                          "Envolvidos: " & If(IsBlank(e), "—", e) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))
+                                      )
                                     X: =8
-                                    Y: =44
+                                    Y: =42
                                     Width: =Parent.TemplateWidth - 16
-                                    Height: =18
+                                    Height: =34
                                     Font: |-
                                       =Font.'Segoe UI'
                                     Size: =9
@@ -1506,9 +1618,8 @@ Screens:
                                                       nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                       PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                       nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                      DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                      PlanoTerapeutico: a.PlanoTerapeutico,
-                                                      ObsAcomp: a.Observacao,
+                                                      PendNutricao: Coalesce(a.PendNutricao, false),
+                                                      nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -1517,7 +1628,7 @@ Screens:
                                       )
                                       )
                                     X: =Parent.TemplateWidth - 108
-                                    Y: =64
+                                    Y: =78
                                     Width: =100
                                     Height: =26
                                     Font: |-
@@ -1561,7 +1672,7 @@ Screens:
                               Y: =26
                               Width: =Parent.Width / 3 - 8
                               Height: =Parent.Height - 26
-                              TemplateSize: =96
+                              TemplateSize: =112
                               TemplatePadding: =0
                               ShowScrollbar: =true
                             Children:
@@ -1592,11 +1703,14 @@ Screens:
                                   Control: Label@2.5.1
                                   Properties:
                                     Text: |-
-                                      =If(IsBlank(ThisItem.Responsavel), "sem responsável", ThisItem.Responsavel) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))
+                                      =With(
+                                          {e: Concat(Filter(tblEspecialidades, Codigo in Split(Coalesce(ThisItem.Envolvidos, ""), ";").Value), Value, ", ")},
+                                          "Envolvidos: " & If(IsBlank(e), "—", e) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))
+                                      )
                                     X: =8
-                                    Y: =44
+                                    Y: =42
                                     Width: =Parent.TemplateWidth - 16
-                                    Height: =18
+                                    Height: =34
                                     Font: |-
                                       =Font.'Segoe UI'
                                     Size: =9
@@ -1645,9 +1759,8 @@ Screens:
                                                       nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                       PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                       nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                      DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                      PlanoTerapeutico: a.PlanoTerapeutico,
-                                                      ObsAcomp: a.Observacao,
+                                                      PendNutricao: Coalesce(a.PendNutricao, false),
+                                                      nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -1656,7 +1769,7 @@ Screens:
                                       )
                                       )
                                     X: =8
-                                    Y: =64
+                                    Y: =78
                                     Width: =40
                                     Height: =26
                                     Font: |-
@@ -1720,9 +1833,8 @@ Screens:
                                                       nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                       PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                       nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                      DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                      PlanoTerapeutico: a.PlanoTerapeutico,
-                                                      ObsAcomp: a.Observacao,
+                                                      PendNutricao: Coalesce(a.PendNutricao, false),
+                                                      nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -1731,7 +1843,7 @@ Screens:
                                       )
                                       )
                                     X: =Parent.TemplateWidth - 108
-                                    Y: =64
+                                    Y: =78
                                     Width: =100
                                     Height: =26
                                     Font: |-
@@ -1775,7 +1887,7 @@ Screens:
                               Y: =26
                               Width: =Parent.Width / 3 - 8
                               Height: =Parent.Height - 26
-                              TemplateSize: =96
+                              TemplateSize: =112
                               TemplatePadding: =0
                               ShowScrollbar: =true
                             Children:
@@ -1806,11 +1918,14 @@ Screens:
                                   Control: Label@2.5.1
                                   Properties:
                                     Text: |-
-                                      =If(IsBlank(ThisItem.Responsavel), "sem responsável", ThisItem.Responsavel) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))
+                                      =With(
+                                          {e: Concat(Filter(tblEspecialidades, Codigo in Split(Coalesce(ThisItem.Envolvidos, ""), ";").Value), Value, ", ")},
+                                          "Envolvidos: " & If(IsBlank(e), "—", e) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))
+                                      )
                                     X: =8
-                                    Y: =44
+                                    Y: =42
                                     Width: =Parent.TemplateWidth - 16
-                                    Height: =18
+                                    Height: =34
                                     Font: |-
                                       =Font.'Segoe UI'
                                     Size: =9
@@ -1859,9 +1974,8 @@ Screens:
                                                       nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
                                                       PendFisioterapia: Coalesce(a.PendFisioterapia, false),
                                                       nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
-                                                      DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                                                      PlanoTerapeutico: a.PlanoTerapeutico,
-                                                      ObsAcomp: a.Observacao,
+                                                      PendNutricao: Coalesce(a.PendNutricao, false),
+                                                      nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm,
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -1870,7 +1984,7 @@ Screens:
                                       )
                                       )
                                     X: =8
-                                    Y: =64
+                                    Y: =78
                                     Width: =40
                                     Height: =26
                                     Font: |-
@@ -1891,6 +2005,150 @@ Screens:
                                     HoverColor: =corPrimaria
                                     BorderColor: =corPrimaria
                                     Visible: =gPodePermanencia
+                  - recSepDetPM:
+                      Control: Rectangle@2.3.0
+                      Properties:
+                        X: =16
+                        Y: =522
+                        Width: =Parent.Width - 32
+                        Height: =1
+                        Fill: =corBorda
+                  - lblPrevDetPM:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          ="Previsão de alta"
+                        X: =16
+                        Y: =534
+                        Width: =200
+                        Height: =18
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
+                  - dpPrevPM:
+                      Control: Classic/DatePicker@2.6.0
+                      Properties:
+                        DefaultDate: =LookUp(colPermView, Title = varPacPM).PrevisaoAlta
+                        X: =16
+                        Y: =552
+                        Width: =200
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =10
+                        Format: =DateTimeFormat.ShortDate
+                  - btnSalvarPlanoPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="Salvar plano"
+                        OnSelect: |-
+                          =With(
+                              {p: LookUp(colPermView, Title = varPacPM)},
+                              If(
+                                  IsBlank(p.AcId),
+                                  Patch(
+                                      PermanenciaAcompanhamento,
+                                      Defaults(PermanenciaAcompanhamento),
+                                      {
+                                          Title: p.Title, Paciente: p.Paciente, SetorCodigo: p.SetorCodigo,
+                                          PendMedico: false,
+                                          PendEnfermagem: false,
+                                          PendServicoSocial: false,
+                                          PendFisioterapia: false,
+                                          PendNutricao: false,
+                                          UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome
+                                      }
+                                  ),
+                                  Patch(
+                                      PermanenciaAcompanhamento,
+                                      LookUp(PermanenciaAcompanhamento, ID = p.AcId),
+                                      {SetorCodigo: p.SetorCodigo, UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome}
+                                  )
+                              );
+                              If(
+                                  !IsBlank(dpPrevPM.SelectedDate) && dpPrevPM.SelectedDate <> p.PrevisaoAlta,
+                                  Patch(Internacoes, LookUp(Internacoes, ID = p.ID), {PrevisaoAlta: dpPrevPM.SelectedDate, PrevisaoAltaOrigem: "EQUIPE", PrevisaoAltaEm: Now(), PrevisaoAltaPor: gUsuarioNome});
+                                  Patch(
+                                      PrevisoesAlta,
+                                      Defaults(PrevisoesAlta),
+                                      {
+                                          Title: p.Title, Paciente: p.Paciente, SetorCodigo: p.SetorCodigo, DataPrevista: dpPrevPM.SelectedDate, DataAnterior: p.PrevisaoAlta,
+                                          Motivo: "Gestão da Permanência", RegistradoEm: Now(), RegistradoPorEmail: gUsuarioEmail, RegistradoPorNome: gUsuarioNome
+                                      }
+                                  );
+                                  Patch(colPerm, LookUp(colPerm, ID = p.ID), {PrevisaoAlta: dpPrevPM.SelectedDate})
+                              );
+                              ClearCollect(colAcomp, PermanenciaAcompanhamento);
+                              ClearCollect(
+                              colPermView,
+                              ForAll(
+                                  colPerm As p,
+                                  With(
+                                      {a: LookUp(colAcomp, Title = p.Title)},
+                                      {
+                                          ID: p.ID,
+                                          Title: p.Title,
+                                          Paciente: p.Paciente,
+                                          Leito: p.Leito,
+                                          SetorCodigo: p.SetorCodigo,
+                                          Medico: p.Medico,
+                                          Dias: p.Dias,
+                                          PrevisaoAlta: p.PrevisaoAlta,
+                                          OrdemSetor: LookUp(colSetores, Codigo = p.SetorCodigo, Ordem),
+                                          AcId: a.ID,
+                                          PendMedico: Coalesce(a.PendMedico, false),
+                                          nMed: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "MEDICO" && Status <> "CONCLUIDO")),
+                                          PendEnfermagem: Coalesce(a.PendEnfermagem, false),
+                                          nEnf: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "ENFERMAGEM" && Status <> "CONCLUIDO")),
+                                          PendServicoSocial: Coalesce(a.PendServicoSocial, false),
+                                          nSS: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO")),
+                                          PendFisioterapia: Coalesce(a.PendFisioterapia, false),
+                                          nFisio: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO")),
+                                          PendNutricao: Coalesce(a.PendNutricao, false),
+                                          nNut: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO")),
+                                          UltimaRevisaoEm: a.UltimaRevisaoEm,
+                                          UltimaRevisaoPor: a.UltimaRevisaoPor
+                                      }
+                                  )
+                              )
+                          );
+                              Notify(If(IsBlank(dpPrevPM.SelectedDate), "Plano salvo. Atenção: o paciente continua sem previsão de alta.", "Plano do paciente salvo."), If(IsBlank(dpPrevPM.SelectedDate), NotificationType.Warning, NotificationType.Success))
+                          )
+                        X: =232
+                        Y: =552
+                        Width: =160
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =11
+                        FontWeight: =FontWeight.Semibold
+                        Fill: =corPrimaria
+                        Color: =Color.White
+                        HoverFill: =corPrimariaEscura
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =0
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Visible: =gPodePermanencia
+                  - lblRevisaoPM:
+                      Control: Label@2.5.1
+                      Properties:
+                        Text: |-
+                          =If(IsBlank(LookUp(colPermView, Title = varPacPM).UltimaRevisaoEm), "Ainda não revisado", "Revisado em " & Text(LookUp(colPermView, Title = varPacPM).UltimaRevisaoEm, "dd/mm hh:mm") & " por " & LookUp(colPermView, Title = varPacPM).UltimaRevisaoPor)
+                        X: =408
+                        Y: =552
+                        Width: =Parent.Width - 424
+                        Height: =36
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        Color: =corTextoSuave
             - conDicaPM:
                 Control: GroupContainer@1.3.0
                 Variant: ManualLayout

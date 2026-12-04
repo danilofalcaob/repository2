@@ -78,7 +78,8 @@ Screens:
                             "CATETERISMOS", Navigate(scrCateterismos, ScreenTransition.None),
                             "PASSAGEM", Navigate(scrPassagem, ScreenTransition.None),
                             "RECEPCAO", Navigate(scrRecepcao, ScreenTransition.None),
-                            "RADIO", Navigate(scrRadio, ScreenTransition.None)
+                            "RADIO", Navigate(scrRadio, ScreenTransition.None),
+                            "REDEHEBE", Navigate(scrRedeHebe, ScreenTransition.None)
                         )
                     )
                   X: =0

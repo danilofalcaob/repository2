@@ -426,5 +426,137 @@
 
   const atingiu = (v, alvo, sentido) => (v == null || alvo == null ? null : sentido === "MAIOR" ? v >= alvo : v <= alvo);
 
-  return { PARAM, JANELAS, MAPA_COLUNAS, MAPA_METAS, MAPA_CATE, OBRIGATORIOS, parseDataBR, chaveDia, diasEntre, janelaDe, lerCenso, classificar, aplicarImportacao, statusRotina, slaPct, nivelSla, crono, minutosTexto, competencia, lerMetas, tipoCate, lerAgendaCate, valorMeta, atingiu, MAPA_RADIO, lerPlanilhaRadio };
+  // ------------------------------------------------------------------ Rede Hebe
+  // O CID vira um número para comparar faixas: letra (A=1…Z=26) × 1000 + 2 dígitos × 10 + 4º dígito.
+  // Ex.: C50.9 = 3509 · C50 (categoria inteira) = 3500 a 3509.
+  // Categorias da CID-10 sem subdivisão: o código de 3 caracteres já é o código completo.
+  const HEBE_CID_SEM_SUB = ["C01", "C07", "C12", "C19", "C20", "C23", "C33", "C37", "C52", "C55", "C56", "C58", "C61", "C64", "C65", "C66", "C73", "C97", "D45"];
+  function hebeCid(txt) {
+    const c = String(txt || "").toUpperCase().replace(/[.\s]/g, "");
+    if (!/^[A-Z][0-9]{2}[0-9]?$/.test(c)) return { ok: false, cid: String(txt || "").trim() };
+    const base = (c.charCodeAt(0) - 64) * 1000 + Number(c.slice(1, 3)) * 10;
+    const quatro = c.length === 4;
+    return {
+      ok: true,
+      cid: quatro ? c.slice(0, 3) + "." + c[3] : c,
+      ini: base + (quatro ? Number(c[3]) : 0),
+      fim: base + (quatro ? Number(c[3]) : 9),
+      completo: quatro || HEBE_CID_SEM_SUB.includes(c),
+    };
+  }
+  /** "C50" · "C43.1" · "C00-C14" · "D38.1-D38.6" → [ini, fim] */
+  function hebeFaixa(spec) {
+    const [a, b] = String(spec).split("-").map((s) => s.trim());
+    const x = hebeCid(a);
+    const y = hebeCid(b || a);
+    if (!x.ok || !y.ok) throw new Error("CID inválido no protocolo: " + spec);
+    return [x.ini, y.fim];
+  }
+  function juntarFaixas(faixas) {
+    const ord = faixas.slice().sort((p, q) => p[0] - q[0]);
+    const out = [];
+    for (const f of ord) {
+      const u = out[out.length - 1];
+      if (u && f[0] <= u[1] + 1) u[1] = Math.max(u[1], f[1]);
+      else out.push([f[0], f[1]]);
+    }
+    return out;
+  }
+  const GRUPOS_HEBE = { clinica: "Clínica", cirurgica: "Cirúrgica", terapia: "Terapia" };
+  /** Converte o JSON do protocolo nas tabelas usadas pelo app (App.Formulas) e pelo protótipo. */
+  function hebeTabelas(prot) {
+    const def = prot.cid_oncologicos_definicao;
+    const onco = juntarFaixas([String(def.grupo_C).split(" ")[0], ...def.grupo_D].map(hebeFaixa));
+    const regras = Object.fromEntries(prot.regras_especiais.itens.map((r) => [r.especialidade_id, r]));
+    const criterios = [];
+    const especialidades = prot.especialidades_reguladas.map((e, i) => {
+      const r = regras[e.id];
+      const crits = [];
+      if (r) {
+        r.criterios.forEach((c) => crits.push({ Condicao: c.condicao, Criterio: c.criterio, Resultado: "ELEGIVEL", Orientacao: "" }));
+        (r.encaminhar_servico_secundario || []).forEach((t) => {
+          const [quem, ...resto] = t.split(":");
+          crits.push({ Condicao: "Não atende (serviço secundário)", Criterio: quem.trim(), Resultado: "SECUNDARIO", Orientacao: resto.join(":").trim().replace(/^./, (l) => l.toUpperCase()) + "." });
+        });
+      } else if (e.regra_especial_id) {
+        // regra especial existe no protocolo, mas não consta do resumo (oncologia pediátrica, p. 13)
+        crits.push({ Condicao: "Regra especial (protocolo original)", Criterio: "Critério da regra especial conferido no protocolo original (p. 13)", Resultado: "ELEGIVEL", Orientacao: "" });
+      }
+      crits.forEach((c, k) => criterios.push({ Codigo: `${e.id}-${k + 1}`, Esp: e.id, Ordem: k + 1, Value: `${c.Condicao}: ${c.Criterio}`, ...c }));
+      const faixas = e.cids === "TODOS_ONCOLOGICOS" ? onco : juntarFaixas(e.cids.map(hebeFaixa));
+      return {
+        Codigo: e.id,
+        Value: e.nome,
+        Grupo: GRUPOS_HEBE[e.grupo] || e.grupo,
+        TemRegra: crits.length > 0,
+        Pagina: r ? r.pagina : 0,
+        ExameBase: (r && r.exame_base) || "",
+        Requisito: (r && (r.requisitos_obrigatorios || []).join("; ")) || "",
+        Cids: e.cids === "TODOS_ONCOLOGICOS" ? "Todos os CID oncológicos" : e.cids.join(", "),
+        Nota: !r && e.regra_especial_id ? "Regras especiais da pediatria (p. 13) não constam do resumo: confira no protocolo original." : "",
+        Ordem: i + 1,
+        faixas,
+      };
+    });
+    const cid = [];
+    especialidades.forEach((e) => e.faixas.forEach(([ini, fim]) => cid.push({ Esp: e.Codigo, Ini: ini, Fim: fim })));
+    especialidades.forEach((e) => delete e.faixas);
+    return { onco: onco.map(([ini, fim]) => ({ Ini: ini, Fim: fim })), especialidades, cid, criterios, cidSemSub: HEBE_CID_SEM_SUB };
+  }
+
+  const HEBE_RESULTADOS = {
+    ELEGIVEL: "Apto para inserir no CROSS",
+    PENDENTE: "Pendências antes de inserir",
+    SECUNDARIO: "Encaminhar ao serviço secundário",
+    INVESTIGAR: "Completar a investigação (biópsia)",
+    NAO_ONCOLOGICO: "Não se aplica (CID não oncológico)",
+  };
+  /**
+   * Avalia a elegibilidade do caso pelo protocolo (mesma regra da tela Rede Hebe do Power Apps).
+   * e = { cid, sitioPrimario, especialidade, confirmacao: "AP" | "IMAGEM_LAB" | "SEM" | "", criterio, requisito, ficha, documento }
+   */
+  function hebeAvaliar(e, tab) {
+    const c = hebeCid(e.cid);
+    const esp = tab.especialidades.find((x) => x.Codigo === e.especialidade) || null;
+    const crit = e.confirmacao === "IMAGEM_LAB" && esp ? tab.criterios.find((x) => x.Codigo === e.criterio && x.Esp === esp.Codigo) || null : null;
+    const sobrepoe = (f) => c.ok && f.Ini <= c.fim && f.Fim >= c.ini;
+    const compativeis = [...new Set(tab.cid.filter(sobrepoe).map((f) => f.Esp))];
+    const onco = tab.onco.some(sobrepoe);
+    const pend = [];
+    if (!c.ok || !c.completo) pend.push("Informe o CID com 4 dígitos (ex.: C50.9)");
+    if (!e.sitioPrimario) pend.push("Confirme que o CID é do sítio primário (as regras não valem para metástases)");
+    if (!esp) pend.push("Escolha a especialidade");
+    else if (c.ok && !compativeis.includes(esp.Codigo)) pend.push("O CID não consta da agenda desta especialidade no CROSS");
+    if (!e.confirmacao) pend.push("Informe como o diagnóstico foi confirmado");
+    if (e.confirmacao === "IMAGEM_LAB" && esp && esp.TemRegra && !crit) pend.push("Escolha o critério da regra especial");
+    if (e.confirmacao === "IMAGEM_LAB" && esp && esp.Requisito && !e.requisito) pend.push("Obrigatório: " + esp.Requisito);
+    if (!e.ficha) pend.push("Preencher a ficha de solicitação no Portal CROSS (Ambulatorial > Regulação)");
+    if (!e.documento) pend.push(e.confirmacao === "IMAGEM_LAB" ? "Anexar os exames de imagem/laboratoriais do critério" : "Anexar o laudo anatomopatológico");
+    const resultado = !c.ok
+      ? "PENDENTE"
+      : !onco
+        ? "NAO_ONCOLOGICO"
+        : crit && crit.Resultado === "SECUNDARIO"
+          ? "SECUNDARIO"
+          : e.confirmacao === "SEM"
+            ? "INVESTIGAR"
+            : e.confirmacao === "IMAGEM_LAB" && esp && !esp.TemRegra
+              ? "INVESTIGAR"
+              : pend.length === 0
+                ? "ELEGIVEL"
+                : "PENDENTE";
+    const orientacao = {
+      ELEGIVEL: `Inserir no Portal CROSS (Ambulatorial > Regulação) com a ficha, o CID ${c.cid} e ${e.confirmacao === "AP" ? "o laudo anatomopatológico" : "os exames do critério da regra especial"}.`,
+      PENDENTE: "Ainda não inserir: resolva as pendências abaixo.",
+      SECUNDARIO: crit && crit.Orientacao,
+      INVESTIGAR:
+        e.confirmacao === "SEM"
+          ? "Sem confirmação diagnóstica: não inserir. Completar a investigação (biópsia) e reavaliar."
+          : "Esta especialidade não tem regra especial: sem anatomopatológico, não inserir. Completar a investigação (biópsia).",
+      NAO_ONCOLOGICO: "CID fora dos grupos oncológicos (C00–C97, D00–D09, D37–D48): o caso não é da Rede Hebe.",
+    }[resultado];
+    return { resultado, rotulo: HEBE_RESULTADOS[resultado], orientacao, pendencias: pend, compativeis, onco, cid: c.ok ? c.cid : c.cid };
+  }
+
+  return { PARAM, JANELAS, MAPA_COLUNAS, MAPA_METAS, MAPA_CATE, OBRIGATORIOS, parseDataBR, chaveDia, diasEntre, janelaDe, lerCenso, classificar, aplicarImportacao, statusRotina, slaPct, nivelSla, crono, minutosTexto, competencia, lerMetas, tipoCate, lerAgendaCate, valorMeta, atingiu, MAPA_RADIO, lerPlanilhaRadio, HEBE_CID_SEM_SUB, HEBE_RESULTADOS, hebeCid, hebeFaixa, hebeTabelas, hebeAvaliar };
 });

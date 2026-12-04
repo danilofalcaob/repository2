@@ -81,7 +81,8 @@ Screens:
                             "CATETERISMOS"; Navigate(scrCateterismos; ScreenTransition.None);
                             "PASSAGEM"; Navigate(scrPassagem; ScreenTransition.None);
                             "RECEPCAO"; Navigate(scrRecepcao; ScreenTransition.None);
-                            "RADIO"; Navigate(scrRadio; ScreenTransition.None)
+                            "RADIO"; Navigate(scrRadio; ScreenTransition.None);
+                            "REDEHEBE"; Navigate(scrRedeHebe; ScreenTransition.None)
                         )
                     )
                   X: =0
@@ -260,11 +261,11 @@ Screens:
                     =Set(varAbaRadio; "AVALIACAO")
                   X: =20
                   Y: =172
-                  Width: =162
+                  Width: =150
                   Height: =36
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =10
+                  Size: =9
                   FontWeight: =FontWeight.Semibold
                   Fill: |-
                     =If(varAbaRadio = "AVALIACAO"; corPrimaria; Color.White)
@@ -290,13 +291,13 @@ Screens:
                     ="Pendente de informação"
                   OnSelect: |-
                     =Set(varAbaRadio; "PENDENTE")
-                  X: =188
+                  X: =176
                   Y: =172
-                  Width: =162
+                  Width: =150
                   Height: =36
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =10
+                  Size: =9
                   FontWeight: =FontWeight.Semibold
                   Fill: |-
                     =If(varAbaRadio = "PENDENTE"; corPrimaria; Color.White)
@@ -322,13 +323,13 @@ Screens:
                     ="Agendadas"
                   OnSelect: |-
                     =Set(varAbaRadio; "AGENDADAS")
-                  X: =356
+                  X: =332
                   Y: =172
-                  Width: =162
+                  Width: =150
                   Height: =36
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =10
+                  Size: =9
                   FontWeight: =FontWeight.Semibold
                   Fill: |-
                     =If(varAbaRadio = "AGENDADAS"; corPrimaria; Color.White)
@@ -354,13 +355,13 @@ Screens:
                     ="Encerradas (30 d)"
                   OnSelect: |-
                     =Set(varAbaRadio; "ENCERRADAS")
-                  X: =524
+                  X: =488
                   Y: =172
-                  Width: =162
+                  Width: =150
                   Height: =36
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =10
+                  Size: =9
                   FontWeight: =FontWeight.Semibold
                   Fill: |-
                     =If(varAbaRadio = "ENCERRADAS"; corPrimaria; Color.White)
@@ -386,13 +387,13 @@ Screens:
                     ="Todas em aberto"
                   OnSelect: |-
                     =Set(varAbaRadio; "TODAS")
-                  X: =692
+                  X: =644
                   Y: =172
-                  Width: =162
+                  Width: =150
                   Height: =36
                   Font: |-
                     =Font.'Segoe UI'
-                  Size: =10
+                  Size: =9
                   FontWeight: =FontWeight.Semibold
                   Fill: |-
                     =If(varAbaRadio = "TODAS"; corPrimaria; Color.White)

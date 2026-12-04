@@ -529,7 +529,7 @@ export function telaRadio() {
     [
       html("htmlKpisRD", HTML_KPIS, 20, 66, "Parent.Width - 40", 96),
       ...ABAS.map(([cod, rot], i) =>
-        alternador(`btnAba${cod}RD`, `"${rot}"`, `varAbaRadio = "${cod}"`, `Set(varAbaRadio, "${cod}")`, 20 + i * 168, topo, 162, 36)
+        alternador(`btnAba${cod}RD`, `"${rot}"`, `varAbaRadio = "${cod}"`, `Set(varAbaRadio, "${cod}")`, 20 + i * 156, topo, 150, 36, { Size: 9 })
       ),
       botao("btnNovoRD", '"+ Novo pedido"', "Set(varFormRadio, true)", "Parent.Width - 330", topo, 150, 36, { Visible: "gPodeEditarRadio" }),
       botaoSec("btnImportarRD", '"Importar planilha"', "Set(varImportRadio, true)", "Parent.Width - 172", topo, 152, 36, { Visible: "gPodeEditarRadio" }),

@@ -1,13 +1,17 @@
 // Guia: Gestão da Permanência (sufixo PM)
 import * as B from "./base.mjs";
-const { lbl, titulo, botao, botaoSec, retangulo, dropdown, entrada, galeria, html, c, T, pos, SIGLA, CARD, alternador, datepicker, rotulo, linha, telaRolagem, ITENS_SETORES_TODOS } = B;
+const { lbl, titulo, botao, botaoSec, retangulo, dropdown, entrada, galeria, html, c, T, pos, SIGLA, CARD, alternador, caixa, datepicker, rotulo, linha, telaRolagem, ITENS_SETORES_TODOS } = B;
 
 const ESP = [
   ["MEDICO", "PendMedico", "Médico", "Med"],
   ["ENFERMAGEM", "PendEnfermagem", "Enfermagem", "Enf"],
   ["SERVICO_SOCIAL", "PendServicoSocial", "Serviço Social", "SS"],
   ["FISIOTERAPIA", "PendFisioterapia", "Fisioterapia", "Fisio"],
+  ["NUTRICAO", "PendNutricao", "Nutrição", "Nut"],
 ];
+
+// envolvidos do novo tópico (múltipla escolha) — começa marcado com a especialidade da aba
+const ENV_PADRAO = (cod) => `ClearCollect(colEnvPM, {Codigo: ${cod}})`;
 
 // visão consolidada: paciente ≥ 15 dias + acompanhamento + contagem de tópicos
 const RECALC = `
@@ -30,9 +34,6 @@ ClearCollect(
                 AcId: a.ID,
 ${ESP.map(([cod, campo, , ab]) => `                ${campo}: Coalesce(a.${campo}, false),
                 n${ab}: CountRows(Filter(colTopicos, NrAtendimento = p.Title && Especialidade = "${cod}" && Status <> "CONCLUIDO")),`).join("\n")}
-                DestinoAltaPrevisto: a.DestinoAltaPrevisto,
-                PlanoTerapeutico: a.PlanoTerapeutico,
-                ObsAcomp: a.Observacao,
                 UltimaRevisaoEm: a.UltimaRevisaoEm,
                 UltimaRevisaoPor: a.UltimaRevisaoPor
             }
@@ -121,12 +122,13 @@ ${ESP.map(([, c2]) => `                ${c2}: ${c2 === campo ? "novo" : "false"}
     ClearCollect(colAcomp, PermanenciaAcompanhamento);
     ${RECALC.trim()};
     Set(varPacPM, p.Title);
-    If(novo, Set(varEspPM, "${cod}"))
+    If(novo, Set(varEspPM, "${cod}"); ${ENV_PADRAO(`"${cod}"`)})
 )`;
 
 const SEL = "LookUp(colPermView, Title = varPacPM)";
 const FLAG_SEL = `Switch(varEspPM, ${ESP.map(([cod, campo]) => `"${cod}", ${SEL}.${campo}`).join(", ")}, false)`;
 
+// "Salvar plano": grava a previsão de alta (com histórico) e a data da revisão do plano
 const SALVAR_PLANO = `
 With(
     {p: ${SEL}},
@@ -137,15 +139,14 @@ With(
             Defaults(PermanenciaAcompanhamento),
             {
                 Title: p.Title, Paciente: p.Paciente, SetorCodigo: p.SetorCodigo,
-                PendMedico: false, PendEnfermagem: false, PendServicoSocial: false, PendFisioterapia: false,
-                DestinoAltaPrevisto: drpDestinoPM.Selected.Value, PlanoTerapeutico: txtPlanoPM.Text, Observacao: txtObsPM.Text,
+${ESP.map(([, campo]) => `                ${campo}: false,`).join("\n")}
                 UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome
             }
         ),
         Patch(
             PermanenciaAcompanhamento,
             LookUp(PermanenciaAcompanhamento, ID = p.AcId),
-            {DestinoAltaPrevisto: drpDestinoPM.Selected.Value, PlanoTerapeutico: txtPlanoPM.Text, Observacao: txtObsPM.Text, UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome}
+            {SetorCodigo: p.SetorCodigo, UltimaRevisaoEm: Now(), UltimaRevisaoPor: gUsuarioNome}
         )
     );
     If(
@@ -163,13 +164,15 @@ With(
     );
     ClearCollect(colAcomp, PermanenciaAcompanhamento);
     ${RECALC.trim()};
-    Notify("Plano do paciente salvo.", NotificationType.Success)
+    Notify(If(IsBlank(dpPrevPM.SelectedDate), "Plano salvo. Atenção: o paciente continua sem previsão de alta.", "Plano do paciente salvo."), If(IsBlank(dpPrevPM.SelectedDate), NotificationType.Warning, NotificationType.Success))
 )`;
 
 const NOVO_TOPICO = `
 If(
     IsBlank(Trim(txtTopicoPM.Text)),
     Notify("Descreva a pendência (tópico).", NotificationType.Warning),
+    CountRows(colEnvPM) = 0,
+    Notify("Marque ao menos um envolvido.", NotificationType.Warning),
     Patch(
         PermanenciaTopicos,
         Defaults(PermanenciaTopicos),
@@ -179,7 +182,7 @@ If(
             Paciente: ${SEL}.Paciente,
             Especialidade: varEspPM,
             Status: "PLANEJADO",
-            Responsavel: txtRespPM.Text,
+            Envolvidos: Concat(colEnvPM, Codigo, ";"),
             Prazo: dpPrazoPM.SelectedDate,
             CriadoEm: Now(),
             CriadoPorNome: gUsuarioNome,
@@ -190,7 +193,7 @@ If(
     Collect(colTopicos, Filter(PermanenciaTopicos, Status = "CONCLUIDO" && ConcluidoEm >= DateAdd(Today(), -30, TimeUnit.Days)));
     ${RECALC.trim()};
     Reset(txtTopicoPM);
-    Reset(txtRespPM);
+    ${ENV_PADRAO("varEspPM")};
     Reset(dpPrazoPM);
     Notify("Tópico incluído em Planejado.", NotificationType.Success)
 )`;
@@ -227,28 +230,31 @@ function colunaKanban(cod, rotulo, i, anterior, proximo) {
       26,
       w,
       "Parent.Height - 26",
-      96,
+      112,
       [
         retangulo(`recCard${cod}PM`, 0, 3, "Parent.TemplateWidth", "Parent.TemplateHeight - 6", { Fill: "corFundo" }),
         lbl(`lblTop${cod}PM`, "ThisItem.Title", 8, 6, "Parent.TemplateWidth - 16", 40, { Size: 10, FontWeight: "FontWeight.Semibold" }),
         lbl(
           `lblTopInfo${cod}PM`,
-          `If(IsBlank(ThisItem.Responsavel), "sem responsável", ThisItem.Responsavel) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))`,
+          `With(
+    {e: Concat(Filter(tblEspecialidades, Codigo in Split(Coalesce(ThisItem.Envolvidos, ""), ";").Value), Value, ", ")},
+    "Envolvidos: " & If(IsBlank(e), "—", e) & If(IsBlank(ThisItem.Prazo), "", " · prazo " & Text(ThisItem.Prazo, "dd/mm"))
+)`,
           8,
-          44,
+          42,
           "Parent.TemplateWidth - 16",
-          18,
+          34,
           {
             Size: 9,
             Color: `If(!IsBlank(ThisItem.Prazo) && ThisItem.Prazo < Today() && ThisItem.Status <> "CONCLUIDO", corVermelho, corTextoSuave)`,
           }
         ),
         ...(anterior
-          ? [botaoSec(`btnVolta${cod}PM`, '"◀"', MOVER(anterior), 8, 64, 40, 26, { Size: 9, Visible: "gPodePermanencia" })]
+          ? [botaoSec(`btnVolta${cod}PM`, '"◀"', MOVER(anterior), 8, 78, 40, 26, { Size: 9, Visible: "gPodePermanencia" })]
           : []),
         ...(proximo
           ? [
-              botao(`btnAvanca${cod}PM`, proximo === "CONCLUIDO" ? '"Concluir ▶"' : '"Iniciar ▶"', MOVER(proximo), "Parent.TemplateWidth - 108", 64, 100, 26, {
+              botao(`btnAvanca${cod}PM`, proximo === "CONCLUIDO" ? '"Concluir ▶"' : '"Iniciar ▶"', MOVER(proximo), "Parent.TemplateWidth - 108", 78, 100, 26, {
                 Size: 9,
                 Visible: "gPodePermanencia",
               }),
@@ -260,10 +266,11 @@ function colunaKanban(cod, rotulo, i, anterior, proximo) {
 }
 
 export function telaPermanencia() {
+  const visTopico = `${FLAG_SEL} && gPodePermanencia`;
   const linhas = [
-    linha("conDashPM", 236, [
+    linha("conDashPM", 260, [
       titulo("lblSecDashPM", '"Painel da permanência (pacientes com 15 dias ou mais)"', 0, 0, 700, 24),
-      html("htmlDashPM", HTML_DASH, 0, 28, "Parent.Width", 206),
+      html("htmlDashPM", HTML_DASH, 0, 28, "Parent.Width", 230),
     ]),
     linha("conListaPM", 380, [
       retangulo("recListaPM", 0, 0, "Parent.Width", 380),
@@ -284,17 +291,17 @@ export function telaPermanencia() {
         [
           c("recSelPM", T.rect, { ...pos(0, 0, 4, "Parent.TemplateHeight"), Fill: "corPrimaria", Visible: "ThisItem.Title = varPacPM" }),
           lbl("lblLeitoPM", "ThisItem.Leito", 10, 6, 64, 24, { FontWeight: "FontWeight.Semibold" }),
-          lbl("lblPacPM", "ThisItem.Paciente", 78, 4, 300, 24, { FontWeight: "FontWeight.Semibold", Size: 10 }),
-          lbl("lblInfoPM", `${SIGLA("ThisItem.SetorCodigo")} & " · " & ThisItem.Dias & " dias · " & ThisItem.Medico`, 78, 28, 300, 20, {
+          lbl("lblPacPM", "ThisItem.Paciente", 78, 4, 220, 24, { FontWeight: "FontWeight.Semibold", Size: 10 }),
+          lbl("lblInfoPM", `${SIGLA("ThisItem.SetorCodigo")} & " · " & ThisItem.Dias & " dias · " & ThisItem.Medico`, 78, 28, 220, 20, {
             Size: 9,
             Color: `If(ThisItem.Dias >= 60, corVermelho, ThisItem.Dias >= 30, corAmarelo, corTextoSuave)`,
           }),
           lbl(
             "lblPrevPM",
             `If(IsBlank(ThisItem.PrevisaoAlta), "Sem previsão de alta", "Alta prevista " & Text(ThisItem.PrevisaoAlta, "dd/mm"))`,
-            384,
+            304,
             16,
-            170,
+            150,
             24,
             { Size: 10, Color: `If(IsBlank(ThisItem.PrevisaoAlta), corVermelho, ThisItem.PrevisaoAlta < Today(), corAmarelo, corTexto)` }
           ),
@@ -304,53 +311,33 @@ export function telaPermanencia() {
               `If(ThisItem.${campo}, "✓ ", "") & "${nome}" & If(ThisItem.n${ab} > 0, " (" & ThisItem.n${ab} & ")", "")`,
               `ThisItem.${campo}`,
               TOGGLE(cod, campo),
-              `560 + ${i} * 150`,
+              `Parent.TemplateWidth - ${ESP.length - i} * 122`,
               12,
-              144,
+              116,
               34,
               { Size: 9, DisplayMode: "If(gPodePermanencia, DisplayMode.Edit, DisplayMode.View)" }
             )
           ),
           c("recSepPM", T.rect, { ...pos(8, 57, "Parent.TemplateWidth - 16", 1), Fill: "corBorda" }),
         ],
-        { OnSelect: "Set(varPacPM, ThisItem.Title); If(IsBlank(varEspPM), Set(varEspPM, \"MEDICO\"))" }
+        { OnSelect: `Set(varPacPM, ThisItem.Title); If(IsBlank(varEspPM), Set(varEspPM, "MEDICO"); ${ENV_PADRAO('"MEDICO"')})` }
       ),
     ]),
     linha(
       "conDetPM",
-      480,
+      620,
       [
-        retangulo("recDetPM", 0, 0, "Parent.Width", 480),
+        retangulo("recDetPM", 0, 0, "Parent.Width", 620),
         titulo("lblDetTitPM", `"Plano de " & ${SEL}.Paciente & " · " & ${SEL}.Dias & " dias de internação"`, 16, 8, 900, 26),
-        rotulo("lblPrevDetPM", '"Previsão de alta"', 16, 42, 200),
-        datepicker("dpPrevPM", `${SEL}.PrevisaoAlta`, 16, 60, 200),
-        rotulo("lblDestinoPM", '"Destino de alta previsto"', 16, 104, 330),
-        dropdown("drpDestinoPM", "tblDestinosAlta", 16, 122, 330, {
-          AllowEmptySelection: true,
-          Default: `${SEL}.DestinoAltaPrevisto`,
-        }),
-        rotulo("lblPlanoPM", '"Plano terapêutico / o que falta para a alta"', 16, 166, 330),
-        entrada("txtPlanoPM", 16, 184, 330, 120, { Mode: "TextMode.MultiLine", Default: `${SEL}.PlanoTerapeutico` }),
-        rotulo("lblObsPM", '"Observações"', 16, 310, 330),
-        entrada("txtObsPM", 16, 328, 330, 80, { Mode: "TextMode.MultiLine", Default: `${SEL}.ObsAcomp` }),
-        botao("btnSalvarPlanoPM", '"Salvar plano"', SALVAR_PLANO, 16, 418, 160, 36, { Visible: "gPodePermanencia" }),
-        lbl(
-          "lblRevisaoPM",
-          `If(IsBlank(${SEL}.UltimaRevisaoEm), "Ainda não revisado", "Revisado em " & Text(${SEL}.UltimaRevisaoEm, "dd/mm hh:mm") & " por " & ${SEL}.UltimaRevisaoPor)`,
-          186,
-          418,
-          170,
-          36,
-          { Size: 9, Color: "corTextoSuave" }
-        ),
 
+        // 1) abas das especialidades
         ...ESP.map(([cod, campo, nome], i) =>
           alternador(
             `btnEsp${cod}PM`,
             `"${nome}" & If(${SEL}.${campo}, " ✓", "")`,
             `varEspPM = "${cod}"`,
-            `Set(varEspPM, "${cod}")`,
-            `366 + ${i} * 150`,
+            `Set(varEspPM, "${cod}"); ${ENV_PADRAO(`"${cod}"`)}`,
+            `16 + ${i} * 150`,
             42,
             144,
             34,
@@ -360,29 +347,63 @@ export function telaPermanencia() {
         lbl(
           "lblSemFlagPM",
           `"Esta especialidade não está marcada com pendência para o paciente. Marque a especialidade na lista acima para abrir o Kanban."`,
-          366,
+          16,
           90,
-          "Parent.Width - 382",
+          "Parent.Width - 32",
           40,
           { Size: 10, Color: "corTextoSuave", Visible: `!(${FLAG_SEL})` }
         ),
-        entrada("txtTopicoPM", 366, 86, "Parent.Width - 822", 36, {
-          HintText: '"Novo tópico (ex.: aguarda vaga em ILPI)"',
-          Visible: `${FLAG_SEL} && gPodePermanencia`,
+
+        // 2) novo tópico: descrição, prazo e envolvidos (múltipla escolha)
+        lbl("lblTopicoPM", '"Novo tópico"', 16, 84, 300, 18, { Size: 9, Color: "corTextoSuave", Visible: visTopico }),
+        entrada("txtTopicoPM", 16, 102, "Parent.Width - 370", 36, {
+          HintText: '"Ex.: aguarda vaga em ILPI"',
+          Visible: visTopico,
         }),
-        entrada("txtRespPM", "Parent.Width - 448", 86, 150, 36, { HintText: '"Responsável"', Visible: `${FLAG_SEL} && gPodePermanencia` }),
-        datepicker("dpPrazoPM", "Blank()", "Parent.Width - 290", 86, 140, { Visible: `${FLAG_SEL} && gPodePermanencia` }),
-        botao("btnNovoTopicoPM", '"Incluir"', NOVO_TOPICO, "Parent.Width - 142", 86, 126, 36, { Visible: `${FLAG_SEL} && gPodePermanencia` }),
+        lbl("lblPrazoPM", '"Prazo"', "Parent.Width - 342", 84, 160, 18, { Size: 9, Color: "corTextoSuave", Visible: visTopico }),
+        datepicker("dpPrazoPM", "Blank()", "Parent.Width - 342", 102, 180, { Visible: visTopico }),
+        botao("btnNovoTopicoPM", '"Incluir"', NOVO_TOPICO, "Parent.Width - 146", 102, 130, 36, { Visible: visTopico }),
+        lbl("lblEnvPM", '"Envolvidos (marque um ou mais)"', 16, 146, 400, 18, { Size: 9, Color: "corTextoSuave", Visible: visTopico }),
+        ...ESP.map(([cod, , nome, ab], i) =>
+          caixa(
+            `chkEnv${ab}PM`,
+            `"${nome}"`,
+            `"${cod}" in colEnvPM.Codigo`,
+            `If("${cod}" in colEnvPM.Codigo, Remove(colEnvPM, LookUp(colEnvPM, Codigo = "${cod}")), Collect(colEnvPM, {Codigo: "${cod}"}))`,
+            `16 + ${i} * 150`,
+            164,
+            144,
+            32,
+            { Size: 9, Visible: visTopico }
+          )
+        ),
+
+        // 3) Kanban da especialidade selecionada
         c(
           "conKanbanPM",
           T.container,
-          { ...pos(366, 132, "Parent.Width - 382", 340), Visible: FLAG_SEL, Fill: "Color.Transparent" },
+          { ...pos(16, 208, "Parent.Width - 32", 300), Visible: FLAG_SEL, Fill: "Color.Transparent" },
           [
             ...colunaKanban("PLANEJADO", "Planejado", 0, null, "EM_ANDAMENTO"),
             ...colunaKanban("EM_ANDAMENTO", "Em andamento", 1, "PLANEJADO", "CONCLUIDO"),
             ...colunaKanban("CONCLUIDO", "Concluído", 2, "EM_ANDAMENTO", null),
           ],
           "ManualLayout"
+        ),
+
+        // 4) ao final: previsão de alta e, depois, o botão "Salvar plano"
+        c("recSepDetPM", T.rect, { ...pos(16, 522, "Parent.Width - 32", 1), Fill: "corBorda" }),
+        rotulo("lblPrevDetPM", '"Previsão de alta"', 16, 534, 200),
+        datepicker("dpPrevPM", `${SEL}.PrevisaoAlta`, 16, 552, 200),
+        botao("btnSalvarPlanoPM", '"Salvar plano"', SALVAR_PLANO, 232, 552, 160, 36, { Visible: "gPodePermanencia" }),
+        lbl(
+          "lblRevisaoPM",
+          `If(IsBlank(${SEL}.UltimaRevisaoEm), "Ainda não revisado", "Revisado em " & Text(${SEL}.UltimaRevisaoEm, "dd/mm hh:mm") & " por " & ${SEL}.UltimaRevisaoPor)`,
+          408,
+          552,
+          "Parent.Width - 424",
+          36,
+          { Size: 9, Color: "corTextoSuave" }
         ),
       ],
       { Visible: "!IsBlank(varPacPM) && !IsBlank(LookUp(colPermView, Title = varPacPM, Title))" }
@@ -401,6 +422,6 @@ export function telaPermanencia() {
     '"Gestão da Permanência"',
     ATUALIZA,
     linhas,
-    `If(IsBlank(varFiltroSetorPM), Set(varFiltroSetorPM, "TODOS")); If(IsBlank(varEspPM), Set(varEspPM, If(IsBlank(gEspecialidadeUsuario), "MEDICO", gEspecialidadeUsuario)))`
+    `If(IsBlank(varFiltroSetorPM), Set(varFiltroSetorPM, "TODOS")); If(IsBlank(varEspPM), Set(varEspPM, If(IsBlank(gEspecialidadeUsuario), "MEDICO", gEspecialidadeUsuario))); ${ENV_PADRAO("varEspPM")}`
   );
 }

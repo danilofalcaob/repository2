@@ -21,6 +21,7 @@ import { telaRecepcao } from "./pa/tela-recepcao.mjs";
 import { telaPassagem } from "./pa/tela-passagem.mjs";
 import { telaMetas } from "./pa/tela-metas.mjs";
 import { telaRadio } from "./pa/tela-radio.mjs";
+import { telaRedeHebe } from "./pa/tela-redehebe.mjs";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const SAIDA = join(AQUI, "..", "powerapps", "telas");
@@ -38,6 +39,7 @@ const TELAS = [
   ["9-PassagemPlantao.pa.yaml", telaPassagem],
   ["10-Metas.pa.yaml", telaMetas],
   ["11-Radiointervencao.pa.yaml", telaRadio],
+  ["12-RedeHebe.pa.yaml", telaRedeHebe],
 ];
 
 function gerar(pasta, ptbr) {

@@ -220,14 +220,17 @@ With(
         tRadar: CountRows(Filter(colTransp, Status = "SAIU")),
         mComp: Text(Today(), "yyyy-mm"),
         rdAval: Filter(colRadio, Status = "SOLICITADA"),
-        rdHoje: CountRows(Filter(colRadio, Status = "ACEITA" && !IsBlank(DataAgendada) && DateDiff(Today(), DataAgendada, TimeUnit.Days) = 0))
+        rdHoje: CountRows(Filter(colRadio, Status = "ACEITA" && !IsBlank(DataAgendada) && DateDiff(Today(), DataAgendada, TimeUnit.Days) = 0)),
+        hbIns: Filter(colHebe, Status = "INSERIDO"),
+        hbPrep: CountRows(Filter(colHebe, Status = "EM_PREPARO" || Status = "DEVOLVIDO"))
     },
     With(
         {
             semPrevPerm: CountRows(Filter(perm, IsBlank(PrevisaoAlta))),
             tInc: CountRows(Filter(t24, (If(ChkAutorizacao, 1, 0) + If(ChkRelatorio, 1, 0) + If(ChkExames, 1, 0) + If(ChkContatoDestino, 1, 0) + If(ChkAgendaConfirmada, 1, 0) + If(ChkAcompanhante, 1, 0) + If(ChkEquipamentos, 1, 0) + If(ChkDocumentos, 1, 0) + If(ChkFamilia, 1, 0)) < 9)),
             mOk: CountRows(Filter(colMetasCad As m, With({v: LookUp(colSerieMetas, Codigo = m.Codigo && Comp = mComp)}, If(IsBlank(v.Valor) || IsBlank(v.Meta), false, m.Sentido = "MAIOR", v.Valor >= v.Meta, v.Valor <= v.Meta)))),
-            mComDado: CountRows(Filter(colMetasCad As m, !IsBlank(LookUp(colSerieMetas, Codigo = m.Codigo && Comp = mComp, Valor))))
+            mComDado: CountRows(Filter(colMetasCad As m, !IsBlank(LookUp(colSerieMetas, Codigo = m.Codigo && Comp = mComp, Valor)))),
+            hbAtras: CountRows(Filter(hbIns, DateDiff(InseridoEm, Now(), TimeUnit.Days) > gHebeAlertaDias))
         },
         "<div style='display:flex;flex-wrap:wrap;gap:12px;font-family:Segoe UI,Arial,sans-serif'>" &
         ${CARD_OUTRA("Permanência ≥ 15 dias", "CountRows(perm)", `CountRows(colTopicosAbertos) & " tópicos em aberto · " & semPrevPerm & " sem previsão"`, `If(semPrevPerm > 0, "#B7791F", "#1A2330")`)} &
@@ -237,6 +240,7 @@ With(
         ${CARD_OUTRA("Transportes nas próximas 24 h", "CountRows(t24)", `"no radar: " & tRadar & " · checklist incompleto: " & tInc`, `If(tInc > 0, "#B7791F", "#1A2330")`)} &
         ${CARD_OUTRA("Metas do mês", `If(mComDado = 0, "–", mOk & " / " & mComDado)`, `"atingidas entre as metas com dado no mês"`)} &
         ${CARD_OUTRA("Radiointervenção aguardando avaliação", "CountRows(rdAval)", `CountRows(Filter(rdAval, DateDiff(SolicitadoEm, Now(), TimeUnit.Hours) > gPrazoAvaliacaoRadioH)) & " fora do prazo · " & rdHoje & " agendada(s) hoje"`, `If(CountRows(Filter(rdAval, DateDiff(SolicitadoEm, Now(), TimeUnit.Hours) > gPrazoAvaliacaoRadioH)) > 0, "#C62828", "#1A2330")`)} &
+        ${CARD_OUTRA("Rede Hebe aguardando vaga", "CountRows(hbIns)", `hbPrep & " em preparo · " & hbAtras & " há mais de " & gHebeAlertaDias & " dias"`, `If(hbAtras > 0, "#C62828", "#1A2330")`)} &
         "</div>"
     )
 )`;
@@ -250,6 +254,7 @@ const ATUALIZA_P = ATUALIZA.P.replace(
     ClearCollect(colCate, Filter(Cateterismos, DataHoraExame >= DateAdd(Today(), -30, TimeUnit.Days)));
     ClearCollect(colTransp, Filter(Transportes, Status = "AGENDADO" || Status = "SOLICITADA" || Status = "CONFIRMADA" || Status = "NO_LOCAL" || Status = "SAIU"));
     ClearCollect(colRadio, Filter(Radiointervencoes, Status = "SOLICITADA" || Status = "PENDENTE_INFO" || Status = "ACEITA"));
+    ClearCollect(colHebe, Filter(RedeHebe, Status = "EM_PREPARO" || Status = "INSERIDO" || Status = "DEVOLVIDO" || Status = "AGENDADO"));
     ${CARREGA_METAS.trim()}
 );
 Set(varUltimaAtualizacao, Now())`
@@ -359,9 +364,9 @@ export function telaPrincipal() {
       titulo("lblSecTendenciaP", '"Tendência dos últimos 14 dias"', 16, 10, 500, 24),
       imagem("imgTendenciaP", SVG_TENDENCIA, 16, 40, "Parent.Width - 32", 188),
     ]),
-    linha("conFasesP", 140, [
+    linha("conFasesP", 262, [
       titulo("lblSecFasesP", '"Demais guias"', 0, 0, 500, 24),
-      html("htmlFasesP", HTML_OUTRAS, 0, 28, "Parent.Width", 110),
+      html("htmlFasesP", HTML_OUTRAS, 0, 28, "Parent.Width", 232),
     ]),
   ]);
 

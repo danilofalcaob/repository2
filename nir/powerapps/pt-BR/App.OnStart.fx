@@ -29,6 +29,9 @@ Set(varImportCate; false);;
 Set(varAbaRadio; "AVALIACAO");;
 Set(varFormRadio; false);;
 Set(varImportRadio; false);;
+Set(varAbaHebe; "PREPARO");;
+Set(varFormHebe; false);;
+Set(varProtHebe; false);;
 
 // cadastro de setores (pequeno: fica em memória)
 ClearCollect(colSetores; Sort(Setores; Ordem));;

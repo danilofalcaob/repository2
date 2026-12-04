@@ -240,5 +240,79 @@ teste("planilha do Forms: colunas automáticas, prioridade e respostas já impor
   assert.equal(r.itens[2].Problema, "data da solicitação inválida");
 });
 
+console.log("Rede Hebe (protocolo de oncologia / CROSS)");
+const PROT_HEBE = JSON.parse(readFileSync(join(AQUI, "..", "dados", "rede-hebe-protocolo.json"), "utf8"));
+const TAB_HEBE = NIR.hebeTabelas(PROT_HEBE);
+const critHebe = (esp, trecho) => TAB_HEBE.criterios.find((c) => c.Esp === esp && c.Criterio.includes(trecho)).Codigo;
+const casoHebe = (extra) => NIR.hebeAvaliar({ cid: "C50.9", sitioPrimario: true, especialidade: "cir_mastologia", confirmacao: "AP", criterio: "", requisito: false, ficha: true, documento: true, ...extra }, TAB_HEBE);
+teste("CID vira número e as faixas do protocolo são lidas", () => {
+  assert.deepEqual(NIR.hebeCid(" c50.9 "), { ok: true, cid: "C50.9", ini: 3509, fim: 3509, completo: true });
+  assert.deepEqual(NIR.hebeCid("C50"), { ok: true, cid: "C50", ini: 3500, fim: 3509, completo: false });
+  assert.equal(NIR.hebeCid("C61").completo, true, "C61 não tem subdivisão na CID-10");
+  assert.equal(NIR.hebeCid("C5O").ok, false);
+  assert.deepEqual(NIR.hebeFaixa("C00-C14"), [3000, 3149]);
+  assert.deepEqual(NIR.hebeFaixa("D38.1-D38.6"), [4381, 4386]);
+  assert.equal(TAB_HEBE.especialidades.length, 15);
+  assert.deepEqual(TAB_HEBE.onco.map((f) => [f.Ini, f.Fim]), [[3000, 3979], [4000, 4099], [4370, 4489]]);
+});
+teste("especialidades sugeridas a partir do CID", () => {
+  assert.deepEqual(casoHebe({ cid: "C73" }).compativeis.sort(), ["cir_cabeca_pescoco", "onco_clinica", "onco_iodoterapia", "onco_pediatria", "onco_radioterapia"]);
+  assert.ok(casoHebe({ cid: "C43.1" }).compativeis.includes("cir_oftalmologia"));
+  assert.ok(casoHebe({ cid: "D38.4" }).compativeis.includes("cir_torax"));
+  assert.ok(!casoHebe({ cid: "D38.0" }).compativeis.includes("cir_torax"));
+});
+teste("anatomopatológico + ficha + laudo = apto; faltas viram pendências", () => {
+  assert.equal(casoHebe({}).resultado, "ELEGIVEL");
+  const r = casoHebe({ cid: "C50", sitioPrimario: false, ficha: false, documento: false });
+  assert.equal(r.resultado, "PENDENTE");
+  assert.deepEqual(r.pendencias, [
+    "Informe o CID com 4 dígitos (ex.: C50.9)",
+    "Confirme que o CID é do sítio primário (as regras não valem para metástases)",
+    "Preencher a ficha de solicitação no Portal CROSS (Ambulatorial > Regulação)",
+    "Anexar o laudo anatomopatológico",
+  ]);
+  assert.deepEqual(casoHebe({ especialidade: "cir_urologia" }).pendencias, ["O CID não consta da agenda desta especialidade no CROSS"]);
+  assert.equal(casoHebe({ cid: "I10" }).resultado, "NAO_ONCOLOGICO");
+  assert.equal(casoHebe({ cid: "xx" }).resultado, "PENDENTE");
+});
+teste("regras especiais: mama, próstata (serviço secundário) e tórax (PBAAR)", () => {
+  const img = (extra) => casoHebe({ confirmacao: "IMAGEM_LAB", ...extra });
+  assert.equal(img({ criterio: critHebe("cir_mastologia", "BI-RADS 4") }).resultado, "ELEGIVEL");
+  assert.equal(img({ criterio: "" }).pendencias[0], "Escolha o critério da regra especial");
+  const palp = img({ criterio: critHebe("cir_mastologia", "palpáveis") });
+  assert.equal(palp.resultado, "SECUNDARIO");
+  assert.match(palp.orientacao, /serviço secundário/);
+  const prostata = { cid: "C61", especialidade: "cir_urologia" };
+  assert.equal(img({ ...prostata, criterio: critHebe("cir_urologia", "entre 10 e 100") }).resultado, "SECUNDARIO");
+  assert.equal(img({ ...prostata, criterio: critHebe("cir_urologia", "maior que 100") }).resultado, "ELEGIVEL");
+  const torax = { cid: "C34.1", especialidade: "cir_torax", criterio: critHebe("cir_torax", "Nódulo pulmonar") };
+  assert.deepEqual(img(torax).pendencias, ["Obrigatório: Exclusão de tuberculose pulmonar (PBAAR negativo)"]);
+  assert.equal(img({ ...torax, requisito: true }).resultado, "ELEGIVEL");
+});
+teste("sem anatomopatológico e sem regra especial = completar investigação", () => {
+  assert.equal(casoHebe({ confirmacao: "SEM" }).resultado, "INVESTIGAR");
+  assert.equal(casoHebe({ cid: "C44.3", especialidade: "cir_dermato_plastica", confirmacao: "IMAGEM_LAB" }).resultado, "INVESTIGAR");
+  assert.equal(casoHebe({ cid: "C61", especialidade: "onco_pediatria", confirmacao: "IMAGEM_LAB", criterio: "onco_pediatria-1" }).resultado, "ELEGIVEL");
+});
+teste("tabelas da Rede Hebe no App.Formulas estão em dia com o protocolo e com logica.js", () => {
+  const fx = readFileSync(join(AQUI, "..", "powerapps", "App.Formulas.fx"), "utf8");
+  for (const c of TAB_HEBE.criterios) assert.ok(fx.includes(`{Codigo: "${c.Codigo}", Esp: "${c.Esp}"`), "falta o critério " + c.Codigo);
+  for (const f of TAB_HEBE.cid) assert.ok(fx.includes(`{Esp: "${f.Esp}", Ini: ${f.Ini}, Fim: ${f.Fim}}`), `falta a faixa ${f.Esp} ${f.Ini}`);
+  assert.equal((fx.match(/\{Esp: "/g) || []).length, TAB_HEBE.cid.length, "faixas a mais no App.Formulas: rode gerar-rede-hebe.mjs");
+  for (const [cod, rot] of Object.entries(NIR.HEBE_RESULTADOS)) assert.ok(fx.includes(`{Codigo: "${cod}", Value: "${rot}"`), "rótulo diferente: " + cod);
+});
+teste("textos da avaliação iguais no app (12-RedeHebe) e em logica.js", () => {
+  const yaml = readFileSync(join(AQUI, "..", "powerapps", "telas", "12-RedeHebe.pa.yaml"), "utf8");
+  const textos = new Set();
+  const cenarios = [{ cid: "C50", sitioPrimario: false, ficha: false, documento: false, especialidade: "", confirmacao: "" }, { especialidade: "cir_urologia" }, { confirmacao: "IMAGEM_LAB", documento: false }, { confirmacao: "SEM" }, { cid: "C44.3", especialidade: "cir_dermato_plastica", confirmacao: "IMAGEM_LAB" }, { cid: "I10" }, { cid: "C50" }];
+  for (const cen of cenarios) {
+    const r = casoHebe(cen);
+    r.pendencias.forEach((p) => textos.add(p));
+    if (r.resultado !== "ELEGIVEL") textos.add(r.orientacao);
+  }
+  assert.ok(textos.size >= 12);
+  for (const t of textos) assert.ok(yaml.includes(t), "texto ausente na tela: " + t);
+});
+
 console.log(`\n${ok} teste(s) OK, ${falhas} falha(s).`);
 process.exit(falhas ? 1 : 0);

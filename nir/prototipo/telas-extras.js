@@ -25,9 +25,9 @@
   const novoId = () => ++seq;
 
   // ------------------------------------------------------------- tabelas
-  const ESPEC = [["MEDICO", "PendMedico", "Médico"], ["ENFERMAGEM", "PendEnfermagem", "Enfermagem"], ["SERVICO_SOCIAL", "PendServicoSocial", "Serviço Social"], ["FISIOTERAPIA", "PendFisioterapia", "Fisioterapia"]];
+  const ESPEC = [["MEDICO", "PendMedico", "Médico"], ["ENFERMAGEM", "PendEnfermagem", "Enfermagem"], ["SERVICO_SOCIAL", "PendServicoSocial", "Serviço Social"], ["FISIOTERAPIA", "PendFisioterapia", "Fisioterapia"], ["NUTRICAO", "PendNutricao", "Nutrição"]];
+  const nomesEsp = (cods) => ESPEC.filter((e) => (cods || []).includes(e[0])).map((e) => e[2]).join(", ");
   const ST_TOPICO = { PLANEJADO: "Planejado", EM_ANDAMENTO: "Em andamento", CONCLUIDO: "Concluído" };
-  const DESTINOS_ALTA = ["Domicílio", "Domicílio com apoio/cuidador", "Home care", "ILPI", "Hospital de retaguarda", "Outro hospital", "A definir"];
   const TIPOS_TR = { USA: "Ambulância USA (avançada)", USB: "Ambulância USB (básica)", REMOCAO: "Remoção simples", OUTRO: "Outro" };
   const MOTIVOS_TR = { EXAME_EXTERNO: ["Exame externo", true], PROCEDIMENTO: ["Procedimento/cirurgia externa", true], CONSULTA: ["Consulta/avaliação externa", true], TRANSFERENCIA: ["Transferência definitiva", false], ALTA: ["Alta com transporte", false], OUTRO: ["Outro", false] };
   const ST_TR = { AGENDADO: "Agendado", SOLICITADA: "Ambulância solicitada", CONFIRMADA: "Ambulância confirmada", NO_LOCAL: "Ambulância no hospital", SAIU: "Paciente saiu", RETORNOU: "Retornou ao hospital", CONCLUIDO: "Concluído (não retorna)", CANCELADO: "Cancelado" };
@@ -50,9 +50,10 @@
     estado.previsoesHist = [];
     estado.acomp = {};
     estado.topicos = [];
-    const TEMAS = { MEDICO: ["Aguarda parecer da cardiologia", "Definir antibiótico oral para alta", "Aguarda resultado de biópsia"], ENFERMAGEM: ["Treinar cuidador para curativo", "Orientar uso de insulina", "Providenciar material de ostomia"], SERVICO_SOCIAL: ["Aguarda vaga em ILPI", "Contato com família para cuidador", "Transporte para domicílio"], FISIOTERAPIA: ["Treino de marcha", "Avaliar necessidade de O2 domiciliar", "Desmame de ventilação"] };
+    const TEMAS = { MEDICO: ["Aguarda parecer da cardiologia", "Definir antibiótico oral para alta", "Aguarda resultado de biópsia"], ENFERMAGEM: ["Treinar cuidador para curativo", "Orientar uso de insulina", "Providenciar material de ostomia"], SERVICO_SOCIAL: ["Aguarda vaga em ILPI", "Contato com família para cuidador", "Transporte para domicílio"], FISIOTERAPIA: ["Treino de marcha", "Avaliar necessidade de O2 domiciliar", "Desmame de ventilação"], NUTRICAO: ["Transição da dieta enteral para via oral", "Orientar família sobre dieta na alta", "Avaliar suplementação domiciliar"] };
+    const PARCEIROS = { MEDICO: ["ENFERMAGEM"], ENFERMAGEM: ["MEDICO"], SERVICO_SOCIAL: ["ENFERMAGEM"], FISIOTERAPIA: ["ENFERMAGEM"], NUTRICAO: ["MEDICO", "ENFERMAGEM"] };
     longos.forEach((p, k) => {
-      const a = { PendMedico: r() < 0.5, PendEnfermagem: r() < 0.35, PendServicoSocial: r() < 0.45, PendFisioterapia: r() < 0.3, DestinoAltaPrevisto: DESTINOS_ALTA[Math.floor(r() * DESTINOS_ALTA.length)], PlanoTerapeutico: "", Observacao: "", UltimaRevisaoEm: new Date(Date.now() - r() * 4 * 86400000), UltimaRevisaoPor: "Enf. NIR (exemplo)" };
+      const a = { PendMedico: r() < 0.5, PendEnfermagem: r() < 0.35, PendServicoSocial: r() < 0.45, PendFisioterapia: r() < 0.3, PendNutricao: r() < 0.3, UltimaRevisaoEm: new Date(Date.now() - r() * 4 * 86400000), UltimaRevisaoPor: "Enf. NIR (exemplo)" };
       estado.acomp[p.NrAtendimento] = a;
       ESPEC.forEach(([cod, campo]) => {
         if (!a[campo]) return;
@@ -60,7 +61,7 @@
         for (let i = 0; i < n; i++) {
           const st = ["PLANEJADO", "EM_ANDAMENTO", "CONCLUIDO"][Math.floor(r() * 3)];
           const prazo = new Date(); prazo.setDate(prazo.getDate() + Math.floor(r() * 8) - 3);
-          estado.topicos.push({ ID: novoId(), NrAtendimento: p.NrAtendimento, Paciente: p.Paciente, Especialidade: cod, Titulo: TEMAS[cod][(k + i) % 3], Status: st, Responsavel: ["Dra. B. Lima", "Enf. Sofia", "A.S. Marina", "Ft. Rafael"][ESPEC.findIndex((e) => e[0] === cod)], Prazo: prazo, CriadoEm: new Date(Date.now() - 5 * 86400000), ConcluidoEm: st === "CONCLUIDO" ? new Date(Date.now() - r() * 5 * 86400000) : null });
+          estado.topicos.push({ ID: novoId(), NrAtendimento: p.NrAtendimento, Paciente: p.Paciente, Especialidade: cod, Titulo: TEMAS[cod][(k + i) % 3], Status: st, Envolvidos: r() < 0.5 ? [cod, ...PARCEIROS[cod]] : [cod], Prazo: prazo, CriadoEm: new Date(Date.now() - 5 * 86400000), ConcluidoEm: st === "CONCLUIDO" ? new Date(Date.now() - r() * 5 * 86400000) : null });
         }
       });
       if (r() < 0.6 && !p.PrevisaoAlta) { const d = hoje0(); d.setDate(d.getDate() + Math.floor(r() * 7)); p.PrevisaoAlta = d; p.PrevisaoAltaOrigem = "EQUIPE"; p.PrevisaoAltaPor = "Dr. A. Ramos"; }
@@ -187,7 +188,7 @@
 
   // ======================================================== GESTÃO DA PERMANÊNCIA
   let pacPM = null, espPM = "MEDICO", filtroPM = { setor: "TODOS", busca: "" };
-  const acompDe = (at) => (estado.acomp[at] ||= { PendMedico: false, PendEnfermagem: false, PendServicoSocial: false, PendFisioterapia: false, DestinoAltaPrevisto: "", PlanoTerapeutico: "", Observacao: "" });
+  const acompDe = (at) => (estado.acomp[at] ||= { PendMedico: false, PendEnfermagem: false, PendServicoSocial: false, PendFisioterapia: false, PendNutricao: false });
   function telaPermanencia() {
     const perm = estado.internacoes.filter((i) => i.Status === "INTERNADO" && NX.diasEntre(i.DataInternacao, new Date()) >= 15).map((i) => ({ i, d: NX.diasEntre(i.DataInternacao, new Date()), a: acompDe(i.NrAtendimento) }));
     const tops = estado.topicos.filter((t) => perm.some((p) => p.i.NrAtendimento === t.NrAtendimento));
@@ -214,20 +215,16 @@
         <div style="min-width:0;cursor:pointer" data-x="pmSel" data-id="${p.i.NrAtendimento}"><b>${h(p.i.Leito)} · ${h(p.i.Paciente)}</b><div class="suave ${p.d >= 60 ? "c-crit" : p.d >= 30 ? "c-warn" : ""}">${sigla(p.i.SetorCodigo)} · ${p.d} dias · ${p.i.PrevisaoAlta ? "alta prevista " + dataBR(p.i.PrevisaoAlta) : "<span class='c-crit'>sem previsão de alta</span>"}</div></div>
         <div class="acoes">${ESPEC.map(([cod, campo, nome]) => { const nAb = estado.topicos.filter((t) => t.NrAtendimento === p.i.NrAtendimento && t.Especialidade === cod && t.Status !== "CONCLUIDO").length; return `<button class="aba" style="font-size:12px;padding:4px 10px" aria-selected="${p.a[campo]}" data-x="pmFlag" data-id="${p.i.NrAtendimento}" data-v="${campo}" ${podePerm() ? "" : "disabled"}>${p.a[campo] ? "✓ " : ""}${nome}${nAb ? ` (${nAb})` : ""}</button>`; }).join("")}</div></div>`).join("") || '<div class="vazio">Nenhum paciente neste filtro.</div>'}</div></div>
     ${sel ? `<div class="cartao nova"><h2>Plano de ${h(sel.i.Paciente)} <small>${sel.d} dias de internação · ${sigla(sel.i.SetorCodigo)} leito ${h(sel.i.Leito)}</small></h2>
-      <div class="passos" style="grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)">
-        <div class="campos" style="grid-template-columns:1fr">
-          <div class="campo"><label for="xpmPrev">Previsão de alta</label><input type="date" id="xpmPrev" value="${sel.i.PrevisaoAlta ? isoDia(sel.i.PrevisaoAlta) : ""}"></div>
-          <div class="campo"><label for="xpmDest">Destino de alta previsto</label><select id="xpmDest"><option value=""></option>${DESTINOS_ALTA.map((d) => `<option ${sel.a.DestinoAltaPrevisto === d ? "selected" : ""}>${d}</option>`).join("")}</select></div>
-          <div class="campo"><label for="xpmPlano">Plano / o que falta para a alta</label><textarea id="xpmPlano" rows="4">${h(sel.a.PlanoTerapeutico)}</textarea></div>
-          <div class="campo"><label for="xpmObs">Observações</label><textarea id="xpmObs" rows="3">${h(sel.a.Observacao)}</textarea></div>
-          ${podePerm() ? `<button class="btn" data-x="pmPlano" data-id="${sel.i.NrAtendimento}">Salvar plano</button>` : ""}
-        </div>
-        <div style="min-width:0">
-          <div class="abas">${ESPEC.map(([cod, campo, nome]) => `<button class="aba" data-x="pmEsp" data-v="${cod}" aria-selected="${espPM === cod}">${nome}${sel.a[campo] ? " ✓" : ""}</button>`).join("")}</div>
-          ${sel.a[campoSel] ? `${podePerm() ? `<div class="campos" style="margin-top:10px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end"><div class="campo"><label for="xpmTop">Novo tópico</label><input id="xpmTop" placeholder="Ex.: aguarda vaga em ILPI"></div><div class="campo"><label for="xpmResp">Responsável</label><input id="xpmResp"></div><div class="campo"><label for="xpmPrazo">Prazo</label><input type="date" id="xpmPrazo"></div><button class="btn" data-x="pmTopico">Incluir</button></div>` : ""}
-          <div class="kanban">${["PLANEJADO", "EM_ANDAMENTO", "CONCLUIDO"].map((st, k, arr) => { const ts = estado.topicos.filter((t) => t.NrAtendimento === pacPM && t.Especialidade === espPM && t.Status === st); return `<div class="kcol"><div class="khead st-${st === "CONCLUIDO" ? "good" : st === "EM_ANDAMENTO" ? "warn" : "mute"}">${ST_TOPICO[st]} (${ts.length})</div>${ts.map((t) => `<div class="kcard"><b>${h(t.Titulo)}</b><div class="suave ${t.Prazo && t.Prazo < hoje0() && st !== "CONCLUIDO" ? "c-crit" : ""}">${h(t.Responsavel || "sem responsável")}${t.Prazo ? " · prazo " + dataBR(t.Prazo) : ""}</div>${podePerm() ? `<div class="acoes" style="margin-top:6px">${k > 0 ? `<button class="btn sec peq" data-x="pmMove" data-id="${t.ID}" data-v="${arr[k - 1]}">◀</button>` : ""}${k < 2 ? `<button class="btn peq" data-x="pmMove" data-id="${t.ID}" data-v="${arr[k + 1]}">${k === 0 ? "Iniciar ▶" : "Concluir ▶"}</button>` : ""}</div>` : ""}</div>`).join("") || '<div class="suave" style="padding:6px">—</div>'}</div>`; }).join("")}</div>`
-          : `<div class="vazio" style="margin-top:10px">Esta especialidade não está marcada com pendência para o paciente. Marque-a na lista acima para abrir o Kanban.</div>`}
-        </div></div></div>` : '<div class="cartao suave">Clique em um paciente da lista para ver o plano e o Kanban das pendências.</div>'}`;
+      <div class="abas">${ESPEC.map(([cod, campo, nome]) => `<button class="aba" data-x="pmEsp" data-v="${cod}" aria-selected="${espPM === cod}">${nome}${sel.a[campo] ? " ✓" : ""}</button>`).join("")}</div>
+      ${sel.a[campoSel] ? `${podePerm() ? `<div class="campos" style="margin-top:10px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end"><div class="campo"><label for="xpmTop">Novo tópico</label><input id="xpmTop" placeholder="Ex.: aguarda vaga em ILPI"></div><div class="campo"><label for="xpmPrazo">Prazo</label><input type="date" id="xpmPrazo"></div><button class="btn" data-x="pmTopico">Incluir</button></div>
+        <fieldset class="checks"><legend>Envolvidos <small>(marque um ou mais)</small></legend>${ESPEC.map(([cod, , nome]) => `<label><input type="checkbox" class="xpmEnv" value="${cod}" ${cod === espPM ? "checked" : ""}> ${nome}</label>`).join("")}</fieldset>` : ""}
+      <div class="kanban">${["PLANEJADO", "EM_ANDAMENTO", "CONCLUIDO"].map((st, k, arr) => { const ts = estado.topicos.filter((t) => t.NrAtendimento === pacPM && t.Especialidade === espPM && t.Status === st); return `<div class="kcol"><div class="khead st-${st === "CONCLUIDO" ? "good" : st === "EM_ANDAMENTO" ? "warn" : "mute"}">${ST_TOPICO[st]} (${ts.length})</div>${ts.map((t) => `<div class="kcard"><b>${h(t.Titulo)}</b><div class="suave ${t.Prazo && t.Prazo < hoje0() && st !== "CONCLUIDO" ? "c-crit" : ""}">Envolvidos: ${h(nomesEsp(t.Envolvidos) || "—")}${t.Prazo ? " · prazo " + dataBR(t.Prazo) : ""}</div>${podePerm() ? `<div class="acoes" style="margin-top:6px">${k > 0 ? `<button class="btn sec peq" data-x="pmMove" data-id="${t.ID}" data-v="${arr[k - 1]}">◀</button>` : ""}${k < 2 ? `<button class="btn peq" data-x="pmMove" data-id="${t.ID}" data-v="${arr[k + 1]}">${k === 0 ? "Iniciar ▶" : "Concluir ▶"}</button>` : ""}</div>` : ""}</div>`).join("") || '<div class="suave" style="padding:6px">—</div>'}</div>`; }).join("")}</div>`
+      : `<div class="vazio" style="margin-top:10px">Esta especialidade não está marcada com pendência para o paciente. Marque-a na lista acima para abrir o Kanban.</div>`}
+      <div class="campos" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,220px) auto minmax(0,1fr);align-items:end">
+        <div class="campo"><label for="xpmPrev">Previsão de alta</label><input type="date" id="xpmPrev" value="${sel.i.PrevisaoAlta ? isoDia(sel.i.PrevisaoAlta) : ""}"></div>
+        ${podePerm() ? `<button class="btn" data-x="pmPlano" data-id="${sel.i.NrAtendimento}">Salvar plano</button>` : "<span></span>"}
+        <div class="suave" style="font-size:12px">${sel.a.UltimaRevisaoEm ? `Revisado em ${dataHoraBR(sel.a.UltimaRevisaoEm)} por ${h(sel.a.UltimaRevisaoPor)}` : "Ainda não revisado"}</div>
+      </div></div>` : '<div class="cartao suave">Clique em um paciente da lista para ver o plano e o Kanban das pendências.</div>'}`;
   }
 
   // ================================================================= AMBULÂNCIAS
@@ -471,8 +468,8 @@
     pmSel: (t) => { pacPM = t.dataset.id; },
     pmFlag: (t) => { const a = acompDe(t.dataset.id); a[t.dataset.v] = !a[t.dataset.v]; pacPM = t.dataset.id; if (a[t.dataset.v]) espPM = ESPEC.find((e) => e[1] === t.dataset.v)[0]; },
     pmEsp: (t) => (espPM = t.dataset.v),
-    pmPlano: (t) => { const a = acompDe(t.dataset.id); Object.assign(a, { DestinoAltaPrevisto: q("#xpmDest").value, PlanoTerapeutico: q("#xpmPlano").value, Observacao: q("#xpmObs").value }); const v = q("#xpmPrev").value; const i = estado.internacoes.find((x) => x.NrAtendimento === t.dataset.id); if (v && (!i.PrevisaoAlta || isoDia(i.PrevisaoAlta) !== v)) salvarPrevisao(t.dataset.id, v, "Gestão da Permanência"); else toast("Plano do paciente salvo."); },
-    pmTopico: () => { const tit = q("#xpmTop").value.trim(); if (!tit) { toast("Descreva a pendência (tópico)."); return false; } const p = estado.internacoes.find((x) => x.NrAtendimento === pacPM); estado.topicos.push({ ID: novoId(), NrAtendimento: pacPM, Paciente: p.Paciente, Especialidade: espPM, Titulo: tit, Status: "PLANEJADO", Responsavel: q("#xpmResp").value, Prazo: q("#xpmPrazo").value ? deInput(q("#xpmPrazo").value, "00:00") : null, CriadoEm: new Date() }); toast("Tópico incluído em Planejado."); },
+    pmPlano: (t) => { const a = acompDe(t.dataset.id); Object.assign(a, { UltimaRevisaoEm: new Date(), UltimaRevisaoPor: eu() }); const v = q("#xpmPrev").value; const i = estado.internacoes.find((x) => x.NrAtendimento === t.dataset.id); if (v && (!i.PrevisaoAlta || isoDia(i.PrevisaoAlta) !== v)) salvarPrevisao(t.dataset.id, v, "Gestão da Permanência"); else toast(v || i.PrevisaoAlta ? "Plano do paciente salvo." : "Plano salvo. Atenção: o paciente continua sem previsão de alta."); },
+    pmTopico: () => { const tit = q("#xpmTop").value.trim(); if (!tit) { toast("Descreva a pendência (tópico)."); return false; } const env = [...document.querySelectorAll(".xpmEnv:checked")].map((x) => x.value); if (!env.length) { toast("Marque ao menos um envolvido."); return false; } const p = estado.internacoes.find((x) => x.NrAtendimento === pacPM); estado.topicos.push({ ID: novoId(), NrAtendimento: pacPM, Paciente: p.Paciente, Especialidade: espPM, Titulo: tit, Status: "PLANEJADO", Envolvidos: env, Prazo: q("#xpmPrazo").value ? deInput(q("#xpmPrazo").value, "00:00") : null, CriadoEm: new Date() }); toast("Tópico incluído em Planejado."); },
     pmMove: (t) => { const tp = estado.topicos.find((x) => x.ID === +t.dataset.id); tp.Status = t.dataset.v; tp.ConcluidoEm = t.dataset.v === "CONCLUIDO" ? new Date() : null; },
     amAba: (t) => (abaAM = t.dataset.v),
     amNovo: () => (editAM = "novo"),
