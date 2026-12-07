@@ -235,7 +235,8 @@ tblEspecialidades = Table(
     {Codigo: "ENFERMAGEM", Value: "Enfermagem", Ordem: 2},
     {Codigo: "SERVICO_SOCIAL", Value: "Serviço Social", Ordem: 3},
     {Codigo: "FISIOTERAPIA", Value: "Fisioterapia", Ordem: 4},
-    {Codigo: "NUTRICAO", Value: "Nutrição", Ordem: 5}
+    {Codigo: "NUTRICAO", Value: "Nutrição", Ordem: 5},
+    {Codigo: "NIR", Value: "NIR", Ordem: 6}
 );
 tblStatusTopico = Table(
     {Codigo: "PLANEJADO", Value: "Planejado", Ordem: 1, Hex: "#5A6573"},

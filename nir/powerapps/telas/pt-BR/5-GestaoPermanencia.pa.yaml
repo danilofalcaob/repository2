@@ -229,6 +229,8 @@ Screens:
                                           nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                           PendNutricao: Coalesce(a.PendNutricao; false);
                                           nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                          PendNIR: Coalesce(a.PendNIR; false);
+                                          nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                           UltimaRevisaoEm: a.UltimaRevisaoEm;
                                           UltimaRevisaoPor: a.UltimaRevisaoPor
                                       }
@@ -259,9 +261,9 @@ Screens:
                 Control: GroupContainer@1.3.0
                 Variant: ManualLayout
                 Properties:
-                  Height: =260
+                  Height: =284
                   FillPortions: =0
-                  LayoutMinHeight: =260
+                  LayoutMinHeight: =284
                   Fill: =Color.Transparent
                 Children:
                   - lblSecDashPM:
@@ -327,12 +329,13 @@ Screens:
                               "<tr style='border-bottom:1px solid #EEF1F4'><td>Serviço Social</td><td>" & CountRows(Filter(colPermView; PendServicoSocial)) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "SERVICO_SOCIAL" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "SERVICO_SOCIAL" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "SERVICO_SOCIAL" && Status = "CONCLUIDO")) & "</td></tr>" &
                               "<tr style='border-bottom:1px solid #EEF1F4'><td>Fisioterapia</td><td>" & CountRows(Filter(colPermView; PendFisioterapia)) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "FISIOTERAPIA" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "FISIOTERAPIA" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "FISIOTERAPIA" && Status = "CONCLUIDO")) & "</td></tr>" &
                               "<tr style='border-bottom:1px solid #EEF1F4'><td>Nutrição</td><td>" & CountRows(Filter(colPermView; PendNutricao)) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "NUTRICAO" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "NUTRICAO" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "NUTRICAO" && Status = "CONCLUIDO")) & "</td></tr>" &
+                              "<tr style='border-bottom:1px solid #EEF1F4'><td>NIR</td><td>" & CountRows(Filter(colPermView; PendNIR)) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "NIR" && Status = "PLANEJADO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "NIR" && Status = "EM_ANDAMENTO")) & "</td><td>" & CountRows(Filter(colTopicos; Especialidade = "NIR" && Status = "CONCLUIDO")) & "</td></tr>" &
                               "</table></div>"
                           )
                         X: =0
                         Y: =28
                         Width: =Parent.Width
-                        Height: =230
+                        Height: =254
                         PaddingTop: =0
                         PaddingBottom: =0
                         PaddingLeft: =0
@@ -461,7 +464,7 @@ Screens:
                               Text: =ThisItem.Paciente
                               X: =78
                               Y: =4
-                              Width: =220
+                              Width: =200
                               Height: =24
                               Font: |-
                                 =Font.'Segoe UI'
@@ -475,7 +478,7 @@ Screens:
                                 =Coalesce(LookUp(colSetores; Codigo = ThisItem.SetorCodigo; Sigla); ThisItem.SetorCodigo) & " · " & ThisItem.Dias & " dias · " & ThisItem.Medico
                               X: =78
                               Y: =28
-                              Width: =220
+                              Width: =200
                               Height: =20
                               Font: |-
                                 =Font.'Segoe UI'
@@ -487,13 +490,13 @@ Screens:
                             Properties:
                               Text: |-
                                 =If(IsBlank(ThisItem.PrevisaoAlta); "Sem previsão de alta"; "Alta prevista " & Text(ThisItem.PrevisaoAlta; "dd/mm"))
-                              X: =304
+                              X: =284
                               Y: =16
-                              Width: =150
+                              Width: =132
                               Height: =24
                               Font: |-
                                 =Font.'Segoe UI'
-                              Size: =10
+                              Size: =9
                               Color: |-
                                 =If(IsBlank(ThisItem.PrevisaoAlta); corVermelho; ThisItem.PrevisaoAlta < Today(); corAmarelo; corTexto)
                         - btnFlagMedPM:
@@ -518,6 +521,7 @@ Screens:
                                                 PendServicoSocial: false;
                                                 PendFisioterapia: false;
                                                 PendNutricao: false;
+                                                PendNIR: false;
                                                 UltimaRevisaoEm: Now();
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -556,6 +560,8 @@ Screens:
                                                 nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                 PendNutricao: Coalesce(a.PendNutricao; false);
                                                 nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                PendNIR: Coalesce(a.PendNIR; false);
+                                                nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -565,9 +571,9 @@ Screens:
                                     Set(varPacPM; p.Title);;
                                     If(novo; Set(varEspPM; "MEDICO");; ClearCollect(colEnvPM; {Codigo: "MEDICO"}))
                                 )
-                              X: =Parent.TemplateWidth - 5 * 122
+                              X: =Parent.TemplateWidth - 6 * 112
                               Y: =12
-                              Width: =116
+                              Width: =108
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -614,6 +620,7 @@ Screens:
                                                 PendServicoSocial: false;
                                                 PendFisioterapia: false;
                                                 PendNutricao: false;
+                                                PendNIR: false;
                                                 UltimaRevisaoEm: Now();
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -652,6 +659,8 @@ Screens:
                                                 nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                 PendNutricao: Coalesce(a.PendNutricao; false);
                                                 nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                PendNIR: Coalesce(a.PendNIR; false);
+                                                nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -661,9 +670,9 @@ Screens:
                                     Set(varPacPM; p.Title);;
                                     If(novo; Set(varEspPM; "ENFERMAGEM");; ClearCollect(colEnvPM; {Codigo: "ENFERMAGEM"}))
                                 )
-                              X: =Parent.TemplateWidth - 4 * 122
+                              X: =Parent.TemplateWidth - 5 * 112
                               Y: =12
-                              Width: =116
+                              Width: =108
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -692,7 +701,7 @@ Screens:
                             Control: Classic/Button@2.2.0
                             Properties:
                               Text: |-
-                                =If(ThisItem.PendServicoSocial; "✓ "; "") & "Serviço Social" & If(ThisItem.nSS > 0; " (" & ThisItem.nSS & ")"; "")
+                                =If(ThisItem.PendServicoSocial; "✓ "; "") & "Serv. Social" & If(ThisItem.nSS > 0; " (" & ThisItem.nSS & ")"; "")
                               OnSelect: |-
                                 =With(
                                     {p: ThisItem; novo: !ThisItem.PendServicoSocial};
@@ -710,6 +719,7 @@ Screens:
                                                 PendServicoSocial: novo;
                                                 PendFisioterapia: false;
                                                 PendNutricao: false;
+                                                PendNIR: false;
                                                 UltimaRevisaoEm: Now();
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -748,6 +758,8 @@ Screens:
                                                 nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                 PendNutricao: Coalesce(a.PendNutricao; false);
                                                 nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                PendNIR: Coalesce(a.PendNIR; false);
+                                                nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -757,9 +769,9 @@ Screens:
                                     Set(varPacPM; p.Title);;
                                     If(novo; Set(varEspPM; "SERVICO_SOCIAL");; ClearCollect(colEnvPM; {Codigo: "SERVICO_SOCIAL"}))
                                 )
-                              X: =Parent.TemplateWidth - 3 * 122
+                              X: =Parent.TemplateWidth - 4 * 112
                               Y: =12
-                              Width: =116
+                              Width: =108
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -806,6 +818,7 @@ Screens:
                                                 PendServicoSocial: false;
                                                 PendFisioterapia: novo;
                                                 PendNutricao: false;
+                                                PendNIR: false;
                                                 UltimaRevisaoEm: Now();
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -844,6 +857,8 @@ Screens:
                                                 nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                 PendNutricao: Coalesce(a.PendNutricao; false);
                                                 nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                PendNIR: Coalesce(a.PendNIR; false);
+                                                nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -853,9 +868,9 @@ Screens:
                                     Set(varPacPM; p.Title);;
                                     If(novo; Set(varEspPM; "FISIOTERAPIA");; ClearCollect(colEnvPM; {Codigo: "FISIOTERAPIA"}))
                                 )
-                              X: =Parent.TemplateWidth - 2 * 122
+                              X: =Parent.TemplateWidth - 3 * 112
                               Y: =12
-                              Width: =116
+                              Width: =108
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -902,6 +917,7 @@ Screens:
                                                 PendServicoSocial: false;
                                                 PendFisioterapia: false;
                                                 PendNutricao: novo;
+                                                PendNIR: false;
                                                 UltimaRevisaoEm: Now();
                                                 UltimaRevisaoPor: gUsuarioNome
                                             }
@@ -940,6 +956,8 @@ Screens:
                                                 nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                 PendNutricao: Coalesce(a.PendNutricao; false);
                                                 nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                PendNIR: Coalesce(a.PendNIR; false);
+                                                nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                 UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                 UltimaRevisaoPor: a.UltimaRevisaoPor
                                             }
@@ -949,9 +967,9 @@ Screens:
                                     Set(varPacPM; p.Title);;
                                     If(novo; Set(varEspPM; "NUTRICAO");; ClearCollect(colEnvPM; {Codigo: "NUTRICAO"}))
                                 )
-                              X: =Parent.TemplateWidth - 1 * 122
+                              X: =Parent.TemplateWidth - 2 * 112
                               Y: =12
-                              Width: =116
+                              Width: =108
                               Height: =34
                               Font: |-
                                 =Font.'Segoe UI'
@@ -973,6 +991,105 @@ Screens:
                               DisabledColor: =corTextoSuave
                               HoverColor: |-
                                 =If(ThisItem.PendNutricao; Color.White; corPrimaria)
+                              BorderColor: =corPrimaria
+                              DisplayMode: |-
+                                =If(gPodePermanencia; DisplayMode.Edit; DisplayMode.View)
+                        - btnFlagNIRPM:
+                            Control: Classic/Button@2.2.0
+                            Properties:
+                              Text: |-
+                                =If(ThisItem.PendNIR; "✓ "; "") & "NIR" & If(ThisItem.nNIR > 0; " (" & ThisItem.nNIR & ")"; "")
+                              OnSelect: |-
+                                =With(
+                                    {p: ThisItem; novo: !ThisItem.PendNIR};
+                                    If(
+                                        IsBlank(p.AcId);
+                                        Patch(
+                                            PermanenciaAcompanhamento;
+                                            Defaults(PermanenciaAcompanhamento);
+                                            {
+                                                Title: p.Title;
+                                                Paciente: p.Paciente;
+                                                SetorCodigo: p.SetorCodigo;
+                                                PendMedico: false;
+                                                PendEnfermagem: false;
+                                                PendServicoSocial: false;
+                                                PendFisioterapia: false;
+                                                PendNutricao: false;
+                                                PendNIR: novo;
+                                                UltimaRevisaoEm: Now();
+                                                UltimaRevisaoPor: gUsuarioNome
+                                            }
+                                        );
+                                        Patch(
+                                            PermanenciaAcompanhamento;
+                                            LookUp(PermanenciaAcompanhamento; ID = p.AcId);
+                                            {PendNIR: novo; SetorCodigo: p.SetorCodigo; UltimaRevisaoEm: Now(); UltimaRevisaoPor: gUsuarioNome}
+                                        )
+                                    );;
+                                    ClearCollect(colAcomp; PermanenciaAcompanhamento);;
+                                    ClearCollect(
+                                    colPermView;
+                                    ForAll(
+                                        colPerm As p;
+                                        With(
+                                            {a: LookUp(colAcomp; Title = p.Title)};
+                                            {
+                                                ID: p.ID;
+                                                Title: p.Title;
+                                                Paciente: p.Paciente;
+                                                Leito: p.Leito;
+                                                SetorCodigo: p.SetorCodigo;
+                                                Medico: p.Medico;
+                                                Dias: p.Dias;
+                                                PrevisaoAlta: p.PrevisaoAlta;
+                                                OrdemSetor: LookUp(colSetores; Codigo = p.SetorCodigo; Ordem);
+                                                AcId: a.ID;
+                                                PendMedico: Coalesce(a.PendMedico; false);
+                                                nMed: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "MEDICO" && Status <> "CONCLUIDO"));
+                                                PendEnfermagem: Coalesce(a.PendEnfermagem; false);
+                                                nEnf: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "ENFERMAGEM" && Status <> "CONCLUIDO"));
+                                                PendServicoSocial: Coalesce(a.PendServicoSocial; false);
+                                                nSS: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "SERVICO_SOCIAL" && Status <> "CONCLUIDO"));
+                                                PendFisioterapia: Coalesce(a.PendFisioterapia; false);
+                                                nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
+                                                PendNutricao: Coalesce(a.PendNutricao; false);
+                                                nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                PendNIR: Coalesce(a.PendNIR; false);
+                                                nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
+                                                UltimaRevisaoEm: a.UltimaRevisaoEm;
+                                                UltimaRevisaoPor: a.UltimaRevisaoPor
+                                            }
+                                        )
+                                    )
+                                );;
+                                    Set(varPacPM; p.Title);;
+                                    If(novo; Set(varEspPM; "NIR");; ClearCollect(colEnvPM; {Codigo: "NIR"}))
+                                )
+                              X: =Parent.TemplateWidth - 1 * 112
+                              Y: =12
+                              Width: =108
+                              Height: =34
+                              Font: |-
+                                =Font.'Segoe UI'
+                              Size: =9
+                              FontWeight: =FontWeight.Semibold
+                              Fill: |-
+                                =If(ThisItem.PendNIR; corPrimaria; Color.White)
+                              Color: |-
+                                =If(ThisItem.PendNIR; Color.White; corPrimaria)
+                              HoverFill: |-
+                                =If(ThisItem.PendNIR; corPrimariaEscura; corPrimariaClara)
+                              PressedFill: =corPrimariaEscura
+                              BorderThickness: =1
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              DisabledFill: =corBorda
+                              DisabledColor: =corTextoSuave
+                              HoverColor: |-
+                                =If(ThisItem.PendNIR; Color.White; corPrimaria)
                               BorderColor: =corPrimaria
                               DisplayMode: |-
                                 =If(gPodePermanencia; DisplayMode.Edit; DisplayMode.View)
@@ -1179,6 +1296,38 @@ Screens:
                         HoverColor: |-
                           =If(varEspPM = "NUTRICAO"; Color.White; corPrimaria)
                         BorderColor: =corPrimaria
+                  - btnEspNIRPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          ="NIR" & If(LookUp(colPermView; Title = varPacPM).PendNIR; " ✓"; "")
+                        OnSelect: |-
+                          =Set(varEspPM; "NIR");; ClearCollect(colEnvPM; {Codigo: "NIR"})
+                        X: =16 + 5 * 150
+                        Y: =42
+                        Width: =144
+                        Height: =34
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If(varEspPM = "NIR"; corPrimaria; Color.White)
+                        Color: |-
+                          =If(varEspPM = "NIR"; Color.White; corPrimaria)
+                        HoverFill: |-
+                          =If(varEspPM = "NIR"; corPrimariaEscura; corPrimariaClara)
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        HoverColor: |-
+                          =If(varEspPM = "NIR"; Color.White; corPrimaria)
+                        BorderColor: =corPrimaria
                   - lblSemFlagPM:
                       Control: Label@2.5.1
                       Properties:
@@ -1193,7 +1342,7 @@ Screens:
                         Size: =10
                         Color: =corTextoSuave
                         Visible: |-
-                          =!(Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false))
+                          =!(Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false))
                   - lblTopicoPM:
                       Control: Label@2.5.1
                       Properties:
@@ -1208,7 +1357,7 @@ Screens:
                         Size: =9
                         Color: =corTextoSuave
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - txtTopicoPM:
                       Control: Classic/TextInput@2.3.2
                       Properties:
@@ -1225,7 +1374,7 @@ Screens:
                         HintText: |-
                           ="Ex.: aguarda vaga em ILPI"
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - lblPrazoPM:
                       Control: Label@2.5.1
                       Properties:
@@ -1240,7 +1389,7 @@ Screens:
                         Size: =9
                         Color: =corTextoSuave
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - dpPrazoPM:
                       Control: Classic/DatePicker@2.6.0
                       Properties:
@@ -1254,7 +1403,7 @@ Screens:
                         Size: =10
                         Format: =DateTimeFormat.ShortDate
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - btnNovoTopicoPM:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1311,6 +1460,8 @@ Screens:
                                           nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                           PendNutricao: Coalesce(a.PendNutricao; false);
                                           nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                          PendNIR: Coalesce(a.PendNIR; false);
+                                          nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                           UltimaRevisaoEm: a.UltimaRevisaoEm;
                                           UltimaRevisaoPor: a.UltimaRevisaoPor
                                       }
@@ -1342,7 +1493,7 @@ Screens:
                         DisabledFill: =corBorda
                         DisabledColor: =corTextoSuave
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - lblEnvPM:
                       Control: Label@2.5.1
                       Properties:
@@ -1357,7 +1508,7 @@ Screens:
                         Size: =9
                         Color: =corTextoSuave
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - chkEnvMedPM:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1391,7 +1542,7 @@ Screens:
                         BorderColor: |-
                           =If("MEDICO" in colEnvPM.Codigo; corPrimaria; corBorda)
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - chkEnvEnfPM:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1425,7 +1576,7 @@ Screens:
                         BorderColor: |-
                           =If("ENFERMAGEM" in colEnvPM.Codigo; corPrimaria; corBorda)
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - chkEnvSSPM:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1459,7 +1610,7 @@ Screens:
                         BorderColor: |-
                           =If("SERVICO_SOCIAL" in colEnvPM.Codigo; corPrimaria; corBorda)
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - chkEnvFisioPM:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1493,7 +1644,7 @@ Screens:
                         BorderColor: |-
                           =If("FISIOTERAPIA" in colEnvPM.Codigo; corPrimaria; corBorda)
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - chkEnvNutPM:
                       Control: Classic/Button@2.2.0
                       Properties:
@@ -1527,7 +1678,41 @@ Screens:
                         BorderColor: |-
                           =If("NUTRICAO" in colEnvPM.Codigo; corPrimaria; corBorda)
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false) && gPodePermanencia
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
+                  - chkEnvNIRPM:
+                      Control: Classic/Button@2.2.0
+                      Properties:
+                        Text: |-
+                          =If("NIR" in colEnvPM.Codigo; "☑ "; "☐ ") & "NIR"
+                        OnSelect: |-
+                          =If("NIR" in colEnvPM.Codigo; Remove(colEnvPM; LookUp(colEnvPM; Codigo = "NIR")); Collect(colEnvPM; {Codigo: "NIR"}))
+                        X: =16 + 5 * 150
+                        Y: =164
+                        Width: =144
+                        Height: =32
+                        Font: |-
+                          =Font.'Segoe UI'
+                        Size: =9
+                        FontWeight: =FontWeight.Semibold
+                        Fill: |-
+                          =If("NIR" in colEnvPM.Codigo; corPrimariaClara; Color.White)
+                        Color: =corTexto
+                        HoverFill: =corPrimariaClara
+                        PressedFill: =corPrimariaEscura
+                        BorderThickness: =1
+                        RadiusTopLeft: =8
+                        RadiusTopRight: =8
+                        RadiusBottomLeft: =8
+                        RadiusBottomRight: =8
+                        DisabledFill: =corBorda
+                        DisabledColor: =corTextoSuave
+                        Align: =Align.Left
+                        PaddingLeft: =10
+                        HoverColor: =corTexto
+                        BorderColor: |-
+                          =If("NIR" in colEnvPM.Codigo; corPrimaria; corBorda)
+                        Visible: |-
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false) && gPodePermanencia
                   - conKanbanPM:
                       Control: GroupContainer@1.3.0
                       Variant: ManualLayout
@@ -1537,7 +1722,7 @@ Screens:
                         Width: =Parent.Width - 32
                         Height: =300
                         Visible: |-
-                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; false)
+                          =Switch(varEspPM; "MEDICO"; LookUp(colPermView; Title = varPacPM).PendMedico; "ENFERMAGEM"; LookUp(colPermView; Title = varPacPM).PendEnfermagem; "SERVICO_SOCIAL"; LookUp(colPermView; Title = varPacPM).PendServicoSocial; "FISIOTERAPIA"; LookUp(colPermView; Title = varPacPM).PendFisioterapia; "NUTRICAO"; LookUp(colPermView; Title = varPacPM).PendNutricao; "NIR"; LookUp(colPermView; Title = varPacPM).PendNIR; false)
                         Fill: =Color.Transparent
                       Children:
                         - lblKanPLANEJADOPM:
@@ -1654,6 +1839,8 @@ Screens:
                                                       nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                       PendNutricao: Coalesce(a.PendNutricao; false);
                                                       nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                      PendNIR: Coalesce(a.PendNIR; false);
+                                                      nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -1795,6 +1982,8 @@ Screens:
                                                       nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                       PendNutricao: Coalesce(a.PendNutricao; false);
                                                       nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                      PendNIR: Coalesce(a.PendNIR; false);
+                                                      nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -1869,6 +2058,8 @@ Screens:
                                                       nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                       PendNutricao: Coalesce(a.PendNutricao; false);
                                                       nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                      PendNIR: Coalesce(a.PendNIR; false);
+                                                      nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -2010,6 +2201,8 @@ Screens:
                                                       nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                                       PendNutricao: Coalesce(a.PendNutricao; false);
                                                       nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                                      PendNIR: Coalesce(a.PendNIR; false);
+                                                      nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                                       UltimaRevisaoEm: a.UltimaRevisaoEm;
                                                       UltimaRevisaoPor: a.UltimaRevisaoPor
                                                   }
@@ -2093,6 +2286,7 @@ Screens:
                                           PendServicoSocial: false;
                                           PendFisioterapia: false;
                                           PendNutricao: false;
+                                          PendNIR: false;
                                           UltimaRevisaoEm: Now(); UltimaRevisaoPor: gUsuarioNome
                                       }
                                   );
@@ -2143,6 +2337,8 @@ Screens:
                                           nFisio: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "FISIOTERAPIA" && Status <> "CONCLUIDO"));
                                           PendNutricao: Coalesce(a.PendNutricao; false);
                                           nNut: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NUTRICAO" && Status <> "CONCLUIDO"));
+                                          PendNIR: Coalesce(a.PendNIR; false);
+                                          nNIR: CountRows(Filter(colTopicos; NrAtendimento = p.Title && Especialidade = "NIR" && Status <> "CONCLUIDO"));
                                           UltimaRevisaoEm: a.UltimaRevisaoEm;
                                           UltimaRevisaoPor: a.UltimaRevisaoPor
                                       }

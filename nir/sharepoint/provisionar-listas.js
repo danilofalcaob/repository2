@@ -227,6 +227,7 @@
         ["PendServicoSocial", "Boolean"],
         ["PendFisioterapia", "Boolean"],
         ["PendNutricao", "Boolean"],
+        ["PendNIR", "Boolean"],
         ["UltimaRevisaoEm", "DateTime"],
         ["UltimaRevisaoPor", "Text"],
       ],

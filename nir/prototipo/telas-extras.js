@@ -25,7 +25,7 @@
   const novoId = () => ++seq;
 
   // ------------------------------------------------------------- tabelas
-  const ESPEC = [["MEDICO", "PendMedico", "Médico"], ["ENFERMAGEM", "PendEnfermagem", "Enfermagem"], ["SERVICO_SOCIAL", "PendServicoSocial", "Serviço Social"], ["FISIOTERAPIA", "PendFisioterapia", "Fisioterapia"], ["NUTRICAO", "PendNutricao", "Nutrição"]];
+  const ESPEC = [["MEDICO", "PendMedico", "Médico"], ["ENFERMAGEM", "PendEnfermagem", "Enfermagem"], ["SERVICO_SOCIAL", "PendServicoSocial", "Serviço Social"], ["FISIOTERAPIA", "PendFisioterapia", "Fisioterapia"], ["NUTRICAO", "PendNutricao", "Nutrição"], ["NIR", "PendNIR", "NIR"]];
   const nomesEsp = (cods) => ESPEC.filter((e) => (cods || []).includes(e[0])).map((e) => e[2]).join(", ");
   const ST_TOPICO = { PLANEJADO: "Planejado", EM_ANDAMENTO: "Em andamento", CONCLUIDO: "Concluído" };
   const TIPOS_TR = { USA: "Ambulância USA (avançada)", USB: "Ambulância USB (básica)", REMOCAO: "Remoção simples", OUTRO: "Outro" };
@@ -50,10 +50,10 @@
     estado.previsoesHist = [];
     estado.acomp = {};
     estado.topicos = [];
-    const TEMAS = { MEDICO: ["Aguarda parecer da cardiologia", "Definir antibiótico oral para alta", "Aguarda resultado de biópsia"], ENFERMAGEM: ["Treinar cuidador para curativo", "Orientar uso de insulina", "Providenciar material de ostomia"], SERVICO_SOCIAL: ["Aguarda vaga em ILPI", "Contato com família para cuidador", "Transporte para domicílio"], FISIOTERAPIA: ["Treino de marcha", "Avaliar necessidade de O2 domiciliar", "Desmame de ventilação"], NUTRICAO: ["Transição da dieta enteral para via oral", "Orientar família sobre dieta na alta", "Avaliar suplementação domiciliar"] };
-    const PARCEIROS = { MEDICO: ["ENFERMAGEM"], ENFERMAGEM: ["MEDICO"], SERVICO_SOCIAL: ["ENFERMAGEM"], FISIOTERAPIA: ["ENFERMAGEM"], NUTRICAO: ["MEDICO", "ENFERMAGEM"] };
+    const TEMAS = { MEDICO: ["Aguarda parecer da cardiologia", "Definir antibiótico oral para alta", "Aguarda resultado de biópsia"], ENFERMAGEM: ["Treinar cuidador para curativo", "Orientar uso de insulina", "Providenciar material de ostomia"], SERVICO_SOCIAL: ["Aguarda vaga em ILPI", "Contato com família para cuidador", "Transporte para domicílio"], FISIOTERAPIA: ["Treino de marcha", "Avaliar necessidade de O2 domiciliar", "Desmame de ventilação"], NUTRICAO: ["Transição da dieta enteral para via oral", "Orientar família sobre dieta na alta", "Avaliar suplementação domiciliar"], NIR: ["Vaga em hospital de retaguarda via CROSS", "Agendar ambulância para a alta", "Contato com o município de origem"] };
+    const PARCEIROS = { MEDICO: ["ENFERMAGEM"], ENFERMAGEM: ["MEDICO"], SERVICO_SOCIAL: ["ENFERMAGEM"], FISIOTERAPIA: ["ENFERMAGEM"], NUTRICAO: ["MEDICO", "ENFERMAGEM"], NIR: ["SERVICO_SOCIAL"] };
     longos.forEach((p, k) => {
-      const a = { PendMedico: r() < 0.5, PendEnfermagem: r() < 0.35, PendServicoSocial: r() < 0.45, PendFisioterapia: r() < 0.3, PendNutricao: r() < 0.3, UltimaRevisaoEm: new Date(Date.now() - r() * 4 * 86400000), UltimaRevisaoPor: "Enf. NIR (exemplo)" };
+      const a = { PendMedico: r() < 0.5, PendEnfermagem: r() < 0.35, PendServicoSocial: r() < 0.45, PendFisioterapia: r() < 0.3, PendNutricao: r() < 0.3, PendNIR: r() < 0.25, UltimaRevisaoEm: new Date(Date.now() - r() * 4 * 86400000), UltimaRevisaoPor: "Enf. NIR (exemplo)" };
       estado.acomp[p.NrAtendimento] = a;
       ESPEC.forEach(([cod, campo]) => {
         if (!a[campo]) return;
@@ -188,7 +188,7 @@
 
   // ======================================================== GESTÃO DA PERMANÊNCIA
   let pacPM = null, espPM = "MEDICO", filtroPM = { setor: "TODOS", busca: "" };
-  const acompDe = (at) => (estado.acomp[at] ||= { PendMedico: false, PendEnfermagem: false, PendServicoSocial: false, PendFisioterapia: false, PendNutricao: false });
+  const acompDe = (at) => (estado.acomp[at] ||= { PendMedico: false, PendEnfermagem: false, PendServicoSocial: false, PendFisioterapia: false, PendNutricao: false, PendNIR: false });
   function telaPermanencia() {
     const perm = estado.internacoes.filter((i) => i.Status === "INTERNADO" && NX.diasEntre(i.DataInternacao, new Date()) >= 15).map((i) => ({ i, d: NX.diasEntre(i.DataInternacao, new Date()), a: acompDe(i.NrAtendimento) }));
     const tops = estado.topicos.filter((t) => perm.some((p) => p.i.NrAtendimento === t.NrAtendimento));

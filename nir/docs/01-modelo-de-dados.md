@@ -246,7 +246,7 @@ tendências longas e das metas automáticas.
 | Title | Texto | | | Nome |
 | Email | Texto | ✔ | ✔ | **Sempre em minúsculas** |
 | Perfil | Texto | | | `NIR`, `SOLICITANTE`, `PERMANENCIA`, `VISUALIZACAO` |
-| Especialidade | Texto | | | Fase 2: `MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA`, `NUTRICAO` |
+| Especialidade | Texto | | | Fase 2: `MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA`, `NUTRICAO`, `NIR` |
 | SetorCodigo | Texto | | | Setor padrão do solicitante (o app já abre filtrado nele) |
 | Ativo | Sim/Não | | | |
 
@@ -263,8 +263,8 @@ a lista completa de colunas está em `sharepoint/provisionar-listas.js`.
 | Lista | Guia | Chave / colunas principais |
 |---|---|---|
 | `PrevisoesAlta` | Previsões de Alta | Title = nº de atendimento · DataPrevista · DataAnterior · Motivo · RegistradoEm/Por. **Histórico**: cada nova previsão é um item novo |
-| `PermanenciaAcompanhamento` | Gestão da Permanência | Title = nº de atendimento (único) · PendMedico, PendEnfermagem, PendServicoSocial, PendFisioterapia, PendNutricao (Sim/Não) · UltimaRevisaoEm/Por. O destino de alta, o plano em texto e as observações foram retirados a pedido da equipe: o plano agora é o Kanban de tópicos |
-| `PermanenciaTopicos` | Gestão da Permanência | Title = o tópico · NrAtendimento · Especialidade (aba em que o tópico foi criado: `MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA`, `NUTRICAO`) · Status (`PLANEJADO`, `EM_ANDAMENTO`, `CONCLUIDO`) · **Envolvidos** (um ou mais códigos separados por `;`, ex.: `MEDICO;NUTRICAO`) · Prazo · CriadoEm · IniciadoEm · ConcluidoEm |
+| `PermanenciaAcompanhamento` | Gestão da Permanência | Title = nº de atendimento (único) · PendMedico, PendEnfermagem, PendServicoSocial, PendFisioterapia, PendNutricao, PendNIR (Sim/Não) · UltimaRevisaoEm/Por. O destino de alta, o plano em texto e as observações foram retirados a pedido da equipe: o plano agora é o Kanban de tópicos |
+| `PermanenciaTopicos` | Gestão da Permanência | Title = o tópico · NrAtendimento · Especialidade (aba em que o tópico foi criado: `MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA`, `NUTRICAO`, `NIR`) · Status (`PLANEJADO`, `EM_ANDAMENTO`, `CONCLUIDO`) · **Envolvidos** (um ou mais códigos separados por `;`, ex.: `MEDICO;NUTRICAO`) · Prazo · CriadoEm · IniciadoEm · ConcluidoEm |
 | `Transportes` | Ambulâncias | Title = paciente · NrAtendimento · SetorOrigem/Leito · TipoTransporte · Motivo · Destino · Empresa · AgendadoPara · Status (`AGENDADO` → `SOLICITADA` → `CONFIRMADA` → `NO_LOCAL` → `SAIU` → `RETORNOU`, ou `CONCLUIDO`/`CANCELADO`) · PodeRetornar · horários de cada etapa · 9 itens de checklist (`Chk…`) |
 | `Cateterismos` | Cateterismos | Title = paciente · NrAtendimento (internados) · DataHoraExame · ChaveData · Tipo (`EXTERNO_ELETIVO`, `EXTERNO_URGENCIA_RELATIVA`, `INTERNADO_ELETIVO`, `INTERNADO_URGENCIA`) · Procedimento · MedicoSolicitante · ServicoOrigem · Status (`AGENDADO`, `REALIZADO`, `REMARCADO`, `SUSPENSO`, `CANCELADO`) · DestinoPosExame · Origem (`PLANILHA`, `RECEPCAO`, `MANUAL`) · RecepcaoId |
 | `Recepcoes` | Previsão de Recepção | Title = paciente · NrFichaCROSS · Secao (`AMBULATORIAL`, `ELETIVA`) · ServicoOrigem · MunicipioOrigem · Especialidade · Motivo · PrevistoPara · SetorPrevisto · PrecisaCateterismo · DataCateterismo · TipoCateterismo · CateterismoId · Status (`PREVISTO`, `CHEGOU`, `INTERNADO`, `RETORNOU_ORIGEM`, `NAO_COMPARECEU`, `CANCELADO`) · ChegadaEm · DesfechoEm · NrAtendimento |

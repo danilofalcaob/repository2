@@ -21,9 +21,9 @@ telas) ou se precisa de um ajuste no código, que eu faço.
 | C9 | Motivos de cancelamento | Alta, óbito, mudança de conduta, transferência externa, duplicada, outro | `App.Formulas` → `tblMotivosCancelamento` |
 | C10 | Horários das rotinas e dia do NIR | 09h, 17h, 23h e 05h; tolerância de 60 min; dia das 07h às 06h59 | `App.Formulas` → `tblJanelas`, `gToleranciaRotinaMin`, `gHoraInicioDia` |
 | D2 | Quem não está cadastrado | Entra como Solicitante | `App.Formulas` → `gPerfilPadrao` |
-| E1 | Campos da Permanência | Definido pela equipe: flags por especialidade (com Nutrição), Kanban de tópicos e, ao final, previsão de alta e "Salvar plano". O destino de alta, o plano em texto e as observações foram retirados | Lista `PermanenciaAcompanhamento` |
+| E1 | Campos da Permanência | Definido pela equipe: flags por especialidade (com Nutrição e NIR), Kanban de tópicos e, ao final, previsão de alta e "Salvar plano". O destino de alta, o plano em texto e as observações foram retirados | Lista `PermanenciaAcompanhamento` |
 | E2 | Contagem dos 15 dias | Desde a data de internação que vem do Tasy | `App.Formulas` → `gDiasPermanencia` (corte) |
-| E3/E4 | Tópicos do Kanban | Texto livre; **envolvidos** com várias escolhas (Médico, Enfermagem, Serviço Social, Fisioterapia, Nutrição; ao menos um) e prazo opcional | `App.Formulas` → `tblEspecialidades`; catálogo de tópicos = ajuste no código |
+| E3/E4 | Tópicos do Kanban | Texto livre; **envolvidos** com várias escolhas (Médico, Enfermagem, Serviço Social, Fisioterapia, Nutrição, NIR; ao menos um) e prazo opcional | `App.Formulas` → `tblEspecialidades`; catálogo de tópicos = ajuste no código |
 | E5 | Quem edita o quê | Perfis NIR e Permanência editam qualquer especialidade | Ajuste no código, se cada um só puder a sua |
 | E6 | Previsão de alta | NIR e Permanência registram; "sem previsão" fica em destaque | Ajuste no código |
 | F1 | Entrada das ambulâncias | Formulário no app | — |
@@ -155,7 +155,7 @@ As listas abaixo continuam valendo como checklist do que confirmar.
 
 | # | Pendência | Destrava |
 |---|---|---|
-| E1 | [x] **Campos da tabela** da Permanência: definidos pela equipe em 04/12/2026 (Nutrição incluída; destino, plano em texto e observações retirados) | F2 |
+| E1 | [x] **Campos da tabela** da Permanência: definidos pela equipe em 04/12/2026 (Nutrição e, em 07/12/2026, NIR incluídos; destino, plano em texto e observações retirados) | F2 |
 | E2 | [ ] Os **15 dias** contam da entrada no hospital (incluindo o tempo no PS) ou da internação no setor? | F2 |
 | E3 | [ ] Tópicos do Kanban: **texto livre** ou **catálogo** de pendências comuns (ex.: aguarda vaga em ILPI, aguarda exame externo)? | F2 |
 | E4 | [x] Cada tópico tem **envolvidos** (vários) e **prazo** | F2 |

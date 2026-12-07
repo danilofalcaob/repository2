@@ -30,13 +30,13 @@ Serviço Social, coordenadores médicos, fisioterapeutas supervisores, nutricion
   - Um paciente por linha. A lista vem do censo: `Internacoes` com
     `DataInternacao` de 15 dias ou mais.
   - Colunas: leito, setor, paciente, dias de internação, médico, previsão de alta e
-    as cinco flags de pendência (**Médico · Enfermagem · Serviço Social ·
-    Fisioterapia · Nutrição**).
+    as seis flags de pendência (**Médico · Enfermagem · Serviço Social ·
+    Fisioterapia · Nutrição · NIR**).
   - Ao marcar a flag de uma especialidade, abre o **Kanban** daquela especialidade
     para o paciente. Cada item é um **tópico** (ex.: "aguarda vaga em ILPI",
     "aguarda laudo de exame"), que anda entre **Planejado → Em andamento →
     Concluído**. Cada tópico tem prazo e um ou mais **envolvidos** (Médico,
-    Enfermagem, Serviço Social, Fisioterapia, Nutrição).
+    Enfermagem, Serviço Social, Fisioterapia, Nutrição, NIR).
   - Ao final do detalhe: **previsão de alta** e o botão **Salvar plano**, nessa ordem.
     O destino de alta previsto, o plano em texto e as observações foram retirados a
     pedido da equipe: o plano é o próprio Kanban.
@@ -46,7 +46,7 @@ Serviço Social, coordenadores médicos, fisioterapeutas supervisores, nutricion
 
 | Lista | Colunas principais |
 |---|---|
-| `PermanenciaAcompanhamento` | Title = nº atendimento · PendMedico, PendEnfermagem, PendServicoSocial, PendFisioterapia, PendNutricao (Sim/Não) · UltimaRevisaoEm · UltimaRevisaoPor |
+| `PermanenciaAcompanhamento` | Title = nº atendimento · PendMedico, PendEnfermagem, PendServicoSocial, PendFisioterapia, PendNutricao, PendNIR (Sim/Não) · UltimaRevisaoEm · UltimaRevisaoPor |
 | `PermanenciaTopicos` | NrAtendimento · Especialidade · Titulo · Descricao · Status (`PLANEJADO`/`EM_ANDAMENTO`/`CONCLUIDO`) · Envolvidos (códigos separados por `;`) · Prazo · CriadoEm · IniciadoEm · ConcluidoEm |
 | `PrevisoesAlta` | NrAtendimento · DataPrevista · RegistradoEm · RegistradoPor · Origem (equipe/Tasy) — histórico; o valor atual é espelhado em `Internacoes.PrevisaoAlta` por um fluxo |
 

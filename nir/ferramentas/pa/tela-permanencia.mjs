@@ -2,12 +2,14 @@
 import * as B from "./base.mjs";
 const { lbl, titulo, botao, botaoSec, retangulo, dropdown, entrada, galeria, html, c, T, pos, SIGLA, CARD, alternador, caixa, datepicker, rotulo, linha, telaRolagem, ITENS_SETORES_TODOS } = B;
 
+// [código, coluna da flag, nome, sufixo dos controles, nome curto (botões da lista)]
 const ESP = [
-  ["MEDICO", "PendMedico", "Médico", "Med"],
-  ["ENFERMAGEM", "PendEnfermagem", "Enfermagem", "Enf"],
-  ["SERVICO_SOCIAL", "PendServicoSocial", "Serviço Social", "SS"],
-  ["FISIOTERAPIA", "PendFisioterapia", "Fisioterapia", "Fisio"],
-  ["NUTRICAO", "PendNutricao", "Nutrição", "Nut"],
+  ["MEDICO", "PendMedico", "Médico", "Med", "Médico"],
+  ["ENFERMAGEM", "PendEnfermagem", "Enfermagem", "Enf", "Enfermagem"],
+  ["SERVICO_SOCIAL", "PendServicoSocial", "Serviço Social", "SS", "Serv. Social"],
+  ["FISIOTERAPIA", "PendFisioterapia", "Fisioterapia", "Fisio", "Fisioterapia"],
+  ["NUTRICAO", "PendNutricao", "Nutrição", "Nut", "Nutrição"],
+  ["NIR", "PendNIR", "NIR", "NIR", "NIR"],
 ];
 
 // envolvidos do novo tópico (múltipla escolha) — começa marcado com a especialidade da aba
@@ -268,9 +270,9 @@ function colunaKanban(cod, rotulo, i, anterior, proximo) {
 export function telaPermanencia() {
   const visTopico = `${FLAG_SEL} && gPodePermanencia`;
   const linhas = [
-    linha("conDashPM", 260, [
+    linha("conDashPM", 284, [
       titulo("lblSecDashPM", '"Painel da permanência (pacientes com 15 dias ou mais)"', 0, 0, 700, 24),
-      html("htmlDashPM", HTML_DASH, 0, 28, "Parent.Width", 230),
+      html("htmlDashPM", HTML_DASH, 0, 28, "Parent.Width", 254),
     ]),
     linha("conListaPM", 380, [
       retangulo("recListaPM", 0, 0, "Parent.Width", 380),
@@ -291,29 +293,29 @@ export function telaPermanencia() {
         [
           c("recSelPM", T.rect, { ...pos(0, 0, 4, "Parent.TemplateHeight"), Fill: "corPrimaria", Visible: "ThisItem.Title = varPacPM" }),
           lbl("lblLeitoPM", "ThisItem.Leito", 10, 6, 64, 24, { FontWeight: "FontWeight.Semibold" }),
-          lbl("lblPacPM", "ThisItem.Paciente", 78, 4, 220, 24, { FontWeight: "FontWeight.Semibold", Size: 10 }),
-          lbl("lblInfoPM", `${SIGLA("ThisItem.SetorCodigo")} & " · " & ThisItem.Dias & " dias · " & ThisItem.Medico`, 78, 28, 220, 20, {
+          lbl("lblPacPM", "ThisItem.Paciente", 78, 4, 200, 24, { FontWeight: "FontWeight.Semibold", Size: 10 }),
+          lbl("lblInfoPM", `${SIGLA("ThisItem.SetorCodigo")} & " · " & ThisItem.Dias & " dias · " & ThisItem.Medico`, 78, 28, 200, 20, {
             Size: 9,
             Color: `If(ThisItem.Dias >= 60, corVermelho, ThisItem.Dias >= 30, corAmarelo, corTextoSuave)`,
           }),
           lbl(
             "lblPrevPM",
             `If(IsBlank(ThisItem.PrevisaoAlta), "Sem previsão de alta", "Alta prevista " & Text(ThisItem.PrevisaoAlta, "dd/mm"))`,
-            304,
+            284,
             16,
-            150,
+            132,
             24,
-            { Size: 10, Color: `If(IsBlank(ThisItem.PrevisaoAlta), corVermelho, ThisItem.PrevisaoAlta < Today(), corAmarelo, corTexto)` }
+            { Size: 9, Color: `If(IsBlank(ThisItem.PrevisaoAlta), corVermelho, ThisItem.PrevisaoAlta < Today(), corAmarelo, corTexto)` }
           ),
-          ...ESP.map(([cod, campo, nome, ab], i) =>
+          ...ESP.map(([cod, campo, nome, ab, curto], i) =>
             alternador(
               `btnFlag${ab}PM`,
-              `If(ThisItem.${campo}, "✓ ", "") & "${nome}" & If(ThisItem.n${ab} > 0, " (" & ThisItem.n${ab} & ")", "")`,
+              `If(ThisItem.${campo}, "✓ ", "") & "${curto}" & If(ThisItem.n${ab} > 0, " (" & ThisItem.n${ab} & ")", "")`,
               `ThisItem.${campo}`,
               TOGGLE(cod, campo),
-              `Parent.TemplateWidth - ${ESP.length - i} * 122`,
+              `Parent.TemplateWidth - ${ESP.length - i} * 112`,
               12,
-              116,
+              108,
               34,
               { Size: 9, DisplayMode: "If(gPodePermanencia, DisplayMode.Edit, DisplayMode.View)" }
             )

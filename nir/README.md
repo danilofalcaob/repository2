@@ -68,7 +68,7 @@ Antes de montar no Power Apps, abra o **protótipo visual**:
 | **Gestão de Vagas** | Solicitação de vaga com condição de transporte, botões do NIR com log, cronômetro de SLA, histórico e relatório | NIR, Solicitante, Visualização |
 | **Metas** | Metas automáticas (calculadas pelo app) e de planilha, com o mês atual, a meta, o status (atingida ou não), 12 meses e tendência | NIR, Visualização |
 | **Previsões de Alta** | Altas previstas hoje, amanhã e em 48 h; vencidas; sem previsão; acurácia; registro com histórico | NIR, Permanência, Visualização |
-| **Gestão da Permanência** | Pacientes com ≥ 15 dias: painel, flags por especialidade (Médico, Enfermagem, Serviço Social, Fisioterapia, Nutrição), Kanban de tópicos com vários envolvidos (Planejado → Em andamento → Concluído) e, ao final, previsão de alta e "Salvar plano" | NIR, Permanência |
+| **Gestão da Permanência** | Pacientes com ≥ 15 dias: painel, flags por especialidade (Médico, Enfermagem, Serviço Social, Fisioterapia, Nutrição, NIR), Kanban de tópicos com vários envolvidos (Planejado → Em andamento → Concluído) e, ao final, previsão de alta e "Salvar plano" | NIR, Permanência |
 | **Ambulâncias** | Próximas 24 h e 24–48 h, etapas com horário, checklist de 9 itens, radar de quem está fora e pode voltar | NIR, Visualização |
 | **Cateterismos** | Agenda por dia com os 4 tipos de paciente, importação da planilha, realizado/remarcado/suspenso/cancelado, atalho para solicitar vaga | NIR, Visualização |
 | **Previsão de Recepção** | Casos aceitos via CROSS (Ambulatoriais e Eletivas), desfechos e check de cateterismo que agenda o exame na guia Cateterismos | NIR, Visualização |

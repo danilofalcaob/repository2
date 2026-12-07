@@ -186,10 +186,10 @@ pode mudar ([07-pendencias.md](07-pendencias.md)).
 1. Filtrar pelo setor do round.
 2. Para cada paciente:
    1. Marcar a **especialidade** que tem pendência para a alta (Médico, Enfermagem,
-      Serviço Social, Fisioterapia ou Nutrição).
+      Serviço Social, Fisioterapia, Nutrição ou NIR).
    2. No **Kanban** da especialidade, incluir cada pendência como um **tópico**, com
       prazo e os **envolvidos**. Marque todos os que participam: Médico, Enfermagem,
-      Serviço Social, Fisioterapia e/ou Nutrição. Pelo menos um é obrigatório; a
+      Serviço Social, Fisioterapia, Nutrição e/ou NIR. Pelo menos um é obrigatório; a
       especialidade da aba já vem marcada.
    3. Avançar os tópicos entre **Planejado → Em andamento → Concluído**.
    4. Ao final, escolher a **previsão de alta** e clicar em **Salvar plano**. Todo
