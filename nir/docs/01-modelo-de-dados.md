@@ -1,6 +1,6 @@
 # 01 · Modelo de dados e criação das listas
 
-Os dados do NIR ficam em **19 listas do SharePoint** no site "NIR – Command Center".
+Os dados do NIR ficam em **20 listas do SharePoint** no site "NIR – Command Center".
 
 ## Como as listas foram pensadas
 
@@ -246,7 +246,7 @@ tendências longas e das metas automáticas.
 | Title | Texto | | | Nome |
 | Email | Texto | ✔ | ✔ | **Sempre em minúsculas** |
 | Perfil | Texto | | | `NIR`, `SOLICITANTE`, `PERMANENCIA`, `VISUALIZACAO` |
-| Especialidade | Texto | | | Fase 2: `MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA` |
+| Especialidade | Texto | | | Fase 2: `MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA`, `NUTRICAO` |
 | SetorCodigo | Texto | | | Setor padrão do solicitante (o app já abre filtrado nele) |
 | Ativo | Sim/Não | | | |
 
@@ -257,19 +257,20 @@ configurável em `App.Formulas`.
 
 ## Listas das demais guias
 
-O mesmo script cria estas 10 listas (são 19 no total). Estes são os campos principais;
+O mesmo script cria estas 11 listas (são 20 no total). Estes são os campos principais;
 a lista completa de colunas está em `sharepoint/provisionar-listas.js`.
 
 | Lista | Guia | Chave / colunas principais |
 |---|---|---|
 | `PrevisoesAlta` | Previsões de Alta | Title = nº de atendimento · DataPrevista · DataAnterior · Motivo · RegistradoEm/Por. **Histórico**: cada nova previsão é um item novo |
-| `PermanenciaAcompanhamento` | Gestão da Permanência | Title = nº de atendimento (único) · PendMedico, PendEnfermagem, PendServicoSocial, PendFisioterapia (Sim/Não) · DestinoAltaPrevisto · PlanoTerapeutico · Observacao · UltimaRevisaoEm/Por |
-| `PermanenciaTopicos` | Gestão da Permanência | Title = o tópico · NrAtendimento · Especialidade (`MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA`) · Status (`PLANEJADO`, `EM_ANDAMENTO`, `CONCLUIDO`) · Responsavel · Prazo · CriadoEm · IniciadoEm · ConcluidoEm |
+| `PermanenciaAcompanhamento` | Gestão da Permanência | Title = nº de atendimento (único) · PendMedico, PendEnfermagem, PendServicoSocial, PendFisioterapia, PendNutricao (Sim/Não) · UltimaRevisaoEm/Por. O destino de alta, o plano em texto e as observações foram retirados a pedido da equipe: o plano agora é o Kanban de tópicos |
+| `PermanenciaTopicos` | Gestão da Permanência | Title = o tópico · NrAtendimento · Especialidade (aba em que o tópico foi criado: `MEDICO`, `ENFERMAGEM`, `SERVICO_SOCIAL`, `FISIOTERAPIA`, `NUTRICAO`) · Status (`PLANEJADO`, `EM_ANDAMENTO`, `CONCLUIDO`) · **Envolvidos** (um ou mais códigos separados por `;`, ex.: `MEDICO;NUTRICAO`) · Prazo · CriadoEm · IniciadoEm · ConcluidoEm |
 | `Transportes` | Ambulâncias | Title = paciente · NrAtendimento · SetorOrigem/Leito · TipoTransporte · Motivo · Destino · Empresa · AgendadoPara · Status (`AGENDADO` → `SOLICITADA` → `CONFIRMADA` → `NO_LOCAL` → `SAIU` → `RETORNOU`, ou `CONCLUIDO`/`CANCELADO`) · PodeRetornar · horários de cada etapa · 9 itens de checklist (`Chk…`) |
 | `Cateterismos` | Cateterismos | Title = paciente · NrAtendimento (internados) · DataHoraExame · ChaveData · Tipo (`EXTERNO_ELETIVO`, `EXTERNO_URGENCIA_RELATIVA`, `INTERNADO_ELETIVO`, `INTERNADO_URGENCIA`) · Procedimento · MedicoSolicitante · ServicoOrigem · Status (`AGENDADO`, `REALIZADO`, `REMARCADO`, `SUSPENSO`, `CANCELADO`) · DestinoPosExame · Origem (`PLANILHA`, `RECEPCAO`, `MANUAL`) · RecepcaoId |
 | `Recepcoes` | Previsão de Recepção | Title = paciente · NrFichaCROSS · Secao (`AMBULATORIAL`, `ELETIVA`) · ServicoOrigem · MunicipioOrigem · Especialidade · Motivo · PrevistoPara · SetorPrevisto · PrecisaCateterismo · DataCateterismo · TipoCateterismo · CateterismoId · Status (`PREVISTO`, `CHEGOU`, `INTERNADO`, `RETORNOU_ORIGEM`, `NAO_COMPARECEU`, `CANCELADO`) · ChegadaEm · DesfechoEm · NrAtendimento |
 | `PassagensPlantao` | Passagem de Plantão | Title = `AAAA-MM-DD\|TURNO` · Turno · Status (`RASCUNHO`, `CONCLUIDA`) · PassadoPor · RecebidoPor · IniciadaEm · RecebidaEm · observações por seção (ObsPS, ObsRecepcao, ObsCateterismo, ObsRadio, ObsTransporte, ObsGerais) · **Snapshot** (cópia em texto de tudo o que foi passado) |
 | `Radiointervencoes` | Radiointervenção | Title = paciente · FormsId (ID da resposta do Forms, evita duplicar) · Origem (`FORMS`, `PLANILHA`, `MANUAL`) · NrAtendimento · Localizacao · Procedimento · Prioridade (`URGENTE`/`ELETIVA`) · Indicacao · InfoClinicas · MedicoSolicitante · CRM · SolicitanteEmail · SolicitadoEm · Status (`SOLICITADA`, `PENDENTE_INFO`, `ACEITA`, `RECUSADA`, `REALIZADA`, `CANCELADA`) · DataAgendada · DecididoEm/Por · MotivoDecisao · RealizadoEm · **Historico** (texto com cada ação) · NotificadoStatus (usado pelo fluxo F6) |
+| `RedeHebe` | Rede Hebe | Title = paciente · NrAtendimento · Prontuario · SetorCodigo/Leito · Origem (`INTERNADO`, `PRONTO_SOCORRO`, `AMBULATORIO`, `OUTRO`) · MedicoSolicitante · **avaliação pelo protocolo:** CID · Diagnostico · SitioPrimario · Especialidade (código do protocolo) · Confirmacao (`AP`, `IMAGEM_LAB`, `SEM`) · Criterio/CriterioTexto · RequisitoOk · FichaCross · DocConfirmacao · Elegibilidade (`ELEGIVEL`, `PENDENTE`, `SECUNDARIO`, `INVESTIGAR`, `NAO_ONCOLOGICO`) · Pendencias · **acompanhamento:** Status (`EM_PREPARO` → `INSERIDO` → `DEVOLVIDO`/`AGENDADO` → `ATENDIDO`, ou `NAO_INSERIDO`/`CANCELADO`) · NrSolicitacaoCross · InseridoEm · UltimaInsercaoEm · DevolvidoEm · MotivoDevolucao · NDevolucoes · DataConsulta · UnidadeDestino · AgendadoEm · AtendidoEm · EncerradoEm · MotivoEncerramento · Observacao · **Historico** · CriadoEm/PorNome · AtualizadoEm/PorNome. Com versionamento |
 | `MetasIndicadores` | Metas | Codigo (único) · Title = nome da meta · Unidade · Sentido (`MAIOR`/`MENOR` é melhor) · MetaPadrao · Fonte (`AUTOMATICA`/`PLANILHA`) · IndicadorDiario e Agregacao (`MEDIA`/`SOMA`) para as automáticas · Ordem · Ativo |
 | `MetasValores` | Metas | Title = `codigo\|AAAA-MM` · Codigo · Competencia · Meta · Realizado (metas de planilha) |
 
@@ -277,6 +278,13 @@ a lista completa de colunas está em `sharepoint/provisionar-listas.js`.
 - `PrevisaoAltaOrigem`: `TASY` ou `EQUIPE`. A previsão registrada pela equipe tem
   prioridade: a importação do censo não a sobrescreve.
 - `PrevisaoAltaEm` e `PrevisaoAltaPor`: quando e quem registrou a previsão.
+
+**Protocolo da Rede Hebe (não é lista):** as especialidades, as faixas de CID e os
+critérios do protocolo ficam em tabelas fixas de `App.Formulas` (`tblHebeEspecialidades`,
+`tblHebeOnco`, `tblHebeCid`, `tblHebeCriterios`, `tblHebeCidSemSub`). Elas são geradas
+de `dados/rede-hebe-protocolo.json` por `ferramentas/gerar-rede-hebe.mjs`. Para
+comparar faixas, o CID vira um número: letra (A=1…Z=26) × 1000 + os 2 dígitos × 10 +
+o 4º dígito. Exemplo: C50.9 = 3509, e C50 sem subdivisão cobre 3500 a 3509.
 
 **Metas iniciais (exemplos, ajuste na lista):**
 
@@ -299,5 +307,6 @@ Recepcoes.NrAtendimento ─┐
 Cateterismos.NrAtendimento ─┼──► Internacoes.Title (setor e leito atuais vêm do censo)
 Transportes.NrAtendimento ─┤
 Radiointervencoes.NrAtendimento ─┤
+RedeHebe.NrAtendimento (quando internado) ─┤
 PermanenciaAcompanhamento.Title / PermanenciaTopicos.NrAtendimento / PrevisoesAlta.Title ─┘
 ```

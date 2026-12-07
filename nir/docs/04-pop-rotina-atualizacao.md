@@ -186,12 +186,14 @@ pode mudar ([07-pendencias.md](07-pendencias.md)).
 1. Filtrar pelo setor do round.
 2. Para cada paciente:
    1. Marcar a **especialidade** que tem pendência para a alta (Médico, Enfermagem,
-      Serviço Social ou Fisioterapia).
+      Serviço Social, Fisioterapia ou Nutrição).
    2. No **Kanban** da especialidade, incluir cada pendência como um **tópico**, com
-      responsável e prazo.
+      prazo e os **envolvidos**. Marque todos os que participam: Médico, Enfermagem,
+      Serviço Social, Fisioterapia e/ou Nutrição. Pelo menos um é obrigatório; a
+      especialidade da aba já vem marcada.
    3. Avançar os tópicos entre **Planejado → Em andamento → Concluído**.
-   4. Garantir que todo paciente tenha **previsão de alta**. Os que não têm aparecem
-      em vermelho.
+   4. Ao final, escolher a **previsão de alta** e clicar em **Salvar plano**. Todo
+      paciente deve ter previsão; os que não têm aparecem em vermelho.
 3. O painel de cima mostra o total por especialidade e os tópicos com **prazo
    vencido**.
 
@@ -235,3 +237,57 @@ Ações da Gerente Médica em cada pedido:
 - Pedidos que chegaram por outro meio (telefone, papel): **+ Novo pedido**.
 - Pedidos antigos da planilha do Forms: **Importar planilha do Forms**. Os já
   importados são ignorados pelo ID.
+
+## Rede Hebe (inserção de pacientes oncológicos no CROSS)
+
+A Rede Hebe Camargo é o fluxo da regulação estadual para a **Oncologia
+Ambulatorial**. É **eletivo** e feito todo pelo **Portal CROSS** (módulo
+Ambulatorial > Regulação). A guia **Rede Hebe** do app avalia o caso pelo protocolo
+antes da inserção e acompanha cada paciente até a consulta. Quem edita é o NIR ❓;
+Gerência Médica e Visualização só leem.
+
+**1. Cadastrar o caso** (**+ Novo caso**):
+1. Nº de atendimento (se internado, o app mostra setor e leito), paciente, prontuário,
+   origem ❓ e médico solicitante.
+2. **CID-10 com 4 dígitos** (ex.: C50.9, não C50). O app avisa se faltar a subdivisão.
+3. Confirmar que o CID é do **sítio primário**. Metástase não entra pela Rede Hebe:
+   o caso vai para o serviço do tumor primário.
+4. **Como o diagnóstico foi confirmado:**
+   - **Anatomopatológico** (biópsia ou cirurgia): é a regra geral.
+   - **Imagem / laboratório**: só vale nas **regras especiais** da especialidade.
+     Escolha o critério atendido e anexe os exames que o comprovam.
+   - **Sem confirmação**: o app indica completar a investigação antes.
+5. **Especialidade (agenda do CROSS):** o app marca com ✓ as que aceitam o CID.
+   Escolha uma delas.
+6. Documentos: ficha de solicitação preenchida no Portal CROSS e laudo (ou exames)
+   anexados. No Tórax com confirmação por imagem, também a exclusão de tuberculose
+   (PBAAR negativo).
+7. **Salvar caso.** O quadro de avaliação mostra o resultado e o que falta:
+
+| Resultado | O que fazer |
+|---|---|
+| **Apto para inserir no CROSS** | Inserir no Portal CROSS e registrar o nº (passo 2) |
+| **Pendências antes de inserir** | Resolver as pendências listadas e clicar em **Reavaliar** |
+| **Encaminhar ao serviço secundário** | O critério da especialidade manda tratar no serviço secundário (ex.: nódulo de mama palpável sem anatomopatológico; PSA entre 10 e 100). Clicar em **Não inserir** e orientar o encaminhamento |
+| **Completar a investigação (biópsia)** | Sem confirmação diagnóstica e sem regra especial. Investigar antes de inserir |
+| **Não se aplica (CID não oncológico)** | Fora da Rede Hebe. Conferir o CID |
+
+**2. Inserir:** depois de inserir no Portal CROSS, escrever o **nº da solicitação** e
+clicar em **Inserido no CROSS**. O botão só funciona quando o caso está apto. O caso
+vai para **Aguardando vaga**.
+
+**3. Acompanhar:**
+- **Devolvido** pela regulação: escrever o motivo e clicar em **Devolvido**. O caso
+  volta como pendente; corrigir, **Reavaliar** e clicar em **Reinserido no CROSS**.
+- **Agendado:** escolher a data da consulta, a unidade de destino e clicar em
+  **Agendado**. Se mudar, usar **Remarcar**.
+- Depois da consulta: **Atendido**.
+- Casos com mais de **30 dias ❓** sem agendamento ficam em vermelho: cobrar a
+  regulação. Também aparecem no card da Principal.
+- Para encerrar sem inserção: **Não inserir** (fora do protocolo) ou **Cancelar**
+  (óbito, desistência, já em tratamento etc.), sempre com o motivo.
+- Toda ação fica no **histórico** do caso (botão **Ver caso**).
+
+**Consultar protocolo** mostra, por especialidade, os CID aceitos e as regras
+especiais com o exame base. Dúvidas sobre o protocolo:
+regulacao.hebecamargo@cross.org.br.

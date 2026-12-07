@@ -8,7 +8,7 @@ Lista única do que falta resolver ou confirmar. Marque cada item ao concluir. A
 
 ## Padrões assumidos no app (revise e me diga o que mudar)
 
-As 11 guias estão implementadas. Onde a definição ainda não existia, usei o padrão
+As 12 guias estão implementadas. Onde a definição ainda não existia, usei o padrão
 abaixo. A coluna **Onde mudar** diz se a mudança é só de configuração (sem mexer nas
 telas) ou se precisa de um ajuste no código, que eu faço.
 
@@ -21,9 +21,9 @@ telas) ou se precisa de um ajuste no código, que eu faço.
 | C9 | Motivos de cancelamento | Alta, óbito, mudança de conduta, transferência externa, duplicada, outro | `App.Formulas` → `tblMotivosCancelamento` |
 | C10 | Horários das rotinas e dia do NIR | 09h, 17h, 23h e 05h; tolerância de 60 min; dia das 07h às 06h59 | `App.Formulas` → `tblJanelas`, `gToleranciaRotinaMin`, `gHoraInicioDia` |
 | D2 | Quem não está cadastrado | Entra como Solicitante | `App.Formulas` → `gPerfilPadrao` |
-| E1 | Campos da Permanência | Destino de alta previsto, plano terapêutico e observações | Lista `PermanenciaAcompanhamento` + `tblDestinosAlta` |
+| E1 | Campos da Permanência | Definido pela equipe: flags por especialidade (com Nutrição), Kanban de tópicos e, ao final, previsão de alta e "Salvar plano". O destino de alta, o plano em texto e as observações foram retirados | Lista `PermanenciaAcompanhamento` |
 | E2 | Contagem dos 15 dias | Desde a data de internação que vem do Tasy | `App.Formulas` → `gDiasPermanencia` (corte) |
-| E3/E4 | Tópicos do Kanban | Texto livre; responsável e prazo opcionais | Ajuste no código, se quiser um catálogo |
+| E3/E4 | Tópicos do Kanban | Texto livre; **envolvidos** com várias escolhas (Médico, Enfermagem, Serviço Social, Fisioterapia, Nutrição; ao menos um) e prazo opcional | `App.Formulas` → `tblEspecialidades`; catálogo de tópicos = ajuste no código |
 | E5 | Quem edita o quê | Perfis NIR e Permanência editam qualquer especialidade | Ajuste no código, se cada um só puder a sua |
 | E6 | Previsão de alta | NIR e Permanência registram; "sem previsão" fica em destaque | Ajuste no código |
 | F1 | Entrada das ambulâncias | Formulário no app | — |
@@ -53,6 +53,11 @@ telas) ou se precisa de um ajuste no código, que eu faço.
 | M4 | Prazo para a Gerência decidir | 48 h | `App.Formulas` → `gPrazoAvaliacaoRadioH` |
 | M5 | Quem decide | Só o perfil `GERENCIA_MEDICA`; o NIR marca realizada/remarca/cancela | `App.Formulas` → `gNirValidaRadio` (true = NIR também decide) |
 | M7 | Aviso ao solicitante | Por e-mail, a cada decisão e remarcação (F6, opcional) | Fluxo F6 |
+| N1 | Alerta da Rede Hebe | Caso inserido há mais de **30 dias** sem agendamento fica em vermelho e entra no card da Principal | `App.Formulas` → `gHebeAlertaDias` |
+| N2 | Origem do paciente | Internado, Pronto-socorro, Ambulatório do hospital, Outro | `App.Formulas` → `tblHebeOrigens` |
+| N3 | CID sem subdivisão | Aceitos com 3 caracteres: C01, C07, C12, C19, C20, C23, C33, C37, C52, C55, C56, C58, C61, C64, C65, C66, C73, C97, D45 (lista montada da CID-10, não vem do protocolo) | `prototipo/logica.js` → `HEBE_CID_SEM_SUB` e rodar `gerar-rede-hebe.mjs` |
+| N4 | Quem edita a Rede Hebe | Só o NIR; Gerência Médica e Visualização só leem | `App.Formulas` → `gPodeEditarHebe` e `tblMenu` |
+| N5 | Regras especiais da Pediatria | O resumo não traz a regra (p. 13): o app aceita imagem/laboratório só com o aviso "conferido no protocolo original" | `dados/rede-hebe-protocolo.json` e rodar `gerar-rede-hebe.mjs` |
 | L2 | Ordem do menu | As 7 originais e as 3 novas no fim | `App.Formulas` → `tblMenu` (a ordem da tabela é a do menu) |
 
 ## M. Nova guia · Radiointervenção
@@ -69,6 +74,18 @@ telas) ou se precisa de um ajuste no código, que eu faço.
 | M8 | [ ] De quem é o **formulário** (conta dona)? Você precisa ser dono ou coautor para criar o F5 | F5 |
 | M9 | [ ] O Forms está **restrito à organização** e registra o nome? (Necessário para saber o e-mail do solicitante) | F5/F6 |
 | M10 | [x] Mostrar as radiointervenções agendadas na **Passagem de Plantão**: incluído como seção 4 | Passagem |
+
+## N. Nova guia · Rede Hebe
+
+| # | Pendência | Destrava |
+|---|---|---|
+| N1 | [ ] **Alerta de espera**: 30 dias sem agendamento depois da inserção está bom? | Rede Hebe |
+| N2 | [ ] **Origens** dos pacientes (internado, PS, ambulatório do hospital, outro): falta alguma? | Rede Hebe |
+| N3 | [ ] Conferir a lista de **CID sem subdivisão** (aceitos com 3 caracteres) | Rede Hebe |
+| N4 | [ ] **Quem insere no CROSS**: só o NIR, ou também o médico assistente ou o ambulatório? (Se outros, crio um perfil com edição nesta guia) | Uso |
+| N5 | [ ] Enviar a **p. 13 do protocolo** (regras especiais da Pediatria), que não está no resumo | Rede Hebe |
+| N6 | [ ] O protocolo é de **2017**: confirmar com a regulação (regulacao.hebecamargo@cross.org.br) se há versão mais nova | Uso |
+| N7 | [ ] O NIR precisa registrar mais algum dado do CROSS (ex.: classificação de risco, código da agenda)? | Rede Hebe |
 
 **Ainda não implementado** (precisa de definição):
 - **C7**: cadastro manual, na Gestão de Vagas, de paciente que ainda não apareceu no
@@ -138,14 +155,14 @@ As listas abaixo continuam valendo como checklist do que confirmar.
 
 | # | Pendência | Destrava |
 |---|---|---|
-| E1 | [ ] **Campos da tabela** da Permanência além dos que vêm do Tasy | F2 |
+| E1 | [x] **Campos da tabela** da Permanência: definidos pela equipe em 04/12/2026 (Nutrição incluída; destino, plano em texto e observações retirados) | F2 |
 | E2 | [ ] Os **15 dias** contam da entrada no hospital (incluindo o tempo no PS) ou da internação no setor? | F2 |
 | E3 | [ ] Tópicos do Kanban: **texto livre** ou **catálogo** de pendências comuns (ex.: aguarda vaga em ILPI, aguarda exame externo)? | F2 |
-| E4 | [ ] Cada tópico tem **responsável** e **prazo**? | F2 |
+| E4 | [x] Cada tópico tem **envolvidos** (vários) e **prazo** | F2 |
 | E5 | [ ] **Quem edita o quê**: cada especialidade só no seu Kanban? NIR em todos? | F2 |
 | E6 | [ ] **Previsão de alta**: quem registra (médico assistente? NIR?), para todos os pacientes ou só ≥ 15 dias, e com que frequência é revisada | F2 |
 | E7 | [ ] **Indicadores** do dashboard da Permanência | F2 |
-| E8 | [ ] Nomes e e-mails de enfermeiros supervisores e seniores, Serviço Social, coordenadores médicos e fisioterapeutas supervisores | F2 |
+| E8 | [ ] Nomes e e-mails de enfermeiros supervisores e seniores, Serviço Social, coordenadores médicos, fisioterapeutas supervisores e nutricionistas | F2 |
 
 ## F. Fase 3 · Ambulâncias
 

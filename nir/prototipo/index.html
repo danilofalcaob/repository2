@@ -195,6 +195,12 @@ dialog::backdrop { background: rgba(5, 15, 25, .45); }
 .kcol { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .khead { font-size: 12.5px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
 .kcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; }
+.hb-res { padding: 8px 10px; border-radius: 8px; border-left: 5px solid currentColor; font-size: 13px; }
+.hb-res b { font-size: 14px; }
+.hb-res div { color: var(--ink); margin-top: 2px; }
+.hb-pend { margin: 6px 0 0 18px; padding: 0; font-size: 12.5px; }
+.hb-chk { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; padding: 4px 0; }
+.hb-chk input { width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 .checks { border: 0; padding: 0; margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px 16px; min-width: 0; }
 .checks legend { font-size: 12px; color: var(--ink-2); padding: 0; margin-bottom: 4px; width: 100%; }
 .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
@@ -246,7 +252,7 @@ dialog::backdrop { background: rgba(5, 15, 25, .45); }
     </div>
   </nav>
   <main id="main">
-    <div class="aviso-proto"><b>Protótipo com dados fictícios.</b> Mostra como ficam as 11 guias no Power Apps. Os números, nomes e atendimentos são inventados, e o que você fizer aqui não fica salvo.</div>
+    <div class="aviso-proto"><b>Protótipo com dados fictícios.</b> Mostra como ficam as 12 guias no Power Apps. Os números, nomes e atendimentos são inventados, e o que você fizer aqui não fica salvo.</div>
     <section id="view" aria-live="polite"></section>
   </main>
 </div>
@@ -255,6 +261,7 @@ dialog::backdrop { background: rgba(5, 15, 25, .45); }
 <dialog id="dlgLog"><div id="logConteudo"></div><div class="linha-acoes"><button class="btn sec" id="btnFecharLog">Fechar</button></div></dialog>
 
 <script src="logica.js"></script>
+<script src="rede-hebe-dados.js"></script>
 <script src="telas-extras.js"></script>
 <script>
 "use strict";
@@ -283,6 +290,7 @@ const MENU = [
   ["metas", "Metas", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]], ["previsoes", "Previsões de Alta", true, ["NIR", "VISUALIZACAO", "PERMANENCIA", "GERENCIA_MEDICA"]], ["permanencia", "Gestão da Permanência", true, ["NIR", "PERMANENCIA", "VISUALIZACAO", "GERENCIA_MEDICA"]], ["ambulancias", "Ambulâncias", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]],
   ["cateterismos", "Cateterismos", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]], ["passagem", "Passagem de Plantão", true, ["NIR"]], ["recepcao", "Previsão de Recepção", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]],
   ["radio", "Radiointervenção", true, ["NIR", "GERENCIA_MEDICA", "VISUALIZACAO"]],
+  ["redehebe", "Rede Hebe (oncologia)", true, ["NIR", "VISUALIZACAO", "GERENCIA_MEDICA"]],
 ];
 
 // --------------------------------------------------------------- dados fictícios

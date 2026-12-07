@@ -13,7 +13,7 @@ da TI e sem custo extra de licença:
 | Peça | Ferramenta Microsoft | Papel |
 |---|---|---|
 | Dados e histórico | **Listas do SharePoint** (site "NIR – Command Center") | Guardam pacientes, solicitações de vaga, rotina, movimentações e indicadores |
-| Telas | **Power Apps** (aplicativo de tela, *Canvas app*) | As 11 guias do NIR (lista completa abaixo) |
+| Telas | **Power Apps** (aplicativo de tela, *Canvas app*) | As 12 guias do NIR (lista completa abaixo) |
 | Automação | **Power Automate** (só conectores *standard*) | Lembretes da rotina, alerta de SLA no Teams, fechamento diário dos indicadores |
 | Login | Conta Microsoft institucional | Automático: quem abre o app já está identificado |
 
@@ -48,17 +48,18 @@ Tasy (Ctrl+E em cada setor) ──copiar/colar──► Power Apps "NIR – Comm
 Antes de montar no Power Apps, abra o **protótipo visual**:
 **https://claude.ai/artifact/QQGAFStk4wuUNwmejzQgP2** (código em
 [`prototipo/`](prototipo/)).
-- Usa dados fictícios e mostra como ficam as **11 guias**.
+- Usa dados fictícios e mostra como ficam as **12 guias**.
 - Dá para testar os fluxos principais: colar um Ctrl+E de exemplo, solicitar vaga e
   ceder leito, marcar pendências no Kanban, agendar cateterismo pela Recepção,
-  importar a agenda e as metas, registrar a passagem de plantão.
+  importar a agenda e as metas, registrar a passagem de plantão, avaliar um caso
+  da Rede Hebe pelo protocolo.
 - Também dá para trocar o perfil simulado (NIR, Solicitante, Permanência,
   Gerência Médica, Visualização).
 - Serve para validar o layout com a equipe do NIR antes da montagem.
 
 ---
 
-## As 11 guias
+## As 12 guias
 
 | Guia | O que faz | Quem usa |
 |---|---|---|
@@ -67,12 +68,13 @@ Antes de montar no Power Apps, abra o **protótipo visual**:
 | **Gestão de Vagas** | Solicitação de vaga com condição de transporte, botões do NIR com log, cronômetro de SLA, histórico e relatório | NIR, Solicitante, Visualização |
 | **Metas** | Metas automáticas (calculadas pelo app) e de planilha, com o mês atual, a meta, o status (atingida ou não), 12 meses e tendência | NIR, Visualização |
 | **Previsões de Alta** | Altas previstas hoje, amanhã e em 48 h; vencidas; sem previsão; acurácia; registro com histórico | NIR, Permanência, Visualização |
-| **Gestão da Permanência** | Pacientes com ≥ 15 dias: painel, flags por especialidade, Kanban (Planejado → Em andamento → Concluído), plano e previsão de alta | NIR, Permanência |
+| **Gestão da Permanência** | Pacientes com ≥ 15 dias: painel, flags por especialidade (Médico, Enfermagem, Serviço Social, Fisioterapia, Nutrição), Kanban de tópicos com vários envolvidos (Planejado → Em andamento → Concluído) e, ao final, previsão de alta e "Salvar plano" | NIR, Permanência |
 | **Ambulâncias** | Próximas 24 h e 24–48 h, etapas com horário, checklist de 9 itens, radar de quem está fora e pode voltar | NIR, Visualização |
 | **Cateterismos** | Agenda por dia com os 4 tipos de paciente, importação da planilha, realizado/remarcado/suspenso/cancelado, atalho para solicitar vaga | NIR, Visualização |
 | **Previsão de Recepção** | Casos aceitos via CROSS (Ambulatoriais e Eletivas), desfechos e check de cateterismo que agenda o exame na guia Cateterismos | NIR, Visualização |
 | **Passagem de Plantão** | PS com vaga, recepções, cateterismos, radiointervenções agendadas e transportes das próximas 24 h, observações por seção, registro e "Recebi" com histórico | NIR |
 | **Radiointervenção** | Pedidos vindos do Microsoft Forms (fluxo F5), da planilha do Forms ou do app. A Gerência Médica aceita com data, recusa ou pede informação; o app acompanha o prazo de avaliação, a agenda e o histórico; o fluxo F6 avisa o solicitante por e-mail | NIR, Gerência Médica, Visualização |
+| **Rede Hebe** | Inserção de pacientes oncológicos na regulação estadual (CROSS) para a Oncologia Ambulatorial. O app avalia o caso pelo protocolo da Rede Hebe (CID, sítio primário, confirmação diagnóstica, critérios da especialidade), lista as pendências e acompanha Em preparo → Inserido → Devolvido/Agendado → Atendido, com alerta de espera sem vaga | NIR (edita); Gerência Médica e Visualização (leem) |
 
 Os setores cadastrados são 14:
 - PS Geral, PS Oncologia, Emergência e UTI.
@@ -99,11 +101,13 @@ leito e higienização, e integração direta com o Tasy quando a TI puder. Veja
 nir/
   README.md                          este arquivo
   docs/                              guias passo a passo (00 a 07)
-  sharepoint/provisionar-listas.js   cria as 19 listas, colunas, índices, os 14 setores, as metas iniciais e o seu perfil NIR
+  sharepoint/provisionar-listas.js   cria as 20 listas, colunas, índices, os 14 setores, as metas iniciais e o seu perfil NIR
   powerapps/App.Formulas.fx          fórmulas globais (sintaxe com vírgula — Power Apps em inglês)
   powerapps/App.OnStart.fx           inicialização do app
   powerapps/pt-BR/                   os mesmos arquivos na sintaxe com ponto e vírgula (Power Apps em português)
-  powerapps/telas/*.pa.yaml          as 11 telas prontas para colar no Power Apps Studio (e a cópia pt-BR)
+  powerapps/telas/*.pa.yaml          as 12 telas prontas para colar no Power Apps Studio (e a cópia pt-BR)
+  dados/rede-hebe-protocolo.json     protocolo da Rede Hebe (fonte das tabelas de CID, especialidades e critérios)
+  dados/rede-hebe-protocolo-resumo.md  resumo do protocolo em texto
   exemplos/*.tsv                     censos fictícios para testar a importação
   prototipo/                         protótipo visual navegável (dados fictícios)
   ferramentas/                       gerador das telas (pa/: uma guia por arquivo), conversor pt-BR e testes
@@ -113,11 +117,21 @@ nir/
 
 As telas `.pa.yaml` são **geradas**: edite os módulos em `ferramentas/pa/` (um por guia; blocos comuns em `pa/base.mjs`), não os YAML.
 
+Rode nesta ordem:
+
 ```bash
-node nir/ferramentas/gerar-telas.mjs        # regera as telas (en-US e pt-BR)
+node nir/ferramentas/gerar-rede-hebe.mjs    # regera as tabelas da Rede Hebe (App.Formulas e prototipo/rede-hebe-dados.js) a partir de dados/
 node nir/ferramentas/converter-ptbr.mjs     # regera powerapps/pt-BR/*.fx a partir de App.Formulas/OnStart
-node nir/ferramentas/testar-importacao.mjs  # testa as regras de importação, rotina e SLA
+node nir/ferramentas/gerar-telas.mjs        # regera as telas (en-US e pt-BR)
+node nir/ferramentas/testar-importacao.mjs  # testa as regras de importação, rotina, SLA e Rede Hebe
 ```
 
-O teste também confere se os sinônimos de colunas do protótipo (`prototipo/logica.js`)
-são os mesmos do app (`App.Formulas.fx`).
+O teste também confere:
+- se os sinônimos de colunas do protótipo (`prototipo/logica.js`) são os mesmos do app
+  (`App.Formulas.fx`);
+- se as tabelas e os textos da avaliação da Rede Hebe são os mesmos no protótipo e no app.
+
+**Rede Hebe:** a regra de avaliação mora em `prototipo/logica.js` (`hebeTabelas` e
+`hebeAvaliar`). O bloco entre `// >>> REDE HEBE` e `// <<< REDE HEBE` em
+`App.Formulas.fx` é gerado: não edite à mão. Se o protocolo mudar, troque
+`dados/rede-hebe-protocolo.json` e rode os comandos acima.

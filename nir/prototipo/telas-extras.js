@@ -220,8 +220,8 @@
         <fieldset class="checks"><legend>Envolvidos <small>(marque um ou mais)</small></legend>${ESPEC.map(([cod, , nome]) => `<label><input type="checkbox" class="xpmEnv" value="${cod}" ${cod === espPM ? "checked" : ""}> ${nome}</label>`).join("")}</fieldset>` : ""}
       <div class="kanban">${["PLANEJADO", "EM_ANDAMENTO", "CONCLUIDO"].map((st, k, arr) => { const ts = estado.topicos.filter((t) => t.NrAtendimento === pacPM && t.Especialidade === espPM && t.Status === st); return `<div class="kcol"><div class="khead st-${st === "CONCLUIDO" ? "good" : st === "EM_ANDAMENTO" ? "warn" : "mute"}">${ST_TOPICO[st]} (${ts.length})</div>${ts.map((t) => `<div class="kcard"><b>${h(t.Titulo)}</b><div class="suave ${t.Prazo && t.Prazo < hoje0() && st !== "CONCLUIDO" ? "c-crit" : ""}">Envolvidos: ${h(nomesEsp(t.Envolvidos) || "—")}${t.Prazo ? " · prazo " + dataBR(t.Prazo) : ""}</div>${podePerm() ? `<div class="acoes" style="margin-top:6px">${k > 0 ? `<button class="btn sec peq" data-x="pmMove" data-id="${t.ID}" data-v="${arr[k - 1]}">◀</button>` : ""}${k < 2 ? `<button class="btn peq" data-x="pmMove" data-id="${t.ID}" data-v="${arr[k + 1]}">${k === 0 ? "Iniciar ▶" : "Concluir ▶"}</button>` : ""}</div>` : ""}</div>`).join("") || '<div class="suave" style="padding:6px">—</div>'}</div>`; }).join("")}</div>`
       : `<div class="vazio" style="margin-top:10px">Esta especialidade não está marcada com pendência para o paciente. Marque-a na lista acima para abrir o Kanban.</div>`}
-      <div class="campos" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);grid-template-columns:minmax(0,220px) auto minmax(0,1fr);align-items:end">
-        <div class="campo"><label for="xpmPrev">Previsão de alta</label><input type="date" id="xpmPrev" value="${sel.i.PrevisaoAlta ? isoDia(sel.i.PrevisaoAlta) : ""}"></div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end">
+        <div class="campo" style="width:min(220px,100%)"><label for="xpmPrev">Previsão de alta</label><input type="date" id="xpmPrev" value="${sel.i.PrevisaoAlta ? isoDia(sel.i.PrevisaoAlta) : ""}"></div>
         ${podePerm() ? `<button class="btn" data-x="pmPlano" data-id="${sel.i.NrAtendimento}">Salvar plano</button>` : "<span></span>"}
         <div class="suave" style="font-size:12px">${sel.a.UltimaRevisaoEm ? `Revisado em ${dataHoraBR(sel.a.UltimaRevisaoEm)} por ${h(sel.a.UltimaRevisaoPor)}` : "Ainda não revisado"}</div>
       </div></div>` : '<div class="cartao suave">Clique em um paciente da lista para ver o plano e o Kanban das pendências.</div>'}`;
@@ -660,6 +660,191 @@
     const fora = aval.filter((x) => horasRD(x) > PRAZO_RD_H).length;
     const hojeN = estado.radio.filter((x) => x.Status === "ACEITA" && difDias(x.DataAgendada) === 0).length;
     return cardsBase() + `<button type="button" class="fase" style="text-align:left;cursor:pointer;background:var(--surface);border-style:solid" data-ir="radio"><div class="suave">Radiointervenção aguardando avaliação</div><div class="val ${fora ? "c-crit" : ""}">${aval.length}</div><div class="suave">${fora} fora do prazo · ${hojeN} agendada(s) hoje</div></button>`;
+  };
+
+  // ================================================================ REDE HEBE
+  // Avaliação pelo protocolo = NX.hebeAvaliar (a mesma regra da tela 12 do Power Apps).
+  const HB = window.REDE_HEBE;
+  const ST_HB = { EM_PREPARO: "Em preparo (avaliação e documentos)", INSERIDO: "Inserido no CROSS · aguardando vaga", DEVOLVIDO: "Devolvido pela regulação", AGENDADO: "Consulta agendada", ATENDIDO: "Atendido na consulta", NAO_INSERIDO: "Não inserido (fora do protocolo)", CANCELADO: "Cancelado" };
+  const COR_ST_HB = { EM_PREPARO: "warn", INSERIDO: "info", DEVOLVIDO: "crit", AGENDADO: "info", ATENDIDO: "good", NAO_INSERIDO: "mute", CANCELADO: "mute" };
+  const ATIVOS_HB = ["EM_PREPARO", "INSERIDO", "DEVOLVIDO", "AGENDADO"];
+  const ORIGENS_HB = { INTERNADO: "Internado", PRONTO_SOCORRO: "Pronto-socorro", AMBULATORIO: "Ambulatório do hospital", OUTRO: "Outro" };
+  const CONF_HB = { AP: "Anatomopatológico", IMAGEM_LAB: "Imagem / laboratório", SEM: "Sem confirmação" };
+  const COR_RES_HB = { ELEGIVEL: "good", PENDENTE: "warn", SECUNDARIO: "crit", INVESTIGAR: "crit", NAO_ONCOLOGICO: "mute" };
+  const ALERTA_HB = 30; // gHebeAlertaDias
+  const podeHB = () => perfil === "NIR";
+  const espHB = (c) => HB.especialidades.find((e) => e.Codigo === c);
+  const critHB = (c) => HB.criterios.find((x) => x.Codigo === c);
+  let abaHB = "PREPARO", formHB = null, protHB = false, protEspHB = "onco_clinica";
+  const diasHB = (d) => (d ? Math.floor((Date.now() - d) / 864e5) : 0);
+  const avaliarHB = (f) => NX.hebeAvaliar({ cid: f.cid, sitioPrimario: f.sitio, especialidade: f.esp, confirmacao: f.conf, criterio: f.crit, requisito: f.req, ficha: f.ficha, documento: f.doc }, HB);
+  const histHB = (x, acao) => { x.Historico = (x.Historico || "") + `${dataHoraBR(new Date())} · ${eu()} · ${acao}\n`; };
+  const atrasadoHB = (x) => x.Status === "INSERIDO" && diasHB(x.InseridoEm) > ALERTA_HB;
+
+  const semearHB = window.semearExtras;
+  window.semearExtras = function () {
+    semearHB();
+    const int = estado.internacoes.filter((i) => i.Status === "INTERNADO");
+    const onco = int.filter((i) => i.SetorCodigo === "PS_ONCO").concat(int.filter((i) => SETOR[i.SetorCodigo].grupo === "UI"));
+    const crit = (esp, trecho) => HB.criterios.find((c) => c.Esp === esp && c.Criterio.includes(trecho)).Codigo;
+    const casos = [
+      ["EM_PREPARO", 0, { cid: "C50.4", diag: "Neoplasia de mama direita", esp: "cir_mastologia", conf: "AP", ficha: true, doc: true }, 2],
+      ["EM_PREPARO", 1, { cid: "C34.1", diag: "Nódulo pulmonar em lobo superior", esp: "cir_torax", conf: "IMAGEM_LAB", crit: crit("cir_torax", "Nódulo pulmonar"), ficha: true, doc: true }, 1],
+      ["EM_PREPARO", null, { cid: "C61", diag: "Suspeita de neoplasia de próstata", esp: "cir_urologia", conf: "IMAGEM_LAB", crit: crit("cir_urologia", "entre 10 e 100"), ficha: false, doc: true, pac: "Paciente ambulatorial H1", origem: "AMBULATORIO" }, 3],
+      ["EM_PREPARO", 2, { cid: "C16.9", diag: "Lesão gástrica à endoscopia", esp: "cir_aparelho_digestivo", conf: "SEM", ficha: false, doc: false }, 0],
+      ["INSERIDO", 3, { cid: "C53.9", diag: "Neoplasia de colo uterino", esp: "cir_ginecologia", conf: "AP", ficha: true, doc: true, num: "2026-118734" }, 14],
+      ["INSERIDO", null, { cid: "C34.9", diag: "Adenocarcinoma de pulmão", esp: "onco_clinica", conf: "AP", ficha: true, doc: true, num: "2026-104455", pac: "Paciente egresso H2", origem: "AMBULATORIO" }, 44],
+      ["DEVOLVIDO", 4, { cid: "C18.7", diag: "Neoplasia de sigmoide", esp: "cir_aparelho_digestivo", conf: "AP", ficha: true, doc: true, num: "2026-120981", motivo: "Laudo anatomopatológico sem data e sem assinatura." }, 9],
+      ["AGENDADO", 5, { cid: "C73", diag: "Carcinoma papilífero de tireoide", esp: "cir_cabeca_pescoco", conf: "IMAGEM_LAB", crit: crit("cir_cabeca_pescoco", "PAAF"), ficha: true, doc: true, num: "2026-097312", consulta: 5, unidade: "Hospital de referência em oncologia (exemplo)" }, 20],
+      ["ATENDIDO", null, { cid: "C44.3", diag: "Carcinoma basocelular de face", esp: "cir_dermato_plastica", conf: "AP", ficha: true, doc: true, num: "2026-081200", consulta: -6, unidade: "Ambulatório de oncologia (exemplo)", pac: "Paciente ambulatorial H3", origem: "AMBULATORIO" }, 40],
+      ["NAO_INSERIDO", null, { cid: "C50.9", diag: "Nódulo mamário palpável", esp: "cir_mastologia", conf: "IMAGEM_LAB", crit: crit("cir_mastologia", "palpáveis"), ficha: false, doc: false, pac: "Paciente do PS H4", origem: "PRONTO_SOCORRO", motivo: "Encaminhar ao serviço secundário (nódulo palpável sem BI-RADS 4/5)." }, 12],
+    ];
+    estado.hebe = casos.map(([st, k, f, diasAtras]) => {
+      const p = k == null ? null : onco[k * 3];
+      const criado = new Date(Date.now() - (diasAtras + 2) * 864e5);
+      const form = { at: p ? p.NrAtendimento : "", pac: p ? p.Paciente : f.pac, pront: "", origem: p ? "INTERNADO" : f.origem, medico: MEDICOS[(k ?? 3) % MEDICOS.length], sitio: true, crit: "", req: false, obs: "", ...f };
+      const a = avaliarHB(form);
+      const x = { ID: novoId(), Title: form.pac, NrAtendimento: form.at, Prontuario: "", Origem: form.origem, MedicoSolicitante: form.medico, CID: a.cid, Diagnostico: form.diag, SitioPrimario: true, Especialidade: form.esp, Confirmacao: form.conf, Criterio: form.crit, CriterioTexto: form.crit ? critHB(form.crit).Value : "", RequisitoOk: false, FichaCross: form.ficha, DocConfirmacao: form.doc, Elegibilidade: a.resultado, Pendencias: a.pendencias.join("; "), Status: st, NDevolucoes: 0, CriadoEm: criado, CriadoPorNome: "Enf. NIR (exemplo)", Observacao: "", Historico: `${dataHoraBR(criado)} · Enf. NIR (exemplo) · caso cadastrado · avaliação: ${a.rotulo}\n` };
+      if (["INSERIDO", "DEVOLVIDO", "AGENDADO", "ATENDIDO"].includes(st)) { x.NrSolicitacaoCross = f.num; x.InseridoEm = new Date(Date.now() - diasAtras * 864e5); x.Historico += `${dataHoraBR(x.InseridoEm)} · Enf. NIR (exemplo) · inserido no CROSS (nº ${f.num})\n`; }
+      if (st === "DEVOLVIDO") { Object.assign(x, { DevolvidoEm: new Date(Date.now() - 2 * 864e5), MotivoDevolucao: f.motivo, NDevolucoes: 1, Elegibilidade: "PENDENTE", Pendencias: "Devolvido pela regulação: " + f.motivo }); x.Historico += `${dataHoraBR(x.DevolvidoEm)} · Enf. NIR (exemplo) · devolvido pela regulação: ${f.motivo}\n`; }
+      if (st === "AGENDADO" || st === "ATENDIDO") { const d = hoje0(); d.setDate(d.getDate() + f.consulta); Object.assign(x, { DataConsulta: d, UnidadeDestino: f.unidade, AgendadoEm: new Date(Date.now() - (diasAtras - 9) * 864e5) }); x.Historico += `${dataHoraBR(x.AgendadoEm)} · Enf. NIR (exemplo) · consulta agendada para ${dataBR(d)} em ${f.unidade}\n`; }
+      if (st === "ATENDIDO") { x.AtendidoEm = x.EncerradoEm = x.DataConsulta; x.Historico += `${dataHoraBR(x.AtendidoEm)} · Enf. NIR (exemplo) · atendido na consulta\n`; }
+      if (st === "NAO_INSERIDO") { x.EncerradoEm = new Date(Date.now() - 10 * 864e5); x.MotivoEncerramento = f.motivo; x.Historico += `${dataHoraBR(x.EncerradoEm)} · Enf. NIR (exemplo) · não inserido: ${f.motivo}\n`; }
+      return x;
+    });
+  };
+
+  const infoAtHB = (at) => { const i = estado.internacoes.find((y) => y.NrAtendimento === String(at || "").trim() && y.Status === "INTERNADO"); return i ? `Internado: ${i.Paciente} · ${sigla(i.SetorCodigo)} ${i.Leito}` : ""; };
+  const opcoesEspHB = (f) => { const comp = avaliarHB(f).compativeis; return `<option value=""></option>${HB.especialidades.map((e) => `<option value="${e.Codigo}" ${f.esp === e.Codigo ? "selected" : ""}>${h(e.Value)}${comp.includes(e.Codigo) ? " ✓" : ""}</option>`).join("")}`; };
+  function painelHB(f) {
+    const a = avaliarHB(f);
+    return `<div class="hb-res st-${COR_RES_HB[a.resultado]}"><b>${a.rotulo}</b><div>${h(a.orientacao)}</div></div>
+      ${a.resultado === "PENDENTE" && a.pendencias.length ? `<ul class="hb-pend">${a.pendencias.map((p) => `<li>${h(p)}</li>`).join("")}</ul>` : ""}
+      <div class="suave" style="font-size:12px;margin-top:6px">CID ${h(a.cid || "–")} · especialidades que aceitam este CID no CROSS: ${a.compativeis.length ? a.compativeis.map((c) => h(espHB(c).Value)).join(" · ") : "nenhuma"} <span class="c-info">(✓ na lista)</span></div>`;
+  }
+  const formVazioHB = () => ({ editId: null, at: "", pac: "", pront: "", origem: "INTERNADO", medico: "", cid: "", diag: "", sitio: false, esp: "", conf: "", crit: "", req: false, ficha: false, doc: false, obs: "" });
+  const formDeHB = (x) => ({ editId: x.ID, at: x.NrAtendimento, pac: x.Title, pront: x.Prontuario, origem: x.Origem, medico: x.MedicoSolicitante, cid: x.CID, diag: x.Diagnostico, sitio: !!x.SitioPrimario, esp: x.Especialidade, conf: x.Confirmacao, crit: x.Criterio, req: !!x.RequisitoOk, ficha: !!x.FichaCross, doc: !!x.DocConfirmacao, obs: x.Observacao });
+  function lerFormHB() {
+    if (!formHB || !q("#hb_cid")) return;
+    document.querySelectorAll("[data-hbi]").forEach((el) => { formHB[el.dataset.hbi] = el.type === "checkbox" ? el.checked : el.value; });
+  }
+  function formRedeHebe() {
+    const f = formHB, e = espHB(f.esp);
+    const chk = (campo, texto, extra = "") => `<label class="hb-chk" ${extra}><input type="checkbox" data-hbi="${campo}" ${f[campo] ? "checked" : ""}> ${texto}</label>`;
+    return `<div class="cartao nova"><h2>${f.editId ? "Reavaliar caso" : "Novo caso para a Rede Hebe"} <small>avaliação pelo protocolo de encaminhamento em oncologia (SES / Portal CROSS) · o resultado atualiza enquanto você preenche</small></h2>
+    <div class="colunas2">
+      <div class="campos" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start">
+        <div class="campo"><label for="hb_at">Nº de atendimento (se internado)</label><input id="hb_at" data-hbi="at" value="${h(f.at)}"><small id="hbAtInfo" class="c-info">${h(infoAtHB(f.at))}</small></div>
+        <div class="campo"><label for="hb_pac">Paciente</label><input id="hb_pac" data-hbi="pac" value="${h(f.pac)}" placeholder="vazio = nome do internado"></div>
+        <div class="campo"><label for="hb_origem">Origem do paciente</label><select id="hb_origem" data-hbi="origem">${Object.entries(ORIGENS_HB).map(([c, t]) => `<option value="${c}" ${f.origem === c ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div class="campo"><label for="hb_med">Médico solicitante</label><input id="hb_med" data-hbi="medico" value="${h(f.medico)}"></div>
+        <div class="campo"><label for="hb_cid">CID-10 com 4 dígitos</label><input id="hb_cid" data-hbi="cid" value="${h(f.cid)}" placeholder="Ex.: C50.9" autocomplete="off"></div>
+        <div class="campo"><label for="hb_diag">Diagnóstico / sítio primário</label><input id="hb_diag" data-hbi="diag" value="${h(f.diag)}"></div>
+        <div style="grid-column:1/-1">${chk("sitio", "O CID é do sítio primário do tumor (não é metástase)")}</div>
+        <div class="campo" style="grid-column:1/-1"><label for="hb_esp">Especialidade (agenda do CROSS)</label><select id="hb_esp" data-hbi="esp">${opcoesEspHB(f)}</select>${e ? `<small class="suave">CID aceitos: ${h(e.Cids)}${e.Nota ? `<br><span class="c-warn">${h(e.Nota)}</span>` : ""}</small>` : ""}</div>
+        <div class="campo" style="grid-column:1/-1"><label for="hb_obs">Observação</label><textarea id="hb_obs" data-hbi="obs" rows="2">${h(f.obs)}</textarea></div>
+      </div>
+      <div style="min-width:0;display:flex;flex-direction:column;gap:8px">
+        <div class="campo"><label>Como o diagnóstico foi confirmado?</label><div class="abas">${Object.entries(CONF_HB).map(([c, t]) => `<button class="aba" data-x="hbConf" data-v="${c}" aria-selected="${f.conf === c}">${t}</button>`).join("")}</div></div>
+        ${f.conf === "IMAGEM_LAB" ? (!e ? '<div class="suave">Escolha a especialidade para ver a regra especial.</div>' : !e.TemRegra ? '<div class="alerta warn">Esta especialidade não tem regra especial: o protocolo exige anatomopatológico.</div>' : `<div class="campo"><label for="hb_crit">Regra especial${e.Pagina ? ` (p. ${e.Pagina} do protocolo)` : ""}${e.ExameBase ? ` · exame base: ${h(e.ExameBase)}` : ""} · critério atendido</label><select id="hb_crit" data-hbi="crit"><option value=""></option>${HB.criterios.filter((c) => c.Esp === e.Codigo).map((c) => `<option value="${c.Codigo}" ${f.crit === c.Codigo ? "selected" : ""}>${h(c.Value)}</option>`).join("")}</select></div>${e.Requisito ? chk("req", "<b>Obrigatório:</b> " + h(e.Requisito)) : ""}`) : ""}
+        <div class="campo"><label>Documentação para o CROSS</label>${chk("ficha", "Ficha de solicitação preenchida no Portal CROSS (Ambulatorial &gt; Regulação)")}${chk("doc", f.conf === "IMAGEM_LAB" ? "Exames de imagem/laboratoriais que comprovam o critério anexados" : "Laudo anatomopatológico (biópsia ou cirurgia) anexado")}</div>
+        <div id="hbRes" aria-live="polite">${painelHB(f)}</div>
+      </div>
+    </div>
+    <div class="linha-acoes">${podeHB() ? `<button class="btn" data-x="hbSalvar">${f.editId ? "Salvar reavaliação" : "Salvar caso"}</button>` : ""}<button class="btn sec" data-x="hbFechar">Fechar</button><span class="suave" style="font-size:12px">Fluxo ambulatorial e eletivo, feito só pelo Portal CROSS. Documentação incompleta é devolvida pela regulação.</span></div></div>`;
+  }
+  function protocoloHB() {
+    const e = espHB(protEspHB);
+    const ok = HB.criterios.filter((c) => c.Esp === e.Codigo && c.Resultado === "ELEGIVEL"), sec = HB.criterios.filter((c) => c.Esp === e.Codigo && c.Resultado === "SECUNDARIO");
+    return `<div class="cartao"><h2>Protocolo da Rede Hebe <small>consulta rápida · fonte: protocolo de encaminhamento em oncologia SES/CROSS (2017)</small></h2><div class="colunas2">
+      <div style="font-size:13px"><b>Documentação necessária</b><ol style="margin:4px 0 8px 18px;padding:0"><li>Ficha de solicitação de vaga em oncologia (Portal CROSS &gt; módulo Ambulatorial &gt; Regulação)</li><li>Confirmação do diagnóstico:<ul style="margin:2px 0 0 16px;padding:0"><li>regra geral: anatomopatológico (biópsia ou cirurgia)</li><li>exceção: imagem/laboratório, só nos casos das regras especiais</li></ul></li></ol>
+      <b>Observações gerais</b><ul style="margin:4px 0 0 18px;padding:0"><li>Regras valem para o sítio primário, não para metástases.</li><li>CID sempre com 4 dígitos.</li><li>CID oncológicos: grupo C inteiro + D00–D09 e D37–D48.</li><li>Documentação incompleta é devolvida à unidade solicitante.</li></ul></div>
+      <div style="font-size:13px;min-width:0"><div class="campo"><label for="hb_protEsp">Especialidade</label><select id="hb_protEsp" data-xc="hbProtEsp">${HB.especialidades.map((x) => `<option value="${x.Codigo}" ${x.Codigo === protEspHB ? "selected" : ""}>${h(x.Value)}</option>`).join("")}</select></div>
+      <div class="suave" style="margin-top:6px">Grupo: ${h(e.Grupo)}</div><div style="margin-top:6px"><b>CID aceitos na agenda</b><br>${h(e.Cids)}</div>
+      ${e.TemRegra ? `<div style="margin-top:8px"><b>Regra especial${e.Pagina ? ` (p. ${e.Pagina})` : ""}</b>: imagem/laboratório no lugar do anatomopatológico${e.ExameBase ? `<br>Exame base: ${h(e.ExameBase)}` : ""}<ul style="margin:4px 0 0 18px;padding:0">${ok.map((c) => `<li><b>${h(c.Condicao)}</b>: ${h(c.Criterio)}</li>`).join("")}</ul>${e.Requisito ? `<div class="c-crit">Obrigatório: ${h(e.Requisito)}</div>` : ""}${sec.map((c) => `<div class="c-crit" style="margin-top:4px">⚠ ${h(c.Criterio)}: ${h(c.Orientacao)}</div>`).join("")}</div>` : '<div style="margin-top:8px"><b>Sem regra especial</b>: exige anatomopatológico (biópsia ou cirurgia).</div>'}
+      ${e.Nota ? `<div class="c-warn" style="margin-top:8px">${h(e.Nota)}</div>` : ""}</div></div>
+      <div class="linha-acoes"><button class="btn sec" data-x="hbProt">Fechar protocolo</button></div></div>`;
+  }
+  function telaRedeHebe() {
+    const cs = estado.hebe;
+    const ativos = cs.filter((x) => ATIVOS_HB.includes(x.Status));
+    const prep = cs.filter((x) => x.Status === "EM_PREPARO"), dev = cs.filter((x) => x.Status === "DEVOLVIDO"), ins = cs.filter((x) => x.Status === "INSERIDO"), ag = cs.filter((x) => x.Status === "AGENDADO");
+    const aptos = prep.filter((x) => x.Elegibilidade === "ELEGIVEL").length, atras = ins.filter(atrasadoHB).length;
+    const agds = cs.filter((x) => x.InseridoEm && x.AgendadoEm), espera = agds.length ? Math.round(agds.reduce((s, x) => s + (x.AgendadoEm - x.InseridoEm) / 864e5, 0) / agds.length) : null;
+    const filtros = { PREPARO: (x) => x.Status === "EM_PREPARO", DEVOLVIDOS: (x) => x.Status === "DEVOLVIDO", INSERIDOS: (x) => x.Status === "INSERIDO", AGENDADOS: (x) => x.Status === "AGENDADO", ENCERRADOS: (x) => !ATIVOS_HB.includes(x.Status), TODOS: (x) => ATIVOS_HB.includes(x.Status) };
+    const chave = (x) => (abaHB === "AGENDADOS" ? x.DataConsulta : abaHB === "INSERIDOS" ? x.InseridoEm : abaHB === "ENCERRADOS" ? -x.EncerradoEm : x.CriadoEm);
+    const lista = cs.filter(filtros[abaHB]).sort((a, b) => chave(a) - chave(b));
+    const preparo = (x) => x.Status === "EM_PREPARO" || x.Status === "DEVOLVIDO";
+    return `${topo("Rede Hebe · oncologia ambulatorial (CROSS)", `${podeHB() ? '<button class="btn" data-x="hbNovo">+ Novo caso</button>' : ""}<button class="btn sec" data-x="hbProt">Consultar protocolo</button>`)}
+    <div class="kpis">${kpi("Em preparo", prep.length, `${aptos} apto(s) para inserir · ${prep.length - aptos} com pendência ou fora do protocolo`)}${kpi("Devolvidos pela regulação", dev.length, "complementar e reinserir", dev.length ? "crit" : "good")}${kpi("Aguardando vaga no CROSS", ins.length, ins.length ? `mais antigo há ${Math.max(...ins.map((x) => diasHB(x.InseridoEm)))} dias · ${atras} há mais de ${ALERTA_HB} dias` : "nenhum caso", atras ? "crit" : "")}${kpi("Consultas agendadas", ag.length, `próximos 7 dias: ${ag.filter((x) => difDias(x.DataConsulta) >= 0 && difDias(x.DataConsulta) < 7).length}`)}${kpi("Inserção → agendamento", espera == null ? "–" : espera + " dias", `${agds.length} caso(s) agendado(s)`)}</div>
+    ${formHB ? formRedeHebe() : ""}${protHB ? protocoloHB() : ""}
+    <div class="abas">${[["PREPARO", "Em preparo"], ["DEVOLVIDOS", "Devolvidos"], ["INSERIDOS", "Aguardando vaga"], ["AGENDADOS", "Agendados"], ["ENCERRADOS", "Encerrados (90 d)"], ["TODOS", "Todos em aberto"]].map(([c, t]) => `<button class="aba" data-x="hbAba" data-v="${c}" aria-selected="${abaHB === c}">${t}${c !== "ENCERRADOS" && c !== "TODOS" ? ` (${cs.filter(filtros[c]).length})` : ""}</button>`).join("")}</div>
+    <div class="cards-vaga">${lista.map((x) => { const i = estado.internacoes.find((y) => y.NrAtendimento === x.NrAtendimento && y.Status === "INTERNADO"); const e = espHB(x.Especialidade); const nv = atrasadoHB(x) ? "crit" : COR_ST_HB[x.Status]; const ativo = ATIVOS_HB.includes(x.Status);
+      return `<article class="vaga-card"><span class="faixa bg-${nv}"></span><div class="corpo">
+      <div class="l1"><div style="min-width:0"><div class="nome">${h(x.Title)} <span class="suave">${x.NrAtendimento ? "· atend. " + x.NrAtendimento : ""}</span></div>
+      <div class="rota" style="font-weight:600;color:var(--accent)">${h(x.CID)} · ${h(x.Diagnostico)} · ${h(e ? e.Value : "especialidade não escolhida")}</div>
+      <div class="por">${i ? `Internado em ${sigla(i.SetorCodigo)} leito ${h(i.Leito)}` : ORIGENS_HB[x.Origem]} · médico ${h(x.MedicoSolicitante)} · cadastrado em ${dataBR(x.CriadoEm)} por ${h(x.CriadoPorNome)}</div>
+      <div class="por c-${COR_RES_HB[x.Elegibilidade] === "mute" ? "info" : COR_RES_HB[x.Elegibilidade]}">Protocolo: ${NX.HEBE_RESULTADOS[x.Elegibilidade]}${x.Elegibilidade === "PENDENTE" && x.Pendencias ? " · falta: " + h(x.Pendencias) : ""}${x.CriterioTexto ? " · regra especial: " + h(x.CriterioTexto) : ""}</div></div>
+      <div class="crono" style="font-size:13px">${ST_HB[x.Status]}<small>${x.Status === "EM_PREPARO" ? `há ${diasHB(x.CriadoEm)} dia(s)` : x.Status === "INSERIDO" ? `nº ${h(x.NrSolicitacaoCross)} · há ${diasHB(x.InseridoEm)} dia(s)${atrasadoHB(x) ? `<br><span class="c-crit">acima de ${ALERTA_HB} dias sem agendamento: cobrar a regulação</span>` : ""}` : x.Status === "DEVOLVIDO" ? `em ${dataBR(x.DevolvidoEm)}<br><span class="c-crit">Motivo: ${h(x.MotivoDevolucao)}</span>` : x.Status === "AGENDADO" ? `${diaSemana(x.DataConsulta)} · ${h(x.UnidadeDestino)}` : `${dataBR(x.EncerradoEm)}${x.MotivoEncerramento ? "<br>Motivo: " + h(x.MotivoEncerramento) : ""}`}</small></div></div>
+      <div class="ops">${podeHB() && preparo(x) ? `<input id="hbn${x.ID}" placeholder="Nº da solicitação no CROSS" style="width:190px" aria-label="Nº da solicitação no CROSS"><button class="btn peq" data-x="hbInserir" data-id="${x.ID}" ${x.Elegibilidade === "ELEGIVEL" ? "" : 'disabled title="Só depois que a avaliação estiver apta (use Reavaliar)"'}>${x.Status === "DEVOLVIDO" ? "Reinserido no CROSS" : "Inserido no CROSS"}</button><button class="btn sec peq" data-x="hbReavaliar" data-id="${x.ID}">Reavaliar</button>` : ""}
+      ${podeHB() && x.Status === "INSERIDO" ? `<input type="date" id="hbd${x.ID}" aria-label="Data da consulta"><input id="hbu${x.ID}" placeholder="Unidade de destino" style="width:190px" aria-label="Unidade de destino"><button class="btn peq" data-x="hbAgendar" data-id="${x.ID}">Agendado</button>` : ""}
+      ${podeHB() && x.Status === "AGENDADO" ? `<button class="btn ok peq" data-x="hbAtendido" data-id="${x.ID}">Atendido</button><input type="date" id="hbr${x.ID}" value="${isoDia(x.DataConsulta)}" aria-label="Nova data"><button class="btn sec peq" data-x="hbRemarcar" data-id="${x.ID}">Remarcar</button>` : ""}
+      ${podeHB() && ativo ? `<input id="hbm${x.ID}" placeholder="Motivo / observação" style="width:200px" aria-label="Motivo">${x.Status === "INSERIDO" ? `<button class="btn sec peq" data-x="hbDevolver" data-id="${x.ID}">Devolvido</button>` : ""}${preparo(x) ? `<button class="btn sec peq" data-x="hbNaoInserir" data-id="${x.ID}">Não inserir</button>` : ""}<button class="btn perigo peq" data-x="hbCancelar" data-id="${x.ID}">Cancelar</button>` : ""}
+      <button class="btn sec peq" data-x="hbVer" data-id="${x.ID}">Ver caso</button></div></div></article>`; }).join("") || '<div class="vazio">Nenhum caso nesta aba.</div>'}</div>`;
+  }
+  const hbItem = (t) => estado.hebe.find((x) => x.ID === +t.dataset.id);
+  const motivoHB = (x) => q("#hbm" + x.ID).value.trim();
+  Object.assign(acoes, {
+    hbAba: (t) => (abaHB = t.dataset.v),
+    hbNovo: () => { formHB = formVazioHB(); protHB = false; },
+    hbReavaliar: (t) => { formHB = formDeHB(hbItem(t)); protHB = false; window.scrollTo({ top: 0 }); },
+    hbFechar: () => (formHB = null),
+    hbProt: () => { protHB = !protHB; },
+    hbConf: (t) => { lerFormHB(); formHB.conf = t.dataset.v; },
+    hbSalvar: () => {
+      lerFormHB();
+      const f = formHB, i = estado.internacoes.find((y) => y.NrAtendimento === f.at.trim() && y.Status === "INTERNADO");
+      const nome = f.pac.trim() || (i && i.Paciente);
+      if (!nome) { toast("Informe o paciente (nome ou nº de atendimento de um internado)."); return false; }
+      if (!f.cid.trim()) { toast("Informe o CID."); return false; }
+      const a = avaliarHB(f);
+      const dados = { Title: nome, NrAtendimento: f.at.trim(), Prontuario: f.pront, Origem: f.origem, MedicoSolicitante: f.medico.trim(), CID: a.cid, Diagnostico: f.diag.trim(), SitioPrimario: f.sitio, Especialidade: f.esp, Confirmacao: f.conf, Criterio: f.conf === "IMAGEM_LAB" ? f.crit : "", CriterioTexto: f.conf === "IMAGEM_LAB" && f.crit ? critHB(f.crit).Value : "", RequisitoOk: f.req, FichaCross: f.ficha, DocConfirmacao: f.doc, Elegibilidade: a.resultado, Pendencias: a.pendencias.join("; "), Observacao: f.obs };
+      if (f.editId) { const x = estado.hebe.find((y) => y.ID === f.editId); Object.assign(x, dados); histHB(x, "reavaliado · avaliação: " + a.rotulo); }
+      else { const x = { ID: novoId(), ...dados, Status: "EM_PREPARO", NDevolucoes: 0, CriadoEm: new Date(), CriadoPorNome: eu(), Historico: "" }; histHB(x, "caso cadastrado · avaliação: " + a.rotulo); estado.hebe.push(x); abaHB = "PREPARO"; }
+      formHB = null;
+      toast("Caso salvo · " + a.rotulo);
+    },
+    hbInserir: (t) => { const x = hbItem(t); const n = q("#hbn" + x.ID).value.trim(); if (!n) { toast("Informe o nº da solicitação no CROSS."); return false; } const re = x.Status === "DEVOLVIDO"; Object.assign(x, { Status: "INSERIDO", NrSolicitacaoCross: n, InseridoEm: x.InseridoEm || new Date(), UltimaInsercaoEm: new Date() }); histHB(x, `${re ? "reinserido" : "inserido"} no CROSS (nº ${n})`); toast(x.Title + ": inserido no CROSS."); },
+    hbAgendar: (t) => { const x = hbItem(t); const v = q("#hbd" + x.ID).value; const u = q("#hbu" + x.ID).value.trim(); if (!v) { toast("Escolha a data da consulta."); return false; } if (!u) { toast("Informe a unidade de destino (onde será a consulta)."); return false; } Object.assign(x, { Status: "AGENDADO", DataConsulta: deInput(v, "00:00"), UnidadeDestino: u, AgendadoEm: new Date() }); histHB(x, `consulta agendada para ${dataBR(x.DataConsulta)} em ${u}`); toast(x.Title + ": consulta agendada."); },
+    hbDevolver: (t) => { const x = hbItem(t); const m = motivoHB(x); if (!m) { toast("Escreva o motivo da devolução (o que a regulação pediu)."); return false; } Object.assign(x, { Status: "DEVOLVIDO", DevolvidoEm: new Date(), MotivoDevolucao: m, NDevolucoes: (x.NDevolucoes || 0) + 1, Elegibilidade: "PENDENTE", Pendencias: "Devolvido pela regulação: " + m }); histHB(x, "devolvido pela regulação: " + m); abaHB = "DEVOLVIDOS"; toast(x.Title + ": devolvido pela regulação. Reavalie e complemente antes de reinserir."); },
+    hbAtendido: (t) => { const x = hbItem(t); Object.assign(x, { Status: "ATENDIDO", AtendidoEm: new Date(), EncerradoEm: new Date() }); histHB(x, "atendido na consulta"); toast(x.Title + ": atendimento registrado."); },
+    hbRemarcar: (t) => { const x = hbItem(t); const v = q("#hbr" + x.ID).value; if (!v) { toast("Escolha a nova data."); return false; } const antes = x.DataConsulta; x.DataConsulta = deInput(v, "00:00"); histHB(x, `consulta remarcada de ${dataBR(antes)} para ${dataBR(x.DataConsulta)}`); toast(x.Title + ": consulta remarcada."); },
+    hbNaoInserir: (t) => { const x = hbItem(t); const m = motivoHB(x) || NX.HEBE_RESULTADOS[x.Elegibilidade]; Object.assign(x, { Status: "NAO_INSERIDO", EncerradoEm: new Date(), MotivoEncerramento: m }); histHB(x, "não inserido: " + m); toast(x.Title + ": encerrado sem inserção na Rede Hebe."); },
+    hbCancelar: (t) => { const x = hbItem(t); const m = motivoHB(x); if (!m) { toast("Escreva o motivo do cancelamento (ex.: óbito, desistência, seguimento em outro serviço)."); return false; } Object.assign(x, { Status: "CANCELADO", EncerradoEm: new Date(), MotivoEncerramento: m }); histHB(x, "cancelado: " + m); toast(x.Title + ": caso cancelado."); },
+    hbVer: (t) => { const x = hbItem(t); const e = espHB(x.Especialidade); abrir("Caso · " + h(x.Title), `<pre style="white-space:pre-wrap;font:12.5px/1.5 var(--font-ui);max-height:60vh;overflow:auto">${h(`Paciente: ${x.Title}\nAtendimento: ${x.NrAtendimento || "–"} · Origem: ${ORIGENS_HB[x.Origem]}\nMédico solicitante: ${x.MedicoSolicitante || "–"}\n\nCID: ${x.CID} · ${x.Diagnostico}${x.SitioPrimario ? " (sítio primário)" : " (sítio primário NÃO confirmado)"}\nEspecialidade: ${e ? e.Value : "–"}\nConfirmação diagnóstica: ${CONF_HB[x.Confirmacao] || "–"}${x.CriterioTexto ? " · " + x.CriterioTexto : ""}\nFicha CROSS: ${x.FichaCross ? "sim" : "não"} · Documento de confirmação: ${x.DocConfirmacao ? "sim" : "não"}\nAvaliação pelo protocolo: ${NX.HEBE_RESULTADOS[x.Elegibilidade]}${x.Pendencias ? " · " + x.Pendencias : ""}\n\nSITUAÇÃO: ${ST_HB[x.Status]}\n${x.NrSolicitacaoCross ? `Nº da solicitação no CROSS: ${x.NrSolicitacaoCross} · inserido em ${dataBR(x.InseridoEm)}\n` : ""}${x.DataConsulta ? `Consulta: ${dataBR(x.DataConsulta)} · ${x.UnidadeDestino}\n` : ""}\nHISTÓRICO\n${x.Historico || ""}`)}</pre>`); return false; },
+  });
+  valoresTexto.hbProtEsp = (t) => (protEspHB = t.value);
+  // campos do formulário: texto atualiza só o resultado (sem perder o foco); caixas e listas redesenham a tela
+  document.addEventListener("input", (ev) => {
+    const t = ev.target;
+    if (!formHB || !t.dataset || !t.dataset.hbi || t.type === "checkbox" || t.tagName === "SELECT") return;
+    lerFormHB();
+    const r = q("#hbRes"); if (r) r.innerHTML = painelHB(formHB);
+    const ai = q("#hbAtInfo"); if (ai) ai.textContent = infoAtHB(formHB.at);
+    if (t.dataset.hbi === "cid") { const s = q("#hb_esp"); if (s) s.innerHTML = opcoesEspHB(formHB); }
+  });
+  document.addEventListener("change", (ev) => {
+    const t = ev.target;
+    if (!formHB || !t.dataset || !t.dataset.hbi || (t.type !== "checkbox" && t.tagName !== "SELECT")) return;
+    lerFormHB();
+    render();
+  });
+  window.TELAS_EXTRAS.redehebe = telaRedeHebe;
+  const cardsHB = window.cardsOutrasGuias;
+  window.cardsOutrasGuias = function () {
+    const ins = estado.hebe.filter((x) => x.Status === "INSERIDO"), atras = ins.filter(atrasadoHB).length;
+    const prep = estado.hebe.filter((x) => x.Status === "EM_PREPARO" || x.Status === "DEVOLVIDO").length;
+    return cardsHB() + `<button type="button" class="fase" style="text-align:left;cursor:pointer;background:var(--surface);border-style:solid" data-ir="redehebe"><div class="suave">Rede Hebe aguardando vaga</div><div class="val ${atras ? "c-crit" : ""}">${ins.length}</div><div class="suave">${prep} em preparo · ${atras} há mais de ${ALERTA_HB} dias</div></button>`;
   };
 
   // janela genérica

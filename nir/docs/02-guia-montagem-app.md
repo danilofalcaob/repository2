@@ -8,9 +8,9 @@
 
 **Tempo estimado:** 3 a 4 horas na primeira vez.
 
-O app tem **11 telas prontas**: `scrPrincipal`, `scrRotina`, `scrVagas`,
+O app tem **12 telas prontas**: `scrPrincipal`, `scrRotina`, `scrVagas`,
 `scrPrevisoes`, `scrPermanencia`, `scrAmbulancias`, `scrCateterismos`,
-`scrRecepcao`, `scrPassagem`, `scrMetas` e `scrRadio`. Você vai colar o código e ligar os dados.
+`scrRecepcao`, `scrPassagem`, `scrMetas`, `scrRadio` e `scrRedeHebe`. Você vai colar o código e ligar os dados.
 Nada precisa ser desenhado à mão, com exceção dos dois formulários de anexo
 (passo 9).
 
@@ -37,11 +37,11 @@ Na barra superior do Studio, clique em **⚙ Configurações**:
    **+ Adicionar dados**.
 2. Procure **SharePoint** e escolha a conexão com a sua conta.
 3. Cole o endereço do site do NIR e clique em **Conectar**.
-4. Marque as **19 listas** e clique em **Conectar**:
+4. Marque as **20 listas** e clique em **Conectar**:
    - `Setores`, `Importacoes`, `Internacoes`, `Movimentacoes`, `CensoResumo`;
    - `SolicitacoesVaga`, `EventosVaga`, `IndicadoresDiarios`, `PerfisUsuarios`;
    - `PrevisoesAlta`, `PermanenciaAcompanhamento`, `PermanenciaTopicos`;
-   - `Transportes`, `Cateterismos`, `Recepcoes`, `PassagensPlantao`, `Radiointervencoes`;
+   - `Transportes`, `Cateterismos`, `Recepcoes`, `PassagensPlantao`, `Radiointervencoes`, `RedeHebe`;
    - `MetasIndicadores`, `MetasValores`.
 
 ## Passo 4 · Descobrir a sintaxe do seu Power Apps (vírgula ou ponto e vírgula)
@@ -84,9 +84,10 @@ Faça uma tela por vez, **na ordem dos números** dos arquivos em `powerapps/tel
 9. `9-PassagemPlantao.pa.yaml`
 10. `10-Metas.pa.yaml`
 11. `11-Radiointervencao.pa.yaml`
+12. `12-RedeHebe.pa.yaml`
 
 Enquanto nem todas as telas estiverem coladas, o menu lateral mostra erro nas
-telas que ainda faltam. Isso some quando as 11 estiverem no app.
+telas que ainda faltam. Isso some quando as 12 estiverem no app.
 
 Para cada uma:
 1. Abra o arquivo, selecione tudo (Ctrl+A) e copie (Ctrl+C).
@@ -148,7 +149,7 @@ Depois disso, os erros vermelhos que citam `frmAnexo` e `frmAnexoMetas` desapare
    `CountRows` e `FirstN`. O app foi desenhado para trabalhar com até 2.000 linhas
    nessas consultas, e as listas grandes são sempre filtradas antes.
 4. **Aviso de desempenho** ("o app tem muitos controles") também é esperado. São
-   cerca de 780 controles nas 11 telas. Se o app abrir devagar nos computadores do
+   cerca de 890 controles nas 12 telas. Se o app abrir devagar nos computadores do
    hospital, dá para separar em dois apps que usam as mesmas listas (ex.: "NIR" e
    "Permanência").
 
@@ -197,15 +198,17 @@ tabulação: abra no Excel e use Ctrl+A, Ctrl+C.
 | # | Guia | Teste | Resultado esperado |
 |---|---|---|---|
 | 8 | Previsões de Alta | Aba "Sem previsão", escolher uma data em um paciente e clicar em **Salvar previsão** | O paciente sai da aba. Em **Histórico** aparece o registro com o seu nome |
-| 9 | Gestão da Permanência | Marcar **Serviço Social** em um paciente, incluir o tópico "Aguarda vaga em ILPI" e clicar em **Iniciar ▶** | O tópico aparece em Em andamento. O painel de cima conta 1 em andamento para Serviço Social |
+| 9 | Gestão da Permanência | Marcar **Serviço Social** em um paciente, incluir o tópico "Aguarda vaga em ILPI" com os envolvidos **Serviço Social** e **Médico** e clicar em **Iniciar ▶**. Depois escolher a previsão de alta e clicar em **Salvar plano** | O tópico aparece em Em andamento com "Envolvidos: Médico, Serviço Social". O painel de cima conta 1 em andamento para Serviço Social. A previsão entra no histórico das Previsões de Alta |
 | 10 | Ambulâncias | **+ Novo transporte** para amanhã às 08:00, marcar 3 itens do checklist e clicar em **Ambulância solicitada** | O cartão aparece em "Próximas 24 h" com "checklist 3/9" e o status muda |
 | 11 | Previsão de Recepção | **+ Novo paciente CROSS** (seção Eletivas), depois **Cateterismo?**, escolher a data e clicar em **Agendar** | Na guia Cateterismos, o paciente aparece na data escolhida como "Externo Eletivo", com "veio da Previsão de Recepção" |
 | 12 | Recepção → Cateterismos | No mesmo paciente, informar um atendimento e clicar em **Internado** | Na agenda, o tipo muda para "Internado Eletivo" |
 | 13 | Cateterismos | **Importar planilha**, colar 3 linhas da agenda atual, **Pré-visualizar** e **Incluir na agenda** | Os exames aparecem nos dias certos. Linhas repetidas são ignoradas |
 | 14 | Passagem de Plantão | Escrever uma observação geral e **Registrar passagem**. Entrar com outro usuário NIR e clicar em **Recebi o plantão** | Em "Passagens anteriores" aparece a passagem; **Ver** mostra a cópia completa |
+| 15 | Rotina → Metas | Na seção b, colar o modelo de metas (Indicador, Competência, Meta, Realizado) com uma linha de `GIRO_LEITO`, **Pré-visualizar** e **Gravar valores** | Na guia Metas, o card "Giro de leito" mostra o valor no mês da linha |
 | 16 | Radiointervenção | Com um usuário de perfil `GERENCIA_MEDICA`: em "Aguardando avaliação", escolher data e hora e clicar em **Aceitar e agendar**; em outro pedido, escrever o motivo e clicar em **Recusar** | O primeiro vai para "Agendadas"; o segundo para "Encerradas". **Ver pedido** mostra o histórico com quem decidiu. Com o F6 ligado, o solicitante recebe o e-mail |
 | 17 | Forms → Radiointervenção | Responder o Forms de teste | Em até 1 min o pedido aparece em "Aguardando avaliação" (fluxo F5) |
-| 15 | Rotina → Metas | Na seção b, colar o modelo de metas (Indicador, Competência, Meta, Realizado) com uma linha de `GIRO_LEITO`, **Pré-visualizar** e **Gravar valores** | Na guia Metas, o card "Giro de leito" mostra o valor no mês da linha |
+| 18 | Rede Hebe | **+ Novo caso**: CID `C50.9`, marcar "sítio primário", confirmação **Anatomopatológico**, especialidade **Oncologia Cirúrgica - Mastologia**, marcar a ficha do CROSS e o laudo, **Salvar caso** | Durante o preenchimento o quadro mostra "Apto para inserir no CROSS" e ✓ nas especialidades que aceitam o CID. O caso aparece em "Em preparo" |
+| 19 | Rede Hebe | No caso do teste 18, informar o nº da solicitação e clicar em **Inserido no CROSS**; depois escrever um motivo e clicar em **Devolvido**; **Reavaliar**, **Salvar reavaliação** e **Reinserido no CROSS**; por fim escolher a data e a unidade e clicar em **Agendado** | O caso passa por "Aguardando vaga", "Devolvidos" e "Agendados". **Ver caso** mostra o histórico com cada passo. Com perfil `VISUALIZACAO`, a guia abre sem botões de edição |
 
 Depois dos testes:
 1. Apague os itens de teste de todas as listas, **menos** `Setores`,

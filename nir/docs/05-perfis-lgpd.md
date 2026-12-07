@@ -16,11 +16,11 @@ Os dois precisam estar coerentes.
 
 | Perfil | Quem | O que vê no app |
 |---|---|---|
-| `NIR` | Equipe do NIR | As 11 guias e todos os botões (inclusive Passagem de Plantão) |
+| `NIR` | Equipe do NIR | As 12 guias e todos os botões (inclusive Passagem de Plantão e Rede Hebe) |
 | `SOLICITANTE` | Médicos assistentes e enfermeiros dos setores | **Só a Gestão de Vagas**: lista de pacientes, solicitar vaga, mudar a condição de transporte e cancelar **os próprios** pedidos |
-| `PERMANENCIA` | Enfermeiros supervisores e seniores, Serviço Social, coordenadores médicos, fisioterapeutas supervisores | Gestão da Permanência e Previsões de Alta (registra previsões, flags e tópicos do Kanban) |
+| `PERMANENCIA` | Enfermeiros supervisores e seniores, Serviço Social, coordenadores médicos, fisioterapeutas supervisores, nutricionistas | Gestão da Permanência e Previsões de Alta (registra previsões, flags e tópicos do Kanban) |
 | `GERENCIA_MEDICA` | Gerente Médica da instituição (e quem a substitui) | **Radiointervenção**: aceita (com data), recusa ou pede informação. Nas demais guias, vê o mesmo que a Visualização |
-| `VISUALIZACAO` | Diretoria, coordenações, qualidade | Principal, Vagas, Metas, Previsões, Permanência, Ambulâncias, Cateterismos e Recepção, só leitura |
+| `VISUALIZACAO` | Diretoria, coordenações, qualidade | Principal, Vagas, Metas, Previsões, Permanência, Ambulâncias, Cateterismos, Recepção, Radiointervenção e Rede Hebe, só leitura |
 
 Quem não está cadastrado entra como `SOLICITANTE`. O padrão pode ser trocado em
 `gPerfilPadrao` (App.Formulas).
@@ -32,7 +32,7 @@ O proprietário do site cria e gerencia os grupos sem precisar da TI.
 **Criar os grupos:**
 1. Vá em **⚙ > Permissões do site > Configurações de permissão avançadas** e clique
    em **Criar Grupo**.
-2. Crie os quatro grupos:
+2. Crie os cinco grupos:
    - `NIR – Equipe`
    - `NIR – Solicitantes`
    - `NIR – Permanência`
@@ -54,6 +54,7 @@ O proprietário do site cria e gerencia os grupos sem precisar da TI.
 | `Transportes` · `Cateterismos` · `Recepcoes` · `PassagensPlantao` | Editar | — | — | Ler |
 | `MetasIndicadores` · `MetasValores` | Editar | — | — | Ler |
 | `Radiointervencoes` | Editar | — | — | Ler |
+| `RedeHebe` | Editar | — | — | Ler |
 
 O grupo **NIR – Gerência Médica** recebe **Ler** em todas as listas, como a
 Visualização, e **Colaborar** em `Radiointervencoes`.
@@ -88,8 +89,9 @@ Teams que já exista.
 | **Dados dentro da instituição** | Tudo fica no Microsoft 365 do próprio hospital (SharePoint), já coberto pelos contratos e políticas institucionais com a Microsoft. Nenhum dado vai para serviços externos |
 | **Necessidade / minimização** | O app grava só as colunas úteis à regulação (atendimento, prontuário, nome, leito, datas, médico, convênio, diagnóstico). Colunas do Ctrl+E que não estão no mapa de colunas são **descartadas** |
 | **Controle de acesso** | Login institucional obrigatório + grupos do SharePoint por função (tabela acima) |
-| **Rastreabilidade** | `EventosVaga` (cada ação com autor e hora), `Importacoes` (cada arquivo com autor e o original anexado), `Movimentacoes` e o versionamento do SharePoint |
+| **Rastreabilidade** | `EventosVaga` (cada ação com autor e hora), `Importacoes` (cada arquivo com autor e o original anexado), `Movimentacoes`, a coluna **Historico** de `Radiointervencoes` e `RedeHebe`, e o versionamento do SharePoint |
 | **Finalidade** | Uso restrito à gestão de leitos, fluxo e permanência (Núcleo Interno de Regulação) |
+| **Dado sensível: diagnóstico oncológico** | A lista `RedeHebe` guarda o CID e o diagnóstico, que são dados de saúde. Por isso só o NIR edita, e os demais grupos só leem. A lista **não guarda laudos nem exames**: o app só marca que eles foram anexados no Portal CROSS. A ficha e os documentos ficam no CROSS e no prontuário |
 
 **Recomendações:**
 1. **Comunique o Encarregado de Dados (DPO)** do hospital sobre o projeto. Leve este
