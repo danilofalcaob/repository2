@@ -45,6 +45,9 @@ Os dados do NIR ficam em **20 listas do SharePoint** no site "NIR – Command Ce
 6. Se aparecer um aviso sobre fuso horário, ajuste conforme o
    [00-verificacao-ambiente.md](00-verificacao-ambiente.md).
 
+O script também renomeia a coluna **Título** de cada lista para **Title** (o app usa
+esse nome) e cria em `Internacoes` o modo de exibição **Carga manual**.
+
 O script pode ser executado de novo sem problema: ele só cria o que falta e nunca
 apaga nada. Se o console estiver bloqueado pela política do navegador do hospital,
 use a opção B.
@@ -53,13 +56,16 @@ use a opção B.
 
 Para cada lista abaixo, faça o seguinte no site:
 1. Vá em **Novo > Lista > Lista em branco**, com o nome exatamente igual ao da tabela.
-2. Para cada coluna, use **+ Adicionar coluna** com o tipo indicado e o nome exato,
+2. Renomeie a coluna **Título** para **Title** (clique no cabeçalho **Título** >
+   **Configurações da coluna > Editar**). O app procura o nome `Title`; o script da
+   opção A faz isso sozinho.
+3. Para cada coluna, use **+ Adicionar coluna** com o tipo indicado e o nome exato,
    sem acento e sem espaço.
    - "Data e hora": ative "Incluir hora".
    - "Data": deixe "Incluir hora" desativado.
-3. Configure os índices: **Configurações da lista > Colunas indexadas > Criar novo
+4. Configure os índices: **Configurações da lista > Colunas indexadas > Criar novo
    índice**, para cada coluna marcada com ✔ em "Índice".
-4. Configure os valores únicos: abra a coluna e marque "Impor valores exclusivos"
+5. Configure os valores únicos: abra a coluna e marque "Impor valores exclusivos"
    nas colunas marcadas com ✔ em "Único".
 
 Depois, cadastre os setores na lista `Setores` e o seu e-mail na lista

@@ -34,6 +34,11 @@ Tasy (Ctrl+E em cada setor) ──copiar/colar──► Power Apps "NIR – Comm
 
 ## Por onde começar
 
+> **Quer testar primeiro com uma guia só?** O
+> [piloto da Gestão da Permanência](docs/08-piloto-gestao-permanencia.md) monta, em
+> cerca de 1h30, um app com essa guia e pacientes fictícios. Ele usa as listas
+> definitivas: depois, as outras guias entram no mesmo app.
+
 | Passo | Documento | Quem | Tempo estimado |
 |---|---|---|---|
 | 0 | [Verificação do ambiente](docs/00-verificacao-ambiente.md) | Você | 30 min |
@@ -44,6 +49,7 @@ Tasy (Ctrl+E em cada setor) ──copiar/colar──► Power Apps "NIR – Comm
 | 5 | [Perfis, permissões e LGPD](docs/05-perfis-lgpd.md) | Você + coordenação | 30 min |
 | — | [Desenho das guias e próximos passos](docs/06-roadmap-fases.md) | — | — |
 | — | [Pendências do projeto](docs/07-pendencias.md) | Você + NIR + coordenação | — |
+| ★ | [**Piloto: só a Gestão da Permanência**](docs/08-piloto-gestao-permanencia.md) | Você | 1h30 |
 
 Antes de montar no Power Apps, abra o **protótipo visual**:
 **https://claude.ai/artifact/QQGAFStk4wuUNwmejzQgP2** (código em
@@ -100,7 +106,8 @@ leito e higienização, e integração direta com o Tasy quando a TI puder. Veja
 ```
 nir/
   README.md                          este arquivo
-  docs/                              guias passo a passo (00 a 07)
+  docs/                              guias passo a passo (00 a 08)
+  piloto-permanencia/                pacote do piloto (só a Gestão da Permanência): script das listas, fórmulas e tela
   sharepoint/provisionar-listas.js   cria as 20 listas, colunas, índices, os 14 setores, as metas iniciais e o seu perfil NIR
   powerapps/App.Formulas.fx          fórmulas globais (sintaxe com vírgula — Power Apps em inglês)
   powerapps/App.OnStart.fx           inicialização do app
@@ -123,7 +130,8 @@ Rode nesta ordem:
 node nir/ferramentas/gerar-rede-hebe.mjs    # regera as tabelas da Rede Hebe (App.Formulas e prototipo/rede-hebe-dados.js) a partir de dados/
 node nir/ferramentas/converter-ptbr.mjs     # regera powerapps/pt-BR/*.fx a partir de App.Formulas/OnStart
 node nir/ferramentas/gerar-telas.mjs        # regera as telas (en-US e pt-BR)
-node nir/ferramentas/testar-importacao.mjs  # testa as regras de importação, rotina, SLA e Rede Hebe
+node nir/ferramentas/gerar-piloto-permanencia.mjs  # regera o pacote do piloto (piloto-permanencia/)
+node nir/ferramentas/testar-importacao.mjs  # testa as regras de importação, rotina, SLA, Rede Hebe e o piloto
 ```
 
 O teste também confere:

@@ -1,0 +1,3 @@
+﻿Title;Paciente;Prontuario;SetorCodigo;Leito;DataInternacao;Medico;Status
+EXEMPLO-1;Paciente Exemplo Um (apague esta linha);000001;UI6_P1;601-A;05/11/2026 10:00;Dra. Exemplo;INTERNADO
+EXEMPLO-2;Paciente Exemplo Dois (apague esta linha);000002;UTI;UTI-03;20/10/2026 08:30;Dr. Exemplo;INTERNADO

@@ -1,8 +1,11 @@
 /*
  * NIR · Command Center — criação das listas do SharePoint
  * ------------------------------------------------------------------
- * O que faz: cria (ou completa) as 19 listas do projeto com todas as colunas
+ * O que faz: cria (ou completa) as 20 listas do projeto com todas as colunas
  * e índices, cadastra os 14 setores e coloca você como perfil "NIR".
+ * Também cria em Internacoes o modo de exibição "Carga manual" e deixa a
+ * coluna Title com o nome "Title" (em sites em português ela aparece como
+ * "Título", e o app procura "Title").
  *
  * Como usar (detalhes em nir/docs/01-modelo-de-dados.md):
  *   1. Abra a página inicial do site do SharePoint do NIR no navegador
@@ -14,11 +17,25 @@
  * Pode rodar quantas vezes quiser: o que já existe é mantido e só o que
  * falta é criado. Nada é apagado.
  *
+ * Piloto da Gestão da Permanência: use a versão pronta
+ * nir/piloto-permanencia/1-criar-listas-piloto.js (cria só as 6 listas do
+ * piloto e pacientes FICTÍCIOS para teste). Depois, este script completo
+ * pode rodar no mesmo site: ele só acrescenta o que falta.
+ *
  * Usa apenas a SUA permissão no site (você precisa ser proprietário do
  * site). Não envia nada para fora do SharePoint do hospital.
  */
 (async function provisionarNIR() {
   "use strict";
+
+  // ---------------------------------------------------------------------
+  // Configuração
+  // SOMENTE: null = todas as listas; ou os nomes das listas a criar.
+  // PACIENTES_TESTE: true = cadastra pacientes FICTÍCIOS em Internacoes
+  //   (atendimento "TESTE-…"), para testar o app sem dados reais.
+  // ---------------------------------------------------------------------
+  const SOMENTE = null;
+  const PACIENTES_TESTE = false;
 
   // ---------------------------------------------------------------------
   // Definição das listas (mesma especificação de docs/01-modelo-de-dados.md)
@@ -616,6 +633,95 @@
     }
 
     if (def.tituloIdx || def.tituloUnico) await garantirIndice(def.titulo, "Title", !!def.tituloUnico);
+    await nomearTitle(def.titulo);
+  }
+
+  // Em sites em português a coluna Title aparece como "Título". O app usa o nome
+  // "Title"; por isso o nome de exibição volta a ser "Title" (o nome interno é o mesmo).
+  async function nomearTitle(titulo) {
+    const caminho = lista(titulo) + "/fields/getbyinternalnameortitle('Title')";
+    try {
+      const f = await sp("GET", caminho + "?$select=Title");
+      if (f && f.Title !== "Title") {
+        await merge(caminho, { __metadata: { type: "SP.Field" }, Title: "Title" });
+        log("  coluna \"" + f.Title + "\" renomeada para \"Title\"");
+      }
+    } catch (e) {
+      aviso("Não consegui renomear a coluna Título de " + titulo + " para Title. Renomeie à mão (Configurações da lista > coluna Título).", e.message);
+    }
+  }
+
+  // Modo de exibição "Carga manual" em Internacoes: as colunas na ordem do modelo
+  // de planilha, para colar pacientes em "Editar na exibição de grade".
+  const CARGA_MANUAL = ["LinkTitle", "Paciente", "Prontuario", "SetorCodigo", "Leito", "DataInternacao", "Medico", "Status"];
+  async function garantirVisaoCarga() {
+    const nome = "Carga manual";
+    try {
+      const v = await sp("GET", lista("Internacoes") + "/views/getbytitle('" + nome + "')?$select=Id");
+      if (v) {
+        log("Modo de exibição \"" + nome + "\" já existe em Internacoes.");
+        return;
+      }
+      await sp("POST", lista("Internacoes") + "/views", {
+        __metadata: { type: "SP.View" },
+        Title: nome,
+        PersonalView: false,
+        RowLimit: 100,
+        ViewQuery: "<OrderBy><FieldRef Name='SetorCodigo' /><FieldRef Name='Leito' /></OrderBy>",
+      });
+      const campos = lista("Internacoes") + "/views/getbytitle('" + nome + "')/viewfields";
+      await sp("POST", campos + "/removeallviewfields");
+      for (const f of CARGA_MANUAL) await sp("POST", campos + "/addviewfield('" + f + "')");
+      log("Modo de exibição \"" + nome + "\" criado em Internacoes.");
+    } catch (e) {
+      aviso("Não consegui criar o modo de exibição \"" + nome + "\" (só serve para a carga manual):", e.message);
+    }
+  }
+
+  // Pacientes FICTÍCIOS para testar a Gestão da Permanência (sem dados reais).
+  // [atendimento, paciente, setor, leito, dias internado, médico, previsão de alta em N dias (null = sem)]
+  const PACIENTES = [
+    ["TESTE-0001", "TESTE Paciente A", "UI6_P1", "601-A", 16, "Dra. Exemplo Um", null],
+    ["TESTE-0002", "TESTE Paciente B", "UI6_P2", "612-B", 19, "Dr. Exemplo Dois", 2],
+    ["TESTE-0003", "TESTE Paciente C", "UI7_P1", "703-A", 23, "Dra. Exemplo Um", null],
+    ["TESTE-0004", "TESTE Paciente D", "UI7_P3", "721-B", 28, "Dr. Exemplo Três", null],
+    ["TESTE-0005", "TESTE Paciente E", "UTI", "UTI-05", 34, "Dra. Exemplo Quatro", null],
+    ["TESTE-0006", "TESTE Paciente F", "UI4_P1", "405-A", 47, "Dr. Exemplo Dois", 5],
+    ["TESTE-0007", "TESTE Paciente G", "UI7_P4", "740-A", 65, "Dra. Exemplo Quatro", null],
+    ["TESTE-0008", "TESTE Paciente H", "UI6_P1", "604-B", 8, "Dr. Exemplo Três", null],
+    ["TESTE-0009", "TESTE Paciente I", "PS_GERAL", "PS-12", 3, "Dra. Exemplo Um", null],
+  ];
+  async function cadastrarPacientesTeste() {
+    const ja = await sp("GET", lista("Internacoes") + "/items?$select=Title&$filter=startswith(Title,'TESTE-')&$top=100");
+    const existentes = new Set(((ja && ja.value) || []).map((i) => i.Title));
+    const tipo = await tipoItem("Internacoes");
+    const dia = 86400000;
+    let criados = 0;
+    for (const [at, nome, setor, leito, dias, medico, prev] of PACIENTES) {
+      if (existentes.has(at)) continue;
+      const entrada = new Date(Date.now() - dias * dia);
+      entrada.setHours(10, 0, 0, 0);
+      const item = {
+        __metadata: { type: tipo },
+        Title: at,
+        Paciente: nome,
+        Prontuario: "T" + at.slice(-4),
+        SetorCodigo: setor,
+        Leito: leito,
+        DataInternacao: entrada.toISOString(),
+        Medico: medico,
+        Diagnostico: "Paciente fictício para teste do app",
+        Status: "INTERNADO",
+      };
+      if (prev !== null) {
+        const d = new Date(Date.now() + prev * dia);
+        item.PrevisaoAlta = d.toISOString().slice(0, 10) + "T12:00:00Z";
+        item.PrevisaoAltaOrigem = "EQUIPE";
+      }
+      await sp("POST", lista("Internacoes") + "/items", item);
+      criados += 1;
+    }
+    log("Pacientes de teste: " + criados + " cadastrado(s), " + (PACIENTES.length - criados) + " já existiam (atendimentos TESTE-0001 a TESTE-0009).");
   }
 
   async function tipoItem(titulo) {
@@ -737,13 +843,18 @@
   try {
     log("Site:", SITE);
     await renovarDigest();
-    for (const def of LISTAS) {
+    const usar = (t) => !SOMENTE || SOMENTE.includes(t);
+    const alvo = LISTAS.filter((d) => usar(d.titulo));
+    log("Listas a criar ou completar: " + alvo.length + " (" + alvo.map((d) => d.titulo).join(", ") + ")");
+    for (const def of alvo) {
       await garantirLista(def);
       await renovarDigest(); // o token expira; renovar entre listas evita erro 403
     }
-    await cadastrarSetores();
-    await cadastrarMetas();
-    await cadastrarMeuPerfil();
+    if (usar("Setores")) await cadastrarSetores();
+    if (usar("MetasIndicadores")) await cadastrarMetas();
+    if (usar("PerfisUsuarios")) await cadastrarMeuPerfil();
+    if (usar("Internacoes")) await garantirVisaoCarga();
+    if (PACIENTES_TESTE && usar("Internacoes")) await cadastrarPacientesTeste();
     await conferirFusoHorario();
     log("Concluído. Próximo passo: preencher LeitosOperacionais, NomeTasy e SLAMinutos na lista Setores.");
     log("Endereço do site para o Power Apps:", SITE);

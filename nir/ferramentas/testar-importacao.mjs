@@ -314,5 +314,67 @@ teste("textos da avaliação iguais no app (12-RedeHebe) e em logica.js", () => 
   for (const t of textos) assert.ok(yaml.includes(t), "texto ausente na tela: " + t);
 });
 
+// ---------------------------------------------------------------------------
+console.log("\nPiloto da Gestão da Permanência (nir/piloto-permanencia)");
+const PIL = await import("./gerar-piloto-permanencia.mjs");
+const pilotoArq = Object.fromEntries(PIL.montarPiloto());
+const pilotoFx = [pilotoArq["2-App.Formulas.fx"], pilotoArq["3-App.OnStart.fx"], pilotoArq["4-GestaoPermanencia.pa.yaml"]];
+const pilotoCodigo = PIL.semTextos(pilotoFx.join("\n"));
+const TODAS_LISTAS = PIL.lerListas();
+
+teste("os arquivos do piloto estão em dia (rode gerar-piloto-permanencia.mjs)", () => {
+  for (const [nome, conteudo] of Object.entries(pilotoArq)) {
+    assert.equal(readFileSync(join(PIL.PASTA_PILOTO, nome), "utf8"), conteudo, "desatualizado: " + nome);
+  }
+});
+teste("o piloto usa exatamente as 6 listas que o script do piloto cria", () => {
+  const usadas = TODAS_LISTAS.map((d) => d.titulo).filter((t) => new RegExp("\\b" + t + "\\b").test(pilotoCodigo));
+  assert.deepEqual([...usadas].sort(), [...PIL.LISTAS_PILOTO].sort());
+  assert.ok(pilotoArq["1-criar-listas-piloto.js"].includes(`const SOMENTE = ${JSON.stringify(PIL.LISTAS_PILOTO)};`));
+  assert.ok(pilotoArq["1-criar-listas-piloto.js"].includes("const PACIENTES_TESTE = true;"));
+});
+teste("a tela do piloto não cita outras telas e só tem a Permanência no menu", () => {
+  const telas = new Set(pilotoCodigo.match(/\bscr[A-Z]\w*/g));
+  assert.deepEqual([...telas], ["scrPermanencia"]);
+  const menu = PIL.separarFormulas(pilotoArq["2-App.Formulas.fx"]).blocos.find((b) => b.nome === "tblMenu").texto;
+  assert.deepEqual(menu.match(/Codigo: "\w+"/g), ['Codigo: "PERMANENCIA"']);
+});
+teste("toda fórmula global, variável e coleção usada no piloto é definida no piloto", () => {
+  const definidas = new Set(PIL.separarFormulas(pilotoArq["2-App.Formulas.fx"]).blocos.map((b) => b.nome));
+  const globais = new Set(pilotoCodigo.match(/\b(?:g[A-Z]\w*|tbl[A-Z]\w*|cor[A-Z]\w*|hex[A-Z]\w*)\b/g));
+  assert.deepEqual([...globais].filter((g) => !definidas.has(g)), []);
+  const vars = new Set(pilotoCodigo.match(/\bvar[A-Z]\w*/g));
+  assert.deepEqual([...vars].filter((v) => !new RegExp("Set\\(\\s*" + v + "\\s*,").test(pilotoCodigo)), []);
+  const cols = new Set(pilotoCodigo.match(/\bcol[A-Z]\w*/g));
+  assert.deepEqual([...cols].filter((c) => !new RegExp("Collect\\(\\s*" + c + "\\s*,").test(pilotoCodigo)), []);
+});
+teste("o piloto só grava em colunas que existem nas listas", () => {
+  const colunas = Object.fromEntries(TODAS_LISTAS.map((d) => [d.titulo, new Set(["Title", ...d.campos.map((c) => c[0])])]));
+  // argumentos de nível zero de uma chamada que começa em src[i] = "("
+  const argumentos = (src, i) => {
+    const args = [];
+    let prof = 0, ini = i + 1;
+    for (let j = i; j < src.length; j++) {
+      const ch = src[j];
+      if ("([{".includes(ch)) prof++;
+      else if (")]}".includes(ch)) {
+        prof--;
+        if (prof === 0) { args.push(src.slice(ini, j)); return args; }
+      } else if (ch === "," && prof === 1) { args.push(src.slice(ini, j)); ini = j + 1; }
+    }
+    throw new Error("parênteses sem fechar");
+  };
+  let gravacoes = 0;
+  for (const m of pilotoCodigo.matchAll(/Patch\(\s*(\w+)\s*,/g)) {
+    if (!colunas[m[1]]) continue; // coleções em memória
+    const reg = argumentos(pilotoCodigo, m.index + 5).at(-1).trim();
+    assert.ok(reg.startsWith("{"), "Patch em " + m[1] + " sem registro literal");
+    const campos = [...argumentos(reg.replace(/^\{/, "(").replace(/\}$/, ")"), 0).map((a) => a.trim().match(/^(\w+)\s*:/)?.[1])];
+    for (const c of campos) assert.ok(colunas[m[1]].has(c), `coluna ${c} não existe em ${m[1]}`);
+    gravacoes++;
+  }
+  assert.ok(gravacoes >= 6, "esperava ao menos 6 gravações em listas, achei " + gravacoes);
+});
+
 console.log(`\n${ok} teste(s) OK, ${falhas} falha(s).`);
 process.exit(falhas ? 1 : 0);

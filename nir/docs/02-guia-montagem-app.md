@@ -223,6 +223,7 @@ Depois dos testes:
 |---|---|---|
 | Tudo vermelho depois de colar as fórmulas | Sintaxe errada (vírgula × ponto e vírgula) | Use o arquivo da outra pasta (passo 4) |
 | "Name isn't valid" citando uma lista | A lista não foi conectada ou tem outro nome | Passo 3. Os nomes devem ser exatamente os do modelo de dados |
+| "Name isn't valid" citando `Title` | Em sites em português a coluna aparece como "Título" | Rode o script das listas de novo (ele renomeia para "Title") ou renomeie à mão. Depois, em **Dados**, clique em **…** na lista > **Atualizar** |
 | "Name isn't valid" citando `frmAnexo` | Formulário ainda não criado | Passo 9 |
 | Usuário vê "Seu perfil é só de visualização" | E-mail não está em `PerfisUsuarios` ou perfil diferente de NIR/SOLICITANTE | Cadastre o e-mail em minúsculas |
 | Erro de permissão ao salvar | Falta permissão na lista no SharePoint | [05-perfis-lgpd.md](05-perfis-lgpd.md) |

@@ -12,6 +12,25 @@ import { converterPtBr } from "../converter-ptbr.mjs";
 let SINTAXE_PTBR = false; // quando true, as fórmulas saem com ; e ;; (cópia em telas/pt-BR)
 export function definirSintaxePtBr(v) { SINTAXE_PTBR = v; }
 
+// telas para as quais o menu lateral navega (null = todas). O piloto da Permanência
+// tem uma tela só: o menu não pode citar telas que não existem no app.
+let TELAS_MENU = null;
+export function definirTelasMenu(codigos) { TELAS_MENU = codigos; }
+const NAVEGACAO = [
+  ["PRINCIPAL", "scrPrincipal"],
+  ["ROTINA", "scrRotina"],
+  ["VAGAS", "scrVagas"],
+  ["METAS", "scrMetas"],
+  ["PREVISOES", "scrPrevisoes"],
+  ["PERMANENCIA", "scrPermanencia"],
+  ["AMBULANCIAS", "scrAmbulancias"],
+  ["CATETERISMOS", "scrCateterismos"],
+  ["PASSAGEM", "scrPassagem"],
+  ["RECEPCAO", "scrRecepcao"],
+  ["RADIO", "scrRadio"],
+  ["REDEHEBE", "scrRedeHebe"],
+];
+
 // ---------------------------------------------------------------------------
 // Tipos de controle (formato de código do Power Apps Studio — pa.yaml)
 // ---------------------------------------------------------------------------
@@ -389,18 +408,9 @@ export function lateral(sfx, codigoAtual) {
               Notify(ThisItem.Rotulo & " chega nas próximas fases do projeto.", NotificationType.Information),
               Switch(
                   ThisItem.Codigo,
-                  "PRINCIPAL", Navigate(scrPrincipal, ScreenTransition.None),
-                  "ROTINA", Navigate(scrRotina, ScreenTransition.None),
-                  "VAGAS", Navigate(scrVagas, ScreenTransition.None),
-                  "METAS", Navigate(scrMetas, ScreenTransition.None),
-                  "PREVISOES", Navigate(scrPrevisoes, ScreenTransition.None),
-                  "PERMANENCIA", Navigate(scrPermanencia, ScreenTransition.None),
-                  "AMBULANCIAS", Navigate(scrAmbulancias, ScreenTransition.None),
-                  "CATETERISMOS", Navigate(scrCateterismos, ScreenTransition.None),
-                  "PASSAGEM", Navigate(scrPassagem, ScreenTransition.None),
-                  "RECEPCAO", Navigate(scrRecepcao, ScreenTransition.None),
-                  "RADIO", Navigate(scrRadio, ScreenTransition.None),
-                  "REDEHEBE", Navigate(scrRedeHebe, ScreenTransition.None)
+                  ${NAVEGACAO.filter(([cod]) => !TELAS_MENU || TELAS_MENU.includes(cod))
+                    .map(([cod, scr]) => `"${cod}", Navigate(${scr}, ScreenTransition.None)`)
+                    .join(",\n                  ")}
               )
           )`,
           0,
