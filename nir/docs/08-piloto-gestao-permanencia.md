@@ -155,20 +155,42 @@ Feche a janela de configurações.
 5. As 6 aparecem no painel **Dados**. Os nomes têm de estar **exatamente assim**: as
    fórmulas usam esses nomes.
 
-## Etapa 7 · Descobrir a sintaxe do seu Power Apps (1 min)
+## Etapa 7 · Descobrir a sintaxe do seu Power Apps (2 min)
 
-O Power Apps em português pode usar **ponto e vírgula** entre os argumentos das
-fórmulas, em vez de vírgula. Para descobrir qual é o seu:
+O Power Apps em português costuma usar **ponto e vírgula** entre os argumentos das
+fórmulas: `If(a; b; c)`. Em inglês ele usa **vírgula**: `If(a, b, c)`. Os arquivos
+do piloto vêm nas duas versões. Para saber qual usar, faça este teste: ele funciona
+em qualquer versão do Power Apps.
 
-1. Clique em **Screen1** na **Exibição de árvore** (*Tree view*, o painel da esquerda
-   com a lista de telas).
-2. No seletor de propriedade, à esquerda da barra de fórmulas no alto, escolha
-   **Fill**.
-3. Olhe a fórmula:
-   - `RGBA(255, 255, 255, 1)`, com **vírgulas**: use os arquivos da pasta
-     `piloto-permanencia/`.
-   - `RGBA(255; 255; 255; 1)`, com **ponto e vírgula**: use os arquivos da pasta
-     `piloto-permanencia/pt-BR/` nas etapas 8 e 9.
+**Onde fica a barra de fórmulas:** no alto do Studio, logo abaixo da faixa de menus,
+há uma barra comprida com o símbolo **fx**. À esquerda dela fica uma caixa com o nome
+de uma **propriedade** (por exemplo `OnStart`, `Fill` ou `OnVisible`). Clicando
+nessa caixa, você escolhe qual propriedade quer ver ou editar.
+
+**O teste:**
+1. Na **Exibição de árvore**, clique em **App**, o primeiro item da lista.
+   - A Exibição de árvore é o painel da esquerda com a lista de telas. Se ele estiver
+     fechado, clique no ícone de **camadas** (três folhas empilhadas) na barra da
+     esquerda.
+2. Na caixa de propriedade, à esquerda do **fx**, escolha **OnStart**. Num app novo
+   ela está vazia.
+3. Clique dentro da barra de fórmulas, digite `Set(varTeste, 1)` e clique em
+   qualquer lugar fora da barra.
+   - **Nada fica sublinhado em vermelho:** o seu Power Apps usa **vírgula**. Use os
+     arquivos da pasta `piloto-permanencia/`.
+   - **Aparece sublinhado vermelho** (ou um ⚠ ao lado da App): apague o texto,
+     digite `Set(varTeste; 1)` e clique fora. Agora, sem vermelho, o seu Power Apps
+     usa **ponto e vírgula**. Use os arquivos da pasta `piloto-permanencia/pt-BR/`
+     nas etapas 8 e 9.
+4. **Apague** o que você digitou. A OnStart é preenchida na etapa 9.
+
+> Por que não aparece `RGBA(255, 255, 255, 1)` na Screen1? As versões mais novas do
+> Power Apps criam a tela com outra cor padrão (por exemplo `Color.White`), sem
+> vírgulas para conferir. Por isso o teste acima digita uma fórmula.
+
+**Se ainda ficar em dúvida:** na etapa 8, cole primeiro a versão com vírgula. Se a
+barra de fórmulas ficar cheia de sublinhados vermelhos, apague tudo (Ctrl+A e
+Delete) e cole a versão da pasta `pt-BR/`.
 
 ## Etapa 8 · Fórmulas globais: App.Formulas (3 min)
 
@@ -358,7 +380,7 @@ Tudo acontece **no mesmo site e no mesmo app**. Nada do que foi registrado se pe
 
 | Sintoma | Causa provável | O que fazer |
 |---|---|---|
-| Quase tudo fica vermelho depois de colar as fórmulas | Sintaxe errada (vírgula × ponto e vírgula) | Use o arquivo da outra pasta (etapa 7) |
+| Quase tudo fica vermelho depois de colar as fórmulas | Sintaxe errada (vírgula × ponto e vírgula) | Apague tudo e cole o arquivo da outra pasta (etapa 7) |
 | "Name isn't valid" / "O nome não é válido" citando uma lista | A lista não foi conectada ou tem outro nome | Etapa 6. O nome tem de ser exatamente o da tabela |
 | "Name isn't valid" citando `Title` | A coluna ainda se chama "Título" no SharePoint | Rode o script de novo (etapa 2) ou renomeie a coluna para `Title`. Depois, no painel **Dados**, clique em **…** na lista > **Atualizar** |
 | A lista de pacientes vem vazia | Nenhum paciente com 15 dias ou mais, ou Status diferente de `INTERNADO` | Confira `DataInternacao` e `Status` em `Internacoes` e clique em **Atualizar** |

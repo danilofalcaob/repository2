@@ -46,14 +46,20 @@ Na barra superior do Studio, clique em **⚙ Configurações**:
 
 ## Passo 4 · Descobrir a sintaxe do seu Power Apps (vírgula ou ponto e vírgula)
 
-1. Clique em **Screen1** na árvore e olhe a fórmula da propriedade **Fill** na barra
-   de fórmulas.
-   - Se aparece `RGBA(255, 255, 255, 1)` (com **vírgulas**): use os arquivos
+1. Na árvore, clique em **App** e, na caixa de propriedade à esquerda do **fx**,
+   escolha **OnStart** (num app novo ela está vazia).
+2. Digite `Set(varTeste, 1)` e clique fora da barra de fórmulas.
+   - **Sem sublinhado vermelho:** o seu Power Apps usa **vírgula**. Use os arquivos
      da pasta `powerapps/`.
-   - Se aparece `RGBA(255; 255; 255; 1)` (com **ponto e vírgula**): use os arquivos
-     da pasta `powerapps/pt-BR/`.
+   - **Com sublinhado vermelho:** troque por `Set(varTeste; 1)`. Se assim não der
+     erro, o seu Power Apps usa **ponto e vírgula**. Use os arquivos da pasta
+     `powerapps/pt-BR/`.
+3. Apague o que digitou.
 
-Isso vale para os passos 5 e 6, que são colados na barra de fórmulas.
+Isso vale para os passos 5 e 6, que são colados na barra de fórmulas. Nas versões
+novas do Power Apps, a cor da Screen1 não mostra mais `RGBA(…)`, por isso o teste
+digita uma fórmula. Passo a passo com mais detalhes:
+[08-piloto-gestao-permanencia.md](08-piloto-gestao-permanencia.md), etapa 7.
 
 ## Passo 5 · Fórmulas globais (App.Formulas)
 
