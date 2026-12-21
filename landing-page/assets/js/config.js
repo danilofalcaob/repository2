@@ -17,7 +17,21 @@ window.SITE_CONFIG = {
   // Título exibido junto ao nome (ex.: "Médico", ou a especialidade com RQE)
   titulo: "Médico",
 
-  // Formação e experiência exibidas na seção "Sobre" (uma linha por item)
+  // Fotos de fundo de cada painel (caminho ou URL). Vazio = fundo de cor/textura.
+  // Ex.: inicio: "assets/img/painel-inicio.jpg" — use fotos horizontais, ≥ 1920 px de largura.
+  fotos: {
+    inicio: "", // o Dr. Danilo no consultório
+    emagrecimento: "", // alimentação de verdade, prato colorido
+    performance: "", // atleta treinando (corrida, academia, ciclismo)
+    vidaSaudavel: "", // rotina saudável ao ar livre
+    comoFunciona: "", // consulta acontecendo
+    medico: "", // retrato do Dr. Danilo
+    agendar: "", // recepção ou fachada
+    duvidas: "", // detalhe do consultório
+    localizacao: "", // Edifício Atlanta 2 / Vila da Serra
+  },
+
+  // Formação e experiência exibidas no painel "Quem vai cuidar de você" (uma linha por item)
   credenciais: [
     // "Graduação em Medicina — Universidade X",
     // "Pós-graduação em ...",

@@ -108,10 +108,9 @@
     }
 
     var registro = [cfg.crm, cfg.rqe].filter(Boolean).join(" · ");
-    var identificacao = [cfg.titulo, registro].filter(Boolean).join(" · ");
 
     $$("[data-credentials]").forEach(function (el) {
-      if (identificacao) el.textContent = identificacao;
+      el.textContent = ["Dr. Danilo Falcão", cfg.titulo, registro].filter(Boolean).join(" · ");
     });
 
     var line = $("[data-credentials-line]");
@@ -153,7 +152,7 @@
       var wrap = $("[data-testimonials]");
       depo.forEach(function (d) {
         var fig = document.createElement("figure");
-        fig.className = "testimonial reveal";
+        fig.className = "testimonial";
         var quote = document.createElement("blockquote");
         quote.textContent = "“" + d.texto + "”";
         var cap = document.createElement("figcaption");
@@ -164,20 +163,88 @@
       });
       if (cfg.googleReviewsUrl) {
         var rl = $("[data-reviews-link]");
-        $("a", rl).href = cfg.googleReviewsUrl;
+        rl.href = cfg.googleReviewsUrl;
         rl.hidden = false;
       }
       $("#depoimentos").hidden = false;
     }
+
+    // Fotos de fundo dos painéis
+    var fotos = cfg.fotos || {};
+    $$("[data-panel]").forEach(function (panel) {
+      var src = fotos[panel.getAttribute("data-panel")];
+      if (!src) return;
+      panel.style.setProperty("--photo", 'url("' + String(src).replace(/["\\]/g, "\\$&") + '")');
+      panel.classList.add("has-photo");
+    });
 
     $$("[data-year]").forEach(function (el) {
       el.textContent = new Date().getFullYear();
     });
   }
 
+  /* ---------- Painéis com "+" ---------- */
+
+  function setOpen(more, open) {
+    var btn = $('[aria-controls="' + more.id + '"]');
+    more.classList.toggle("is-open", open);
+    more.inert = !open;
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+    if (open) loadMap(more);
+  }
+
+  function loadMap(more) {
+    var holder = $("[data-map-src]", more);
+    if (!holder || holder.firstChild) return;
+    var iframe = document.createElement("iframe");
+    iframe.title = "Mapa do consultório do Dr. Danilo Falcão";
+    iframe.loading = "lazy";
+    iframe.referrerPolicy = "no-referrer-when-downgrade";
+    iframe.src = holder.getAttribute("data-map-src");
+    holder.appendChild(iframe);
+  }
+
+  function wirePanels() {
+    $$(".more").forEach(function (more) {
+      setOpen(more, more.hasAttribute("data-open"));
+    });
+
+    $$(".plus").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var more = document.getElementById(btn.getAttribute("aria-controls"));
+        var open = !more.classList.contains("is-open");
+        setOpen(more, open);
+        if (open) track("panel_open", { panel: more.closest("[data-panel]").getAttribute("data-panel") });
+      });
+    });
+
+    var panels = $$(".panel");
+    if (!("IntersectionObserver" in window)) {
+      panels.forEach(function (p) {
+        p.classList.add("is-inview");
+      });
+      return;
+    }
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-inview");
+            io.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.18 }
+    );
+    panels.forEach(function (p) {
+      io.observe(p);
+    });
+  }
+
   /* ---------- Botões de WhatsApp ---------- */
 
   function wireWhatsApp() {
+    var agendar = $("#mais-agendar");
     $$("[data-wa]").forEach(function (el) {
       if (waNumber) {
         el.href = waUrl(el.getAttribute("data-wa-msg"));
@@ -186,89 +253,14 @@
       }
       el.addEventListener("click", function () {
         track("whatsapp_click", { cta_location: el.getAttribute("data-track") || "" });
+        // Sem número configurado, o botão leva ao formulário: garante que ele esteja aberto
+        if (!waNumber && agendar) setOpen(agendar, true);
       });
     });
     $$("[data-track]:not([data-wa])").forEach(function (el) {
       el.addEventListener("click", function () {
         track("outbound_click", { cta_location: el.getAttribute("data-track") });
       });
-    });
-  }
-
-  /* ---------- Foto: mostra o monograma enquanto não houver imagem ---------- */
-
-  function wirePhotos() {
-    $$("[data-photo] img").forEach(function (img) {
-      var fallback = function () {
-        img.closest("[data-photo]").classList.add("is-fallback");
-      };
-      if (img.complete && img.naturalWidth === 0) fallback();
-      img.addEventListener("error", fallback);
-    });
-  }
-
-  /* ---------- Cabeçalho, menu e barra fixa ---------- */
-
-  function wireHeader() {
-    var header = $(".header");
-    var onScroll = function () {
-      header.classList.toggle("is-scrolled", window.scrollY > 8);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-
-    var toggle = $(".nav-toggle");
-    toggle.addEventListener("click", function () {
-      var open = header.classList.toggle("nav-open");
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
-    });
-    $$("#nav a").forEach(function (a) {
-      a.addEventListener("click", function () {
-        header.classList.remove("nav-open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Abrir menu");
-      });
-    });
-
-    if (!("IntersectionObserver" in window)) return;
-    // A barra fixa do celular aparece depois do hero e some sobre o formulário
-    var heroVisible = true;
-    var formVisible = false;
-    var update = function () {
-      document.body.classList.toggle("show-bar", !heroVisible && !formVisible);
-    };
-    new IntersectionObserver(function (entries) {
-      heroVisible = entries[0].isIntersecting;
-      update();
-    }).observe($(".hero__actions"));
-    new IntersectionObserver(function (entries) {
-      formVisible = entries[0].isIntersecting;
-      update();
-    }).observe($("#lead-form"));
-  }
-
-  function wireReveal() {
-    var items = $$(".reveal");
-    if (!("IntersectionObserver" in window)) {
-      items.forEach(function (el) {
-        el.classList.add("is-visible");
-      });
-      return;
-    }
-    var io = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-visible");
-            io.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px" }
-    );
-    items.forEach(function (el) {
-      io.observe(el);
     });
   }
 
@@ -387,10 +379,8 @@
     loadAnalytics();
     getAttribution();
     applyConfig();
+    wirePanels();
     wireWhatsApp();
-    wirePhotos();
-    wireHeader();
-    wireReveal();
     wireForm();
   });
 })();
