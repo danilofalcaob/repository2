@@ -470,6 +470,56 @@ h1.display {
   color: #141414;
 }
 
+/* ---------- Hero: foto recortada na frente do cartaz ---------- */
+
+.hero-figure {
+  position: absolute;
+  z-index: 1;
+  right: max(24px, calc((100% - 1240px) / 2 + 24px));
+  bottom: 0;
+  width: min(46%, 600px);
+  height: 92%;
+  container-type: size;
+  pointer-events: none;
+}
+
+.hero-figure__img {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: auto;
+  height: min(100cqh, 111cqw);
+  max-width: none;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.55));
+}
+
+.hero-figure__poster {
+  position: absolute;
+  top: 9%;
+  right: 0;
+  width: min(300px, 46cqw);
+  padding: 30px 26px;
+  font-size: clamp(1.6rem, 7.4cqw, 3.3rem);
+  box-shadow: 0 0 0 12px rgba(12, 12, 12, 0.55), 0 40px 70px -20px rgba(0, 0, 0, 0.8);
+}
+
+/* ---------- Retrato emoldurado (painel do médico) ---------- */
+
+.frame {
+  justify-self: center;
+  width: min(380px, 100%);
+  margin: 0;
+  padding: 12px;
+  background: #f4efe4;
+  transform: rotate(2.5deg);
+  box-shadow: 0 0 0 10px rgba(12, 12, 12, 0.55), 0 40px 70px -20px rgba(0, 0, 0, 0.85);
+}
+
+.frame img {
+  width: 100%;
+  height: auto;
+}
+
 /* ---------- Painel luminoso (billboard) ---------- */
 
 .billboard {
@@ -1001,6 +1051,13 @@ html:not(.js) .plus {
   text-align: center;
 }
 
+.footer__logo {
+  display: block;
+  width: 56px;
+  height: auto;
+  margin: 0 auto 20px;
+}
+
 .footer__name {
   margin: 0 0 8px;
   font-family: var(--display);
@@ -1139,14 +1196,18 @@ html:not(.js) .plus {
 }
 
 .js .panel__inner--split > .poster,
-.js .panel__inner--split > .billboard {
+.js .panel__inner--split > .billboard,
+.js .panel__inner--split > .frame,
+.js .hero-figure__poster {
   opacity: 0;
   translate: 0 40px;
   transition: opacity 0.9s ease 0.2s, translate 0.9s ease 0.2s;
 }
 
 .js .panel.is-inview .panel__inner--split > .poster,
-.js .panel.is-inview .panel__inner--split > .billboard {
+.js .panel.is-inview .panel__inner--split > .billboard,
+.js .panel.is-inview .panel__inner--split > .frame,
+.js .panel.is-inview .hero-figure__poster {
   opacity: 1;
   translate: none;
 }
@@ -1155,7 +1216,9 @@ html:not(.js) .plus {
   .js .panel__inner > *,
   .js .panel__copy > *,
   .js .panel__inner--split > .poster,
-  .js .panel__inner--split > .billboard {
+  .js .panel__inner--split > .billboard,
+  .js .panel__inner--split > .frame,
+  .js .hero-figure__poster {
     opacity: 1;
     translate: none;
     transition: none;
@@ -1195,6 +1258,39 @@ html:not(.js) .plus {
     width: min(340px, 88%);
   }
 
+  .panel__stage--hero {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .panel__stage--hero .panel__inner {
+    padding-bottom: 24px;
+  }
+
+  .hero-figure {
+    position: relative;
+    right: auto;
+    width: min(100%, 520px);
+    height: auto;
+    aspect-ratio: 1 / 1.02;
+    margin: 0 auto;
+  }
+
+  .hero-figure__img {
+    left: 3%;
+  }
+
+  .hero-figure__poster {
+    right: 4%;
+    width: 46cqw;
+    padding: 20px 16px;
+    font-size: 7.4cqw;
+  }
+
+  .frame {
+    width: min(320px, 82%);
+  }
+
   .billboard,
   .panel__inner--reverse .billboard {
     transform: perspective(1100px) rotateY(-10deg) rotateX(2deg);
@@ -1228,7 +1324,7 @@ html:not(.js) .plus {
     width: 100%;
   }
 
-  .poster {
+  .poster:not(.hero-figure__poster) {
     aspect-ratio: 1;
     padding: 28px 24px;
     font-size: 2.6rem;

@@ -16,7 +16,7 @@ landing-page/
     ├── js/config.js            # ← ÚNICO arquivo que você precisa editar
     ├── js/main.js
     ├── fonts/                  # Bebas Neue e Roboto (licença OFL, hospedadas aqui)
-    └── img/                    # favicon, imagem de compartilhamento e fotos
+    └── img/                    # fotos do Dr. Danilo, monograma, ícones e imagem de compartilhamento
 ```
 
 Para visualizar no computador: `npx serve landing-page` e abra o endereço que aparecer.
@@ -25,18 +25,45 @@ Para visualizar no computador: `npx serve landing-page` e abra o endereço que a
 
 ## Diagnóstico
 
-O site **drdanilofalcao.com.br** não pôde ser aberto a partir do ambiente onde esta
-página foi construída (bloqueio de rede). Por isso o diagnóstico partiu do site
-**"Dr. Danilo Falcão" na conta Wix**, de onde vieram os dados reais usados na página:
+### Site publicado hoje (drdanilofalcao.com.br — WordPress)
+
+| O que foi encontrado | Por que importa | Na nova página |
+|---|---|---|
+| CRM/RQE não aparecem em nenhum lugar | Exigência da Resolução CFM nº 2.336/2023 | CRM/RQE no painel do médico e no rodapé (preencher em `config.js`) |
+| O topo não tem botão de agendar; o CTA fica só no menu e no fim da página | O visitante precisa procurar como marcar | Botão de WhatsApp em todos os painéis, faixa fixa no topo e botão flutuante |
+| Não há formulário | Quem não chama na hora vira lead perdido | Formulário que abre o WhatsApp com a mensagem pronta e pode salvar o lead (webhook) |
+| Sem *meta description*; imagem de compartilhamento vertical (568×1066) | Google e WhatsApp mostram um resumo ruim e cortam a imagem | Descrição própria e imagem 1200×630 com a foto do Dr. Danilo |
+| Imagens sem texto alternativo | Acessibilidade e SEO de imagens | Todas as imagens com `alt` |
+| Os dois endereços (Santana e Alphaville) abrem o mesmo link do Google Maps | Paciente de uma unidade vai parar na outra | Links de mapa e Waze por coordenadas |
+| "Reposição hormonal" anunciada junto de "performance" | A Resolução CFM nº 2.333/2023 proíbe terapia hormonal com finalidade estética ou de desempenho esportivo | Não incluída. Se o atendimento for de deficiências hormonais diagnosticadas, dá para citar com cuidado |
+| Feed do Instagram parado em dez/2024 e blocos longos de "dicas" | Parece site abandonado e pesa no carregamento | Removidos; o Instagram fica no rodapé |
+| 62 requisições e ~1,3 MB no celular (WordPress, Elementor, feed, GTM) | Cada segundo a mais de carregamento perde visitantes | 9 requisições e ~194 KB |
+| Fotos de banco de imagens (nomes de arquivo de banco pago) | A licença pode estar presa ao site antigo | Não reaproveitadas: só as fotos do próprio Dr. Danilo e o monograma |
+
+Reaproveitado do site atual: a foto recortada de terno (topo), a foto de blazer azul
+(retrato emoldurado), o monograma dourado "DF" (favicon e rodapé), o Instagram e os
+fatos da biografia (professor de Medicina, Muay Thai, boxe e musculação, trabalho
+com nutricionistas e educadores físicos). A formação ("especialização em Clínica
+Médica", "pós-graduação em Nutrologia") ficou comentada em `config.js` até ser
+confirmada a forma correta de divulgá-la (especialidade só com RQE).
+
+### Rascunho no Wix ("Dr. Danilo Falcão")
 
 | O que foi encontrado no Wix | Situação | O que fazer |
 |---|---|---|
 | Status do site | Rascunho (não publicado), plano gratuito | Publicar esta landing page como site principal |
 | Telefone / WhatsApp / e-mail | **Não cadastrados** | Preencher em `config.js` (e nas Informações do negócio do Wix) |
 | Serviços do Wix Bookings | 3 serviços, com preços em **USD** (150 / 120 / 100) | Corrigir para BRL ou ocultar o preço |
-| Fotos / logotipo | Biblioteca de mídia vazia | Fazer fotos profissionais (ver checklist) |
+| Endereço | Vila da Serra, Nova Lima/MG | Usado na página (ver divergência abaixo) |
 | Blog | Nenhum post | Opcional: conteúdo educativo ajuda no SEO local |
-| Descrição e endereço | Preenchidos | Usados na página |
+
+### ⚠️ Divergência de endereço
+
+O site publicado informa **duas unidades em São Paulo** (Consultório em Santana —
+Rua Dr. César, 1368, sala 103, WhatsApp (11) 97833-2820; e Clínica Alphadoctors —
+Alameda Madeira, 328, sala 2314, Alphaville, Barueri, WhatsApp (11) 99000-2020).
+O rascunho do Wix informa **Nova Lima/MG**. A página usa Nova Lima por enquanto:
+confirme onde o atendimento acontece hoje antes de publicar.
 
 ## O estilo Bravo Magistral
 
@@ -86,12 +113,13 @@ Sem JavaScript, os botões "+" somem e todo o conteúdo fica visível.
 - [ ] `rqe`: só se houver especialidade registrada. Sem RQE, não anuncie
       especialidade (ex.: "nutrólogo"); o título padrão é "Médico".
 - [ ] `credenciais`: formação e experiência para o painel "Quem vai cuidar de você".
-- [ ] **Fotos** (`fotos` em `config.js`): o estilo depende delas. Sem foto, cada
-      painel usa um fundo de cor com textura. Use fotos horizontais com pelo menos
+- [ ] **Fotos de fundo** (`fotos` em `config.js`): o topo e o painel do médico já
+      usam as fotos do site atual. Os outros painéis usam um fundo de cor com
+      textura até receberem uma foto. Use fotos horizontais com pelo menos
       1920 px de largura, salvas em `assets/img/` (JPG ou WebP, até ~300 KB cada).
       A página escurece a foto sozinha para o texto branco ficar legível.
-      Prioridade: `inicio` (o Dr. Danilo no consultório) e `medico` (retrato).
-      Uma foto profissional e real é o item que mais aumenta a confiança.
+      Prioridade: `emagrecimento`, `performance` e `localizacao` (fachada ou
+      consultório). Fotos reais valem mais que fotos de banco.
 - [ ] Revisar os textos (`index.html`) e ajustar o que não refletir o atendimento
       (ex.: se houver teleconsulta, citar na FAQ).
 - [ ] Opcional: `instagram`, `email`, `googleReviewsUrl`, `depoimentos`.

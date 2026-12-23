@@ -20,7 +20,9 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/img/dr-danilo-falcao.webp" as="image" type="image/webp" fetchpriority="high">
   <link rel="preload" href="assets/fonts/bebas-neue-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/roboto-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/styles.css">
@@ -37,6 +39,11 @@
     "description": "Promovendo saúde, emagrecimento e performance esportiva com excelência para uma vida saudável.",
     "url": "https://drdanilofalcao.com.br/",
     "image": "https://drdanilofalcao.com.br/assets/img/og-image.jpg",
+    "logo": "https://drdanilofalcao.com.br/assets/img/apple-touch-icon.png",
+    "sameAs": [
+      "https://www.instagram.com/dr.danilofalcao/",
+      "https://www.facebook.com/profile.php?id=61557737649931"
+    ],
     "address": {
       "@type": "PostalAddress",
       "streetAddress": "Alameda Oscar Niemeyer, 1033 - Portaria 3 - Sala 512 - Edifício Atlanta 2",
@@ -86,7 +93,7 @@
 
     <!-- 1. INÍCIO -->
     <section class="panel scene-inicio" id="inicio" data-panel="inicio">
-      <div class="panel__stage">
+      <div class="panel__stage panel__stage--hero">
         <div class="panel__bg" aria-hidden="true"></div>
         <div class="panel__inner panel__inner--split">
           <div class="panel__copy">
@@ -97,7 +104,10 @@
               <svg class="icon"><use href="#i-wa"/></svg><span>Agendar pelo WhatsApp</span>
             </a>
           </div>
-          <p class="poster"><span>Não é dieta<br>da moda.</span><strong>É medicina.</strong></p>
+        </div>
+        <div class="hero-figure">
+          <p class="poster hero-figure__poster"><span>Não é dieta<br>da moda.</span><strong>É medicina.</strong></p>
+          <img class="hero-figure__img" src="assets/img/dr-danilo-falcao.webp" width="561" height="1003" alt="Dr. Danilo Falcão, de terno, sorrindo e apontando para o cartaz" fetchpriority="high" decoding="async">
         </div>
         <button class="plus" type="button" aria-expanded="false" aria-controls="mais-inicio" aria-label="Saiba mais sobre o atendimento"></button>
       </div>
@@ -251,12 +261,17 @@
     <section class="panel scene-medico" id="sobre" data-panel="medico">
       <div class="panel__stage">
         <div class="panel__bg" aria-hidden="true"></div>
-        <div class="panel__inner panel__inner--center">
-          <h2 class="display">Quem vai<br>cuidar de você</h2>
-          <p class="panel__lead" data-credentials>Dr. Danilo Falcão · Médico</p>
-          <a class="btn btn--wa" href="#agendar" data-wa data-track="sobre">
-            <svg class="icon"><use href="#i-wa"/></svg><span>Agendar com o Dr. Danilo</span>
-          </a>
+        <div class="panel__inner panel__inner--split">
+          <div class="panel__copy">
+            <h2 class="display">Quem vai<br>cuidar de você</h2>
+            <p class="panel__lead" data-credentials>Dr. Danilo Falcão · Médico</p>
+            <a class="btn btn--wa" href="#agendar" data-wa data-track="sobre">
+              <svg class="icon"><use href="#i-wa"/></svg><span>Agendar com o Dr. Danilo</span>
+            </a>
+          </div>
+          <figure class="frame">
+            <img src="assets/img/dr-danilo-falcao-retrato.webp" width="650" height="812" alt="Retrato do Dr. Danilo Falcão" loading="lazy" decoding="async">
+          </figure>
         </div>
         <button class="plus" type="button" aria-expanded="false" aria-controls="mais-sobre" aria-label="Conhecer o Dr. Danilo Falcão"></button>
       </div>
@@ -264,7 +279,8 @@
         <div class="more__clip"><div class="more__body more__body--wide">
           <h3 class="display display--ink">Dr. Danilo Falcão.</h3>
           <p>O Dr. Danilo Falcão é médico e atende em Nova Lima/MG com foco em saúde, emagrecimento e performance esportiva. Sua missão é promover saúde com excelência para uma vida mais saudável.</p>
-          <p>A proposta é simples: entender a fundo cada paciente — história, rotina, treinos e objetivos — para construir um plano que funcione na vida real, com ciência, proximidade e cuidado.</p>
+          <p>A proposta é simples: entender a fundo cada paciente — hábitos alimentares, sono, histórico familiar, nível de estresse e atividade física — para construir um plano que funcione na vida real, com ciência, proximidade e cuidado.</p>
+          <p>Professor de Medicina, ele leva para o consultório a disciplina de anos de Muay Thai, boxe e, hoje, musculação. E trabalha em conjunto com nutricionistas, educadores físicos e outras especialidades médicas, para um acompanhamento integrado.</p>
           <ul class="ticks ticks--center" role="list" data-credentials-list hidden></ul>
           <p class="crm-line" data-credentials-line hidden></p>
 
@@ -447,6 +463,7 @@
   </main>
 
   <footer class="footer">
+    <img class="footer__logo" src="assets/img/monograma-df.png" width="128" height="160" alt="" loading="lazy">
     <p class="footer__name">Dr. Danilo Falcão</p>
     <p class="footer__desc">Promovendo saúde, emagrecimento e performance esportiva com excelência para uma vida saudável.</p>
     <ul class="footer__contacts" role="list">

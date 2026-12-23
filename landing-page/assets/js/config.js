@@ -20,24 +20,28 @@ window.SITE_CONFIG = {
   // Fotos de fundo de cada painel (caminho ou URL). Vazio = fundo de cor/textura.
   // Ex.: inicio: "assets/img/painel-inicio.jpg" — use fotos horizontais, ≥ 1920 px de largura.
   fotos: {
-    inicio: "", // o Dr. Danilo no consultório
+    inicio: "", // consultório ou ambiente (fica atrás da foto recortada do Dr. Danilo)
     emagrecimento: "", // alimentação de verdade, prato colorido
     performance: "", // atleta treinando (corrida, academia, ciclismo)
     vidaSaudavel: "", // rotina saudável ao ar livre
     comoFunciona: "", // consulta acontecendo
-    medico: "", // retrato do Dr. Danilo
+    medico: "", // fundo do painel (o retrato emoldurado já usa a foto do Dr. Danilo)
     agendar: "", // recepção ou fachada
     duvidas: "", // detalhe do consultório
     localizacao: "", // Edifício Atlanta 2 / Vila da Serra
   },
 
   // Formação e experiência exibidas no painel "Quem vai cuidar de você" (uma linha por item)
+  // Informadas no site atual — confirme com o CRM a forma de divulgar antes de ativar:
+  // especialidade só com RQE, e pós-graduação lato sensu tem regras próprias na
+  // Resolução CFM nº 2.336/2023.
   credenciais: [
-    // "Graduação em Medicina — Universidade X",
-    // "Pós-graduação em ...",
+    // "Especialização em Clínica Médica",
+    // "Pós-graduação em Nutrologia",
+    // "Professor de Medicina",
   ],
 
-  instagram: "", // ex.: "https://instagram.com/drdanilofalcao"
+  instagram: "https://www.instagram.com/dr.danilofalcao/",
   email: "",
 
   // Depoimentos REAIS, com autorização do paciente. A seção só aparece se houver itens.
